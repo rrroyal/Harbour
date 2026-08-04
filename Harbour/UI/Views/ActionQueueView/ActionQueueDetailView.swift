@@ -9,13 +9,15 @@ struct ActionQueueDetailView: View {
 	@Environment(AppState.self) private var appState
 	@Environment(PortainerStore.self) private var portainerStore
 	@Environment(SceneDelegate.self) private var sceneDelegate
+	@Environment(\.errorHandler) private var errorHandler
 	let actionID: ActionQueue.Action.ID
 
 	var body: some View {
 		if let snapshot = appState.actionSnapshot(id: actionID) {
 			Form {
 				Section("ActionQueue.Detail.Progress") {
-					LabeledContent("ActionQueue.Detail.Phase", value: snapshot.progress.phase.rawValue)
+					LabeledContent("ActionQueue.Detail.State", value: snapshot.state.localizedTitle)
+					LabeledContent("ActionQueue.Detail.Phase", value: snapshot.progress.phase.localizedTitle)
 					if let fraction = snapshot.progress.fractionCompleted {
 						ProgressView(value: fraction)
 							.accessibilityValue(fraction.formatted(.percent.precision(.fractionLength(0))))
@@ -42,16 +44,18 @@ struct ActionQueueDetailView: View {
 					ActionErrorSection(failure: failure)
 				}
 
-					Section {
-						switch snapshot.state {
-						case .failure, .interrupted:
-							failureAction(for: snapshot)
-						case .success:
-							successAction(for: snapshot)
-						case .queued, .running:
-							EmptyView()
+				Section {
+					switch snapshot.state {
+					case .failure, .interrupted:
+						failureAction(for: snapshot)
+					case .success:
+						successAction(for: snapshot)
+					case .queued, .running:
+						Button("ActionQueue.Action.Cancel", role: .destructive) {
+							Task { await portainerStore.actionQueue.cancel(actionID: snapshot.id) }
 						}
 					}
+				}
 			}
 			.formStyle(.grouped)
 			.navigationTitle(snapshot.descriptor.subtitle ?? snapshot.descriptor.title)
@@ -66,7 +70,11 @@ struct ActionQueueDetailView: View {
 		case .retryOperation where snapshot.descriptor.kind == ActionQueue.debugRequestKind:
 			Button("ActionQueue.Action.Retry") {
 				Task {
-					await portainerStore.actionQueue.retryDebugRequest(actionID: snapshot.id)
+					do {
+						try await portainerStore.actionQueue.retryDebugRequest(actionID: snapshot.id)
+					} catch {
+						errorHandler(error)
+					}
 				}
 			}
 			.buttonStyle(.borderedProminent)

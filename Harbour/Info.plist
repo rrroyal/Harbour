@@ -73,9 +73,8 @@
 		</dict>
 	</array>
 	<key>UIBackgroundModes</key>
-	<array>
-		<string>fetch</string>
-		<string>processing</string>
-	</array>
+		<array>
+			<string>fetch</string>
+		</array>
 </dict>
 </plist>

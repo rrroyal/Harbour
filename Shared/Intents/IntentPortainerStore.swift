@@ -16,7 +16,7 @@ private let logger = Logger(.custom(IntentPortainerStore.self))
 
 // MARK: - IntentPortainerStore
 
-public final class IntentPortainerStore: @unchecked Sendable {
+public actor IntentPortainerStore {
 	public private(set) var portainer = PortainerClient(urlSessionConfiguration: .intents)
 	private let preferences = Preferences()
 

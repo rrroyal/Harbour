@@ -56,7 +56,12 @@ private struct ActionQueueRow: View {
 
 	var body: some View {
 		LabeledContent {
-			stateView
+			VStack(alignment: .trailing) {
+				stateView
+				Text(snapshot.state.localizedTitle)
+					.font(.caption)
+					.foregroundStyle(.secondary)
+			}
 		} label: {
 			VStack(alignment: .leading) {
 				Text(snapshot.descriptor.title)
@@ -66,7 +71,8 @@ private struct ActionQueueRow: View {
 				}
 			}
 		}
-		.accessibilityElement(children: .combine)
+			.accessibilityElement(children: .combine)
+			.accessibilityValue(snapshot.state.localizedTitle)
 	}
 
 	@ViewBuilder
