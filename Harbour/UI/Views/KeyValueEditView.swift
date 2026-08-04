@@ -201,7 +201,9 @@ private extension KeyValueEditView {
 		var body: some View {
 			TextField("KeyValueEditView.Value", text: $value)
 				.autocorrectionDisabled()
-				.textInputAutocapitalization(.never)
+			#if os(iOS)
+			.textInputAutocapitalization(.never)
+			#endif
 				.labelsHidden()
 				.animation(.default, value: value)
 		}

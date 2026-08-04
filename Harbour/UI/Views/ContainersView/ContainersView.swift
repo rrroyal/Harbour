@@ -57,7 +57,7 @@ struct ContainersView: View {
 					#if os(iOS)
 					.automatic
 					#elseif os(macOS)
-					.toolbarPrincipal
+					.toolbar
 					#endif
 				}()
 			) { token in

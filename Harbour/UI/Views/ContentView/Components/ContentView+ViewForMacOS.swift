@@ -119,8 +119,8 @@ private extension ContentView.ViewForMacOS {
 
 			switch sceneDelegate.activeTab {
 			case .containers:
-				NavigationStack(path: $sceneDelegate.navigationState.containers) {
-					if let selectedItem = sceneDelegate.selectedContainerNavigationItem {
+				NavigationStack(path: $sceneDelegate.navigationState.containersNavigationPath) {
+					if let selectedItem = sceneDelegate.navigationState.containerNavigationItem {
 						ContainerDetailsView(navigationItem: selectedItem, portainerStore: portainerStore)
 					} else {
 						Text("ContainersView.NoContainerSelectedPlaceholder")
@@ -131,8 +131,8 @@ private extension ContentView.ViewForMacOS {
 					ContainerDetailsView(navigationItem: navigationItem, portainerStore: portainerStore)
 				}
 			case .stacks:
-				NavigationStack(path: $sceneDelegate.navigationState.stacks) {
-					if let selectedItem = sceneDelegate.selectedStackNavigationItem {
+				NavigationStack(path: $sceneDelegate.navigationState.stacksNavigationPath) {
+					if let selectedItem = sceneDelegate.navigationState.stackNavigationItem {
 						StackDetailsView(navigationItem: selectedItem, portainerStore: portainerStore)
 					} else {
 						Text("StacksView.NoStackSelectedPlaceholder")

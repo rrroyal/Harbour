@@ -47,8 +47,10 @@ extension CreateStackCreatorView.ServiceView {
 					)
 					.focused($focusedField, equals: .hostPort)
 					.modifier(CreateStackCreatorView.TextFieldViewModifier())
+					#if os(iOS)
 					.keyboardType(.numberPad)
 					.submitLabel(.next)
+					#endif
 					.onSubmit {
 						focusedField = .containerPort
 					}
@@ -66,8 +68,10 @@ extension CreateStackCreatorView.ServiceView {
 					)
 					.focused($focusedField, equals: .containerPort)
 					.modifier(CreateStackCreatorView.TextFieldViewModifier())
+					#if os(iOS)
 					.keyboardType(.numberPad)
 					.submitLabel(.done)
+					#endif
 					.onSubmit { focusedField = nil }
 				} header: {
 					Text("CreateStackCreatorView.ServiceView.PortEntryView.Container.Header")

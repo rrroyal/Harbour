@@ -33,7 +33,9 @@ extension CreateStackCreatorView {
 		func body(content: Content) -> some View {
 			content
 				.autocorrectionDisabled()
+				#if os(iOS)
 				.textInputAutocapitalization(.never)
+				#endif
 				.fontDesign(.monospaced)
 				.labelsHidden()
 		}
