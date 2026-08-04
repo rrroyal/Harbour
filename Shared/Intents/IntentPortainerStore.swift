@@ -17,7 +17,7 @@ private let logger = Logger(.custom(IntentPortainerStore.self))
 // MARK: - IntentPortainerStore
 
 public final class IntentPortainerStore: @unchecked Sendable {
-	public let portainer = PortainerClient(urlSessionConfiguration: .intents)
+	public private(set) var portainer = PortainerClient(urlSessionConfiguration: .intents)
 	private let preferences = Preferences()
 
 	public func setupIfNeeded() async throws {
@@ -28,7 +28,6 @@ public final class IntentPortainerStore: @unchecked Sendable {
 		if portainer.serverURL == url { return }
 
 		let token = try Keychain.shared.getString(for: url)
-		portainer.serverURL = url
-		portainer.token = token
+		portainer = portainer.configured(serverURL: url, token: token)
 	}
 }

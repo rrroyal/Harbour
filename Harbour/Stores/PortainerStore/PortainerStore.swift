@@ -25,7 +25,7 @@ public final class PortainerStore {
 	internal let logger = Logger(.custom(PortainerStore.self))
 	internal let keychain: Keychain
 	internal let preferences: Preferences
-	nonisolated(unsafe) internal let portainer: PortainerClient
+	@ObservationIgnored internal var portainer: PortainerClient
 
 	/// Persistence model context
 	internal let modelActor: ModelActor?
@@ -126,8 +126,7 @@ public extension PortainerStore {
 		logger.info("Setting up, URL: \"\(url.absoluteString, privacy: .sensitive(mask: .hash))\"...")
 
 		let token = try? (token ?? keychain.getString(for: url))
-		portainer.serverURL = url
-		portainer.token = token
+		portainer = portainer.configured(serverURL: url, token: token)
 
 		if let token, saveToken {
 			do {
@@ -181,8 +180,7 @@ public extension PortainerStore {
 
 		isSetup = false
 
-		portainer.serverURL = nil
-		portainer.token = nil
+		portainer = portainer.configured(serverURL: nil, token: nil)
 
 		preferences.selectedEndpointID = nil
 		preferences.selectedServer = nil
