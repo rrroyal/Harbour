@@ -41,9 +41,10 @@ struct CreateStackManualView: View {
 			viewModel.stackID = draft.stackID
 			viewModel.stackEndpointID = draft.endpointID
 			viewModel.stackName = draft.name
-			viewModel.stackFileContent = draft.stackFileContent
-			viewModel.stackEnvironment = draft.environment
-			viewModel.actionID = actionID
+				viewModel.stackFileContent = draft.stackFileContent
+				viewModel.stackEnvironment = draft.environment
+				viewModel.actionID = actionID
+				viewModel.pullImage = draft.pullImage
 		} else if let existingStack {
 			viewModel.stackID = existingStack.id
 			viewModel.stackEndpointID = existingStack.endpointID
@@ -156,7 +157,7 @@ struct CreateStackManualView: View {
 		.animation(.default, value: viewModel.stackEnvironment)
 		.animation(.default, value: viewModel.createStackError != nil)
 		.task(id: viewModel.stackID) {
-			if let stackID = viewModel.stackID {
+				if let stackID = viewModel.stackID, viewModel.actionID == nil {
 				do {
 					try await viewModel.fetchStackFile(for: stackID).value
 				} catch {
@@ -227,17 +228,24 @@ private extension CreateStackManualView {
 
 private extension CreateStackManualView {
 	@MainActor
-		func submitStack(pullImage: Bool = false) {
+		func submitStack(pullImage: Bool? = nil) {
+			guard !viewModel.isSubmitting else { return }
+			viewModel.isSubmitting = true
 			Task {
+				defer { viewModel.isSubmitting = false }
 				guard viewModel.canCreateStack else { return }
 				Haptics.generateIfEnabled(.buttonPress)
-				guard let draft = viewModel.actionDraft(pullImage: pullImage) else { return }
-				if let actionID = viewModel.actionID {
-					_ = await viewModel.retryAction(actionID: actionID, draft: draft)
-				} else {
-					_ = await viewModel.submitAction(draft)
+				guard let draft = viewModel.actionDraft(pullImage: pullImage ?? viewModel.pullImage) else { return }
+				do {
+					if let actionID = viewModel.actionID {
+						_ = try await viewModel.retryAction(actionID: actionID, draft: draft)
+					} else {
+						_ = try await viewModel.submitAction(draft)
+					}
+					dismiss()
+				} catch {
+					errorHandler(error)
 				}
-				dismiss()
 			}
 	}
 

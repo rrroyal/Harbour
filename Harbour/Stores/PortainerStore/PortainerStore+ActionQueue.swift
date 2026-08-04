@@ -8,7 +8,7 @@ import PortainerKit
 
 extension PortainerStore {
 	@discardableResult
-	func submitStackAction(_ draft: StackActionDraft) async -> ActionQueue.Action.ID {
+	func submitStackAction(_ draft: StackActionDraft) async throws -> ActionQueue.Action.ID {
 		await NotificationHelper.requestActionAuthorizationIfNeeded()
 		let client = portainer
 		let descriptor = ActionQueue.Descriptor(
@@ -21,13 +21,13 @@ extension PortainerStore {
 			failureAction: .retryOperation
 		)
 
-		return await actionQueue.submit(descriptor: descriptor) { [weak self] context in
+		return try await actionQueue.submit(descriptor: descriptor) { [weak self] context in
 			try await Self.performStackAction(draft, client: client, context: context, store: self)
 		}
 	}
 
 	@discardableResult
-	func retryStackAction(actionID: ActionQueue.Action.ID, draft: StackActionDraft) async -> ActionQueue.Action.ID? {
+	func retryStackAction(actionID: ActionQueue.Action.ID, draft: StackActionDraft) async throws -> ActionQueue.Action.ID? {
 		let client = portainer
 		let descriptor = ActionQueue.Descriptor(
 			kind: draft.actionKind,
@@ -39,7 +39,7 @@ extension PortainerStore {
 			failureAction: .retryOperation
 		)
 
-		return await actionQueue.retry(actionID: actionID, descriptor: descriptor) { [weak self] context in
+		return try await actionQueue.retry(actionID: actionID, descriptor: descriptor) { [weak self] context in
 			try await Self.performStackAction(draft, client: client, context: context, store: self)
 		}
 	}
@@ -76,7 +76,6 @@ private extension PortainerStore {
 			}
 		}
 
-		context.report(.init(phase: .waitingForResponse, fractionCompleted: 0.5))
 		let stack: Stack
 		switch draft {
 		case .manual(let manual):
@@ -118,6 +117,7 @@ private extension PortainerStore {
 			)
 		}
 
+		context.report(.init(phase: .decodingResponse, fractionCompleted: 0.92))
 		context.report(.init(phase: .applyingResult, fractionCompleted: 0.97))
 		store?.applyCompletedStack(stack, serverURL: client.serverURL)
 		return try JSONEncoder().encode(stack)

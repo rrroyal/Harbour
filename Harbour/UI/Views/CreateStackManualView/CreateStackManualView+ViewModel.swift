@@ -36,9 +36,11 @@ extension CreateStackManualView {
 		var stackID: Stack.ID?
 		var stackEndpointID: Endpoint.ID?
 		var stackName = ""
-		var stackFileContent: String?
-			var stackEnvironment: [KeyValueEntry] = []
-			var actionID: ActionQueue.Action.ID?
+			var stackFileContent: String?
+				var stackEnvironment: [KeyValueEntry] = []
+				var actionID: ActionQueue.Action.ID?
+			var pullImage = false
+			var isSubmitting = false
 
 		init(portainerStore: PortainerStore) {
 			self.portainerStore = portainerStore
@@ -48,12 +50,14 @@ extension CreateStackManualView {
 			stackID == nil
 		}
 
-		var canCreateStack: Bool {
-			!stackName.isReallyEmpty && !(stackFileContent?.isReallyEmpty ?? true)
+			var canCreateStack: Bool {
+				!stackName.isReallyEmpty &&
+				!(stackFileContent?.isReallyEmpty ?? true) &&
+				(stackEndpointID ?? portainerStore.selectedEndpoint?.id) != nil
 		}
 
-		var isLoading: Bool {
-			!(createStackTask?.isCancelled ?? true)
+			var isLoading: Bool {
+				isSubmitting || !(createStackTask?.isCancelled ?? true)
 		}
 
 		var isFetchingStackFile: Bool {
@@ -122,12 +126,12 @@ extension CreateStackManualView {
 			)
 		}
 
-		func submitAction(_ draft: StackActionDraft.Manual) async -> ActionQueue.Action.ID {
-			await portainerStore.submitStackAction(.manual(draft))
+		func submitAction(_ draft: StackActionDraft.Manual) async throws -> ActionQueue.Action.ID {
+			try await portainerStore.submitStackAction(.manual(draft))
 		}
 
-		func retryAction(actionID: ActionQueue.Action.ID, draft: StackActionDraft.Manual) async -> ActionQueue.Action.ID? {
-			await portainerStore.retryStackAction(actionID: actionID, draft: .manual(draft))
+		func retryAction(actionID: ActionQueue.Action.ID, draft: StackActionDraft.Manual) async throws -> ActionQueue.Action.ID? {
+			try await portainerStore.retryStackAction(actionID: actionID, draft: .manual(draft))
 		}
 
 		@discardableResult

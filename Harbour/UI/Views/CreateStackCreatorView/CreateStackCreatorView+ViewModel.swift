@@ -24,8 +24,10 @@ extension CreateStackCreatorView {
 		var stackEnvironment: [KeyValueEntry] = []
 
 		var services: [Service] = []
-			var networks: [Network] = []
-			var actionID: ActionQueue.Action.ID?
+				var networks: [Network] = []
+				var actionID: ActionQueue.Action.ID?
+			var stackEndpointID: Endpoint.ID?
+			var isSubmitting = false
 
 		init(portainerStore: PortainerStore) {
 			self.portainerStore = portainerStore
@@ -34,11 +36,12 @@ extension CreateStackCreatorView {
 		var canCreateStack: Bool {
 			!stackName.isReallyEmpty &&
 			!services.isEmpty &&
-			services.allSatisfy { !$0.serviceName.isReallyEmpty && !$0.image.isReallyEmpty }
+				services.allSatisfy { !$0.serviceName.isReallyEmpty && !$0.image.isReallyEmpty } &&
+				(stackEndpointID ?? portainerStore.selectedEndpoint?.id) != nil
 		}
 
 		var isLoading: Bool {
-			!(createStackTask?.isCancelled ?? true)
+				isSubmitting || !(createStackTask?.isCancelled ?? true)
 		}
 
 		var serviceEditorMode: AddOrEdit<Service>?
@@ -121,7 +124,7 @@ extension CreateStackCreatorView {
 		}
 
 		func actionDraft() -> StackActionDraft.Creator? {
-			guard let endpointID = portainerStore.selectedEndpoint?.id else { return nil }
+				guard let endpointID = stackEndpointID ?? portainerStore.selectedEndpoint?.id else { return nil }
 			return .init(
 				endpointID: endpointID,
 				name: stackName,
@@ -132,12 +135,12 @@ extension CreateStackCreatorView {
 			)
 		}
 
-		func submitAction(_ draft: StackActionDraft.Creator) async -> ActionQueue.Action.ID {
-			await portainerStore.submitStackAction(.creator(draft))
+		func submitAction(_ draft: StackActionDraft.Creator) async throws -> ActionQueue.Action.ID {
+			try await portainerStore.submitStackAction(.creator(draft))
 		}
 
-		func retryAction(actionID: ActionQueue.Action.ID, draft: StackActionDraft.Creator) async -> ActionQueue.Action.ID? {
-			await portainerStore.retryStackAction(actionID: actionID, draft: .creator(draft))
+		func retryAction(actionID: ActionQueue.Action.ID, draft: StackActionDraft.Creator) async throws -> ActionQueue.Action.ID? {
+			try await portainerStore.retryStackAction(actionID: actionID, draft: .creator(draft))
 		}
 
 		@inline(always)

@@ -34,8 +34,9 @@ struct CreateStackCreatorView: View {
 			viewModel.stackName = draft.name
 			viewModel.stackEnvironment = draft.environment
 			viewModel.services = draft.services
-			viewModel.networks = draft.networks
-			viewModel.actionID = actionID
+				viewModel.networks = draft.networks
+				viewModel.actionID = actionID
+				viewModel.stackEndpointID = draft.endpointID
 		}
 		self._viewModel = .init(initialValue: viewModel)
 		self.failure = failure
@@ -338,16 +339,23 @@ private extension CreateStackCreatorView {
 private extension CreateStackCreatorView {
 	@MainActor
 		func submitStack() {
+			guard !viewModel.isSubmitting else { return }
+			viewModel.isSubmitting = true
 			Task {
+				defer { viewModel.isSubmitting = false }
 				guard viewModel.canCreateStack else { return }
 				Haptics.generateIfEnabled(.light)
 				guard let draft = viewModel.actionDraft() else { return }
-				if let actionID = viewModel.actionID {
-					_ = await viewModel.retryAction(actionID: actionID, draft: draft)
-				} else {
-					_ = await viewModel.submitAction(draft)
+				do {
+					if let actionID = viewModel.actionID {
+						_ = try await viewModel.retryAction(actionID: actionID, draft: draft)
+					} else {
+						_ = try await viewModel.submitAction(draft)
+					}
+					dismiss()
+				} catch {
+					errorHandler(error)
 				}
-				dismiss()
 			}
 	}
 }
