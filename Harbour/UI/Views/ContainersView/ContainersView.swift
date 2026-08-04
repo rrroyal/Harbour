@@ -110,6 +110,8 @@ struct ContainersView: View {
 private extension ContainersView {
 	@ContentBuilder
 	var toolbarContent: some ToolbarContent {
+		ActionQueueToolbarItem(title: "ContainersView.Title")
+
 		ToolbarItem(placement: .automatic) {
 			Menu {
 				Group {

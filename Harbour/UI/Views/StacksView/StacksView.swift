@@ -158,6 +158,8 @@ private extension StacksView {
 private extension StacksView {
 	@ContentBuilder
 	var toolbarContent: some ToolbarContent {
+		ActionQueueToolbarItem(title: "StacksView.Title")
+
 		var createStackToolbarItemPlacement: ToolbarItemPlacement {
 			#if os(iOS)
 			.navigation
