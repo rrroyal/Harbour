@@ -133,6 +133,7 @@ extension SceneDelegate {
 extension SceneDelegate {
 	@MainActor
 	func handleNextNotificationIfAvailable() {
+		guard isConfigured else { return }
 		while let response = appState.claimNotification(for: id) {
 			logger.notice("Handling notification: \(response, privacy: .sensitive(mask: .hash))")
 

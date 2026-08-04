@@ -15,6 +15,7 @@ extension SceneDelegate {
 		from previousSnapshots: [ActionQueue.Snapshot],
 		to snapshots: [ActionQueue.Snapshot]
 	) {
+		guard isConfigured else { return }
 		guard appState.isActionQueueRestored else { return }
 		if !didEstablishActionQueueBaseline {
 			didEstablishActionQueueBaseline = true

@@ -96,6 +96,12 @@ extension SceneDelegate {
 		self.preferences = preferences
 		self.isConfigured = true
 		self.isLandingSheetPresented = !preferences.landingDisplayed
+		if appState.isActionQueueRestored {
+			onActionQueueSnapshotsChange(
+				from: appState.actionQueueSnapshots,
+				to: appState.actionQueueSnapshots
+			)
+		}
 		if scenePhase == .active {
 			appState.sceneDidBecomeActive(id)
 			handleNextNotificationIfAvailable()
