@@ -25,6 +25,7 @@ enum PresentedIndicator {
 	case stackCreate(stackName: String, state: State, action: Action? = nil)
 	case stackUpdate(stackName: String, state: State, action: Action? = nil)
 	case stackRemove(stackName: String, state: State, action: Action? = nil)
+	case queuedAction(snapshot: ActionQueue.Snapshot, action: Action? = nil)
 }
 
 // MARK: - PresentedIndicator+State
@@ -69,6 +70,8 @@ extension PresentedIndicator: Identifiable {
 			"StackUpdate.\(stackName)"
 		case .stackRemove(let stackName, _, _):
 			"StackRemove.\(stackName)"
+		case .queuedAction(let snapshot, _):
+			"ActionQueue.\(snapshot.id.uuidString)"
 		}
 	}
 }
@@ -304,7 +307,47 @@ extension PresentedIndicator {
 					iconStyle: state != .loading ? .primary : .secondary,
 					tintColor: state != .loading ? .red : .gray
 				),
-				action: indicatorAction
+					action: indicatorAction
+				)
+		case .queuedAction(let snapshot, let action):
+			let icon: Indicator.Icon
+			let title: String
+			let subtitle: String?
+			let tintColor: Color
+			let dismissType: Indicator.DismissType
+			switch snapshot.state {
+			case .queued, .running:
+				icon = .progressIndicator
+				title = snapshot.descriptor.title
+				subtitle = if let fraction = snapshot.progress.fractionCompleted {
+					"\(snapshot.descriptor.subtitle ?? "") · \(fraction.formatted(.percent.precision(.fractionLength(0))))"
+				} else {
+					snapshot.descriptor.subtitle
+				}
+				tintColor = .gray
+				dismissType = .manual
+			case .success:
+				icon = .systemImage(SFSymbol.checkmark)
+				title = snapshot.descriptor.title
+				subtitle = snapshot.descriptor.subtitle
+				tintColor = .green
+				dismissType = .automatic
+			case .failure(let failure), .interrupted(let failure):
+				icon = .systemImage(SFSymbol.error)
+				title = String(localized: "Indicators.Error")
+				subtitle = failure.description
+				tintColor = .red
+				dismissType = .manual
+			}
+
+			return .init(
+				id: self.id,
+				icon: icon,
+				title: title,
+				subtitle: subtitle,
+				dismissType: dismissType,
+				style: .init(iconStyle: .primary, tintColor: tintColor),
+				action: action.map(Indicator.ActionType.execute)
 			)
 		}
 	}

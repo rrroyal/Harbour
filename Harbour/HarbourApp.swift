@@ -52,9 +52,12 @@ struct HarbourApp: App {
 					preferences: preferences,
 					portainerStore: portainerStore
 				)
-				.task {
-					appDelegate.configure(appState: appState)
-				}
+					.task {
+						appDelegate.configure(appState: appState)
+					}
+					.task {
+						await appState.observeActionQueue()
+					}
 				.task {
 					do {
 						try Tips.configure([

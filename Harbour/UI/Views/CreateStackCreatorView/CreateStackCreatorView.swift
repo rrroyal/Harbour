@@ -17,17 +17,36 @@ struct CreateStackCreatorView: View {
 	@Environment(\.dismiss) private var dismiss
 	@Environment(\.errorHandler) private var errorHandler
 	@Environment(\.presentIndicator) private var presentIndicator
-	@State private var viewModel: ViewModel
+		@State private var viewModel: ViewModel
+		private let failure: ActionQueue.Failure?
 
 	var onStackCreation: ((Stack) -> Void)?
 
-	init(portainerStore: PortainerStore, onStackCreation: ((Stack) -> Void)? = nil) {
-		self._viewModel = .init(initialValue: ViewModel(portainerStore: portainerStore))
+	init(
+		portainerStore: PortainerStore,
+		draft: StackActionDraft.Creator? = nil,
+		actionID: ActionQueue.Action.ID? = nil,
+		failure: ActionQueue.Failure? = nil,
+		onStackCreation: ((Stack) -> Void)? = nil
+	) {
+		let viewModel = ViewModel(portainerStore: portainerStore)
+		if let draft {
+			viewModel.stackName = draft.name
+			viewModel.stackEnvironment = draft.environment
+			viewModel.services = draft.services
+			viewModel.networks = draft.networks
+			viewModel.actionID = actionID
+		}
+		self._viewModel = .init(initialValue: viewModel)
+		self.failure = failure
 		self.onStackCreation = onStackCreation
 	}
 
 	var body: some View {
-		Form {
+			Form {
+				if let failure {
+					ActionErrorSection(failure: failure)
+				}
 			NameSection()
 			ServicesSection()
 			EnvironmentSection()
@@ -318,35 +337,18 @@ private extension CreateStackCreatorView {
 
 private extension CreateStackCreatorView {
 	@MainActor
-	func submitStack() {
-		Task {
-			guard viewModel.canCreateStack else { return }
-
-			let stackName = viewModel.stackName
-
-			do {
+		func submitStack() {
+			Task {
+				guard viewModel.canCreateStack else { return }
 				Haptics.generateIfEnabled(.light)
-
-				let stack = try await viewModel.createStack().value
-
-				let indicatorAction: PresentedIndicator.Action = {
-					let navigationItem = StackDetailsView.NavigationItem(stackID: stack.id.description, stackName: stack.name)
-					Task { @MainActor in
-						sceneDelegate.resetSheets()
-						sceneDelegate.navigate(to: .stacks, with: navigationItem)
-					}
+				guard let draft = viewModel.actionDraft() else { return }
+				if let actionID = viewModel.actionID {
+					_ = await viewModel.retryAction(actionID: actionID, draft: draft)
+				} else {
+					_ = await viewModel.submitAction(draft)
 				}
-				presentIndicator(.stackCreate(stackName: stackName, state: .success, action: indicatorAction))
-				Haptics.generateIfEnabled(.success)
-				onStackCreation?(stack)
-
 				dismiss()
-			} catch {
-				presentIndicator(.stackCreate(stackName: stackName, state: .failure(error)))
-				Haptics.generateIfEnabled(.error)
-				errorHandler(error, showIndicator: false)
 			}
-		}
 	}
 }
 

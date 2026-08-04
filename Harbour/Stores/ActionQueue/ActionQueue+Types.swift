@@ -113,6 +113,7 @@ extension ActionQueue {
 		let submittedAt: Date
 		let startedAt: Date?
 		let completedAt: Date?
+		let isVisible: Bool
 
 		init(_ record: Record) {
 			self.id = record.id
@@ -125,6 +126,7 @@ extension ActionQueue {
 			self.submittedAt = record.submittedAt
 			self.startedAt = record.startedAt
 			self.completedAt = record.completedAt
+			self.isVisible = record.isVisible
 		}
 	}
 
@@ -139,6 +141,7 @@ extension ActionQueue {
 		var submittedAt: Date
 		var startedAt: Date?
 		var completedAt: Date?
+		var isVisible: Bool
 
 		init(action: Action, attempt: Int = 1) {
 			self.id = action.id
@@ -151,6 +154,7 @@ extension ActionQueue {
 			self.submittedAt = .now
 			self.startedAt = nil
 			self.completedAt = nil
+			self.isVisible = true
 		}
 	}
 }

@@ -42,12 +42,24 @@ final class SceneDelegate: NSObject {
 	var isSettingsSheetPresented = false
 	var stackSheet: StackSheet?
 	var isContainerChangesSheetPresented = false
+	var isActionQueueSheetPresented = false
+	var actionEditorSheet: ActionEditorSheet?
+	@ObservationIgnored var lastActionEditorID: ActionQueue.Action.ID?
+	@ObservationIgnored var presentedActionStates: [ActionQueue.Action.ID: ActionQueue.State] = [:]
 
 	var containerToRemove: Container?
 	var stackToRemove: Stack?
 
 	var selectedStackNameForContainersView: String?
 	var selectedStackNameForStacksView: String?
+}
+
+extension SceneDelegate {
+	struct ActionEditorSheet: Identifiable {
+		let id: ActionQueue.Action.ID
+		let draft: StackActionDraft
+		let failure: ActionQueue.Failure?
+	}
 }
 
 // MARK: - SceneDelegate+StackSheet

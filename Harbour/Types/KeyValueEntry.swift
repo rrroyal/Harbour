@@ -10,7 +10,7 @@ import Foundation
 
 // MARK: - KeyValueEntry
 
-struct KeyValueEntry: Identifiable, Hashable {
+struct KeyValueEntry: Codable, Identifiable, Hashable, Sendable {
 	var id: Int { hashValue }
 
 	var key: String

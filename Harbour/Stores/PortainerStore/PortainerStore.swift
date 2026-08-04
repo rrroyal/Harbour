@@ -26,6 +26,7 @@ public final class PortainerStore {
 	internal let keychain: Keychain
 	internal let preferences: Preferences
 	@ObservationIgnored internal var portainer: PortainerClient
+	@ObservationIgnored let actionQueue: ActionQueue
 
 	/// Persistence model context
 	internal let modelActor: ModelActor?
@@ -81,11 +82,13 @@ public final class PortainerStore {
 	init(
 		keychain: Keychain = .shared,
 		preferences: Preferences,
-		urlSessionConfiguration: URLSessionConfiguration = .app
+		urlSessionConfiguration: URLSessionConfiguration = .app,
+		actionQueue: ActionQueue? = nil
 	) {
 		self.keychain = keychain
 		self.preferences = preferences
 		self.portainer = PortainerClient(urlSessionConfiguration: urlSessionConfiguration)
+		self.actionQueue = actionQueue ?? ActionQueue(executor: ActionQueue.makeDefaultExecutor())
 
 		do {
 			let modelContainer = try ModelContainer.default()

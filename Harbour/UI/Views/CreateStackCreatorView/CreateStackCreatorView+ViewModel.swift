@@ -24,7 +24,8 @@ extension CreateStackCreatorView {
 		var stackEnvironment: [KeyValueEntry] = []
 
 		var services: [Service] = []
-		var networks: [Network] = []
+			var networks: [Network] = []
+			var actionID: ActionQueue.Action.ID?
 
 		init(portainerStore: PortainerStore) {
 			self.portainerStore = portainerStore
@@ -114,8 +115,29 @@ extension CreateStackCreatorView {
 					throw error
 				}
 			}
+
 			self.createStackTask = task
 			return task
+		}
+
+		func actionDraft() -> StackActionDraft.Creator? {
+			guard let endpointID = portainerStore.selectedEndpoint?.id else { return nil }
+			return .init(
+				endpointID: endpointID,
+				name: stackName,
+				environment: stackEnvironment,
+				services: services,
+				networks: networks,
+				stackFileContent: generateDockerComposeYAML()
+			)
+		}
+
+		func submitAction(_ draft: StackActionDraft.Creator) async -> ActionQueue.Action.ID {
+			await portainerStore.submitStackAction(.creator(draft))
+		}
+
+		func retryAction(actionID: ActionQueue.Action.ID, draft: StackActionDraft.Creator) async -> ActionQueue.Action.ID? {
+			await portainerStore.retryStackAction(actionID: actionID, draft: .creator(draft))
 		}
 
 		@inline(always)

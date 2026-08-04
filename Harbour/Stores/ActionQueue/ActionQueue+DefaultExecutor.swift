@@ -4,7 +4,7 @@
 //
 
 extension ActionQueue {
-	static func makeDefaultExecutor() -> any ActionExecuting {
+	nonisolated static func makeDefaultExecutor() -> any ActionExecuting {
 		#if os(macOS)
 		MacExecutor()
 		#elseif os(iOS)

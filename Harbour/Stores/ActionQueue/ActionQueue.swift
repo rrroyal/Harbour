@@ -86,6 +86,13 @@ actor ActionQueue {
 		persistAndPublish()
 	}
 
+	/// Hides a terminal action from user-facing queue surfaces while retaining its history.
+	func archive(actionID: Action.ID) {
+		guard let index = records.firstIndex(where: { $0.id == actionID }), !records[index].state.isActive else { return }
+		records[index].isVisible = false
+		persistAndPublish()
+	}
+
 	/// Replaces a terminal action with a new attempt using updated metadata and work.
 	@discardableResult
 	func retry(
@@ -131,6 +138,10 @@ private extension ActionQueue {
 				$0.progress.fractionCompleted = 1
 				$0.result = result
 				$0.completedAt = .now
+			}
+			Task { [weak self] in
+				try? await Task.sleep(for: .seconds(5))
+				await self?.archive(actionID: action.id)
 			}
 		} catch is CancellationError {
 			update(actionID: action.id, attemptID: action.attemptID) {

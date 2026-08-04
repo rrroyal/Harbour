@@ -53,10 +53,44 @@ struct ContentView: View {
 				ContainerChangeView(changes: appState.lastContainerChanges ?? [])
 					.addingCloseButton()
 			}
-//			.presentationDetents([.medium, .large])
+	//		.presentationDetents([.medium, .large])
 			#if os(macOS)
 			.sheetMinimumFrame()
 			#endif
+		}
+		.sheet(isPresented: $sceneDelegate.isActionQueueSheetPresented) {
+			NavigationStack {
+				ActionQueueView()
+					.addingCloseButton()
+			}
+			#if os(macOS)
+			.sheetMinimumFrame(width: 520, height: 480)
+			#endif
+		}
+		.sheet(item: $sceneDelegate.actionEditorSheet) {
+			sceneDelegate.onActionEditorDismissed()
+		} content: { sheet in
+			NavigationStack {
+				Group {
+					switch sheet.draft {
+					case .manual(let draft):
+						CreateStackManualView(
+							portainerStore: portainerStore,
+							draft: draft,
+							actionID: sheet.id,
+							failure: sheet.failure
+						)
+					case .creator(let draft):
+						CreateStackCreatorView(
+							portainerStore: portainerStore,
+							draft: draft,
+							actionID: sheet.id,
+							failure: sheet.failure
+						)
+					}
+				}
+				.addingCloseButton()
+			}
 		}
 		.onContinueUserActivity(HarbourUserActivityIdentifier.containerDetails) {
 			sceneDelegate.onContinueUserActivity($0)
@@ -69,6 +103,9 @@ struct ContentView: View {
 		}
 		.onChange(of: appState.notificationsToHandle) {
 			sceneDelegate.onNotificationsToHandleChange(before: $0, after: $1)
+		}
+		.onChange(of: appState.actionQueueSnapshots, initial: true) {
+			sceneDelegate.onActionQueueSnapshotsChange(from: $0, to: $1)
 		}
 		.onChange(of: scenePhase, sceneDelegate.onScenePhaseChange)
 		.task(id: ObjectIdentifier(portainerStore)) {

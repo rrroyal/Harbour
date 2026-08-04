@@ -18,7 +18,8 @@ struct CreateStackManualView: View {
 	@Environment(\.dismiss) private var dismiss
 	@Environment(\.errorHandler) private var errorHandler
 	@Environment(\.presentIndicator) private var presentIndicator
-	@State private var viewModel: ViewModel
+		@State private var viewModel: ViewModel
+		private let failure: ActionQueue.Failure?
 	@FocusState private var focusedField: FocusedField?
 
 	var onEnvironmentEdit: (([KeyValueEntry]) -> Void)?
@@ -28,18 +29,29 @@ struct CreateStackManualView: View {
 	init(
 		portainerStore: PortainerStore,
 		existingStack: Stack? = nil,
+		draft: StackActionDraft.Manual? = nil,
+		actionID: ActionQueue.Action.ID? = nil,
+		failure: ActionQueue.Failure? = nil,
 		onEnvironmentEdit: (([KeyValueEntry]) -> Void)? = nil,
 		onStackFileSelection: ((String?) -> Void)? = nil,
 		onStackCreation: ((Stack) -> Void)? = nil
 	) {
 		let viewModel = ViewModel(portainerStore: portainerStore)
-		if let existingStack {
+		if let draft {
+			viewModel.stackID = draft.stackID
+			viewModel.stackEndpointID = draft.endpointID
+			viewModel.stackName = draft.name
+			viewModel.stackFileContent = draft.stackFileContent
+			viewModel.stackEnvironment = draft.environment
+			viewModel.actionID = actionID
+		} else if let existingStack {
 			viewModel.stackID = existingStack.id
 			viewModel.stackEndpointID = existingStack.endpointID
 			viewModel.stackName = existingStack.name
 			viewModel.stackEnvironment = existingStack.env?.map { .init(key: $0.name, value: $0.value) } ?? []
 		}
 		self._viewModel = .init(initialValue: viewModel)
+		self.failure = failure
 
 		self.onEnvironmentEdit = onEnvironmentEdit
 		self.onStackFileSelection = onStackFileSelection
@@ -53,7 +65,10 @@ struct CreateStackManualView: View {
 	]
 
 	var body: some View {
-		Form {
+			Form {
+				if let failure {
+					ActionErrorSection(failure: failure)
+				}
 			NormalizedSection {
 				TextField(
 					"CreateStackView.Name",
@@ -212,43 +227,18 @@ private extension CreateStackManualView {
 
 private extension CreateStackManualView {
 	@MainActor
-	func submitStack(pullImage: Bool = false) {
-		Task {
-			guard viewModel.canCreateStack else { return }
-
-			let stackName = viewModel.stackName
-
-			do {
+		func submitStack(pullImage: Bool = false) {
+			Task {
+				guard viewModel.canCreateStack else { return }
 				Haptics.generateIfEnabled(.buttonPress)
-
-				let stack = try await viewModel.createOrUpdateStack(pullImage: pullImage).value
-
-				let indicatorAction: PresentedIndicator.Action = {
-//					Haptics.generateIfEnabled(.soft)
-					let navigationItem = StackDetailsView.NavigationItem(stackID: stack.id.description, stackName: stack.name)
-					Task { @MainActor in
-						sceneDelegate.resetSheets()
-						sceneDelegate.navigate(to: .stacks, with: navigationItem)
-					}
-				}
-				if viewModel.shouldCreateNewStack {
-					presentIndicator(.stackCreate(stackName: stackName, state: .success, action: indicatorAction))
+				guard let draft = viewModel.actionDraft(pullImage: pullImage) else { return }
+				if let actionID = viewModel.actionID {
+					_ = await viewModel.retryAction(actionID: actionID, draft: draft)
 				} else {
-					presentIndicator(.stackUpdate(stackName: stackName, state: .success, action: indicatorAction))
+					_ = await viewModel.submitAction(draft)
 				}
-				Haptics.generateIfEnabled(.success)
-				onStackCreation?(stack)
-
 				dismiss()
-			} catch {
-				if viewModel.shouldCreateNewStack {
-					presentIndicator(.stackCreate(stackName: stackName, state: .failure(error)))
-				} else {
-					presentIndicator(.stackUpdate(stackName: stackName, state: .failure(error)))
-				}
-				errorHandler(error, showIndicator: false)
 			}
-		}
 	}
 
 	func handleStackFileResult(_ result: Result<URL, Error>) {

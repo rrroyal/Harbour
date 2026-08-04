@@ -10,7 +10,7 @@ import Foundation
 import PortainerKit
 
 extension CreateStackCreatorView.ViewModel {
-	struct Service: Identifiable, Hashable {
+		struct Service: Codable, Identifiable, Hashable, Sendable {
 		var id: String { serviceName }
 
 		var serviceName: String
@@ -25,7 +25,7 @@ extension CreateStackCreatorView.ViewModel {
 		var restartPolicy: RestartPolicy?
 	}
 
-	struct Network: Identifiable, Hashable {
+		struct Network: Codable, Identifiable, Hashable, Sendable {
 		/// Network names must be unique within a stack
 		var id: String { name }
 		var name: String
@@ -56,7 +56,7 @@ extension CreateStackCreatorView.ViewModel.Service {
 }
 
 extension CreateStackCreatorView.ViewModel.Service {
-	struct Volume: Identifiable, Hashable {
+		struct Volume: Codable, Identifiable, Hashable, Sendable {
 		/// Container path - must be unique within a service
 		var id: String { target }
 		/// Host path or named volume
@@ -65,7 +65,7 @@ extension CreateStackCreatorView.ViewModel.Service {
 		var target: String
 	}
 
-	struct PortEntry: Identifiable, Hashable {
+		struct PortEntry: Codable, Identifiable, Hashable, Sendable {
 		typealias Proto = PortainerKit.Port.PortType
 
 		/// Container port + protocol - must be unique within a service
@@ -76,7 +76,7 @@ extension CreateStackCreatorView.ViewModel.Service {
 	}
 
 	/// Maps to Docker Compose's `network_mode` key.
-	enum NetworkMode: String, CaseIterable, Identifiable, Hashable {
+		enum NetworkMode: String, CaseIterable, Codable, Identifiable, Hashable, Sendable {
 		var id: Self { self }
 
 		case bridge
@@ -85,7 +85,7 @@ extension CreateStackCreatorView.ViewModel.Service {
 	}
 
 	/// Maps to Docker Compose's `restart` key.
-	enum RestartPolicy: String, CaseIterable, Identifiable, Hashable {
+		enum RestartPolicy: String, CaseIterable, Codable, Identifiable, Hashable, Sendable {
 		var id: Self { self }
 
 		case always

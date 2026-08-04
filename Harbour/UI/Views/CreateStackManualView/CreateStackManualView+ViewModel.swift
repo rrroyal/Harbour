@@ -18,7 +18,7 @@ extension CreateStackManualView {
 	final class ViewModel {
 		private let portainerStore: PortainerStore
 
-		private(set) var createStackTask: Task<Stack, Swift.Error>?
+			private(set) var createStackTask: Task<Stack, Swift.Error>?
 		private(set) var createStackError: Swift.Error?
 
 		private(set) var fetchStackFileTask: Task<Void, Swift.Error>?
@@ -37,7 +37,8 @@ extension CreateStackManualView {
 		var stackEndpointID: Endpoint.ID?
 		var stackName = ""
 		var stackFileContent: String?
-		var stackEnvironment: [KeyValueEntry] = []
+			var stackEnvironment: [KeyValueEntry] = []
+			var actionID: ActionQueue.Action.ID?
 
 		init(portainerStore: PortainerStore) {
 			self.portainerStore = portainerStore
@@ -104,8 +105,29 @@ extension CreateStackManualView {
 					throw error
 				}
 			}
+
 			self.createStackTask = task
 			return task
+		}
+
+		func actionDraft(pullImage: Bool) -> StackActionDraft.Manual? {
+			guard let stackFileContent, let endpointID = stackEndpointID ?? portainerStore.selectedEndpoint?.id else { return nil }
+			return .init(
+				stackID: stackID,
+				endpointID: endpointID,
+				name: stackName,
+				stackFileContent: stackFileContent,
+				environment: stackEnvironment,
+				pullImage: pullImage
+			)
+		}
+
+		func submitAction(_ draft: StackActionDraft.Manual) async -> ActionQueue.Action.ID {
+			await portainerStore.submitStackAction(.manual(draft))
+		}
+
+		func retryAction(actionID: ActionQueue.Action.ID, draft: StackActionDraft.Manual) async -> ActionQueue.Action.ID? {
+			await portainerStore.retryStackAction(actionID: actionID, draft: .manual(draft))
 		}
 
 		@discardableResult

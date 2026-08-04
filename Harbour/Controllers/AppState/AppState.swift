@@ -32,6 +32,7 @@ final class AppState {
 	// MARK: Public Properties
 
 	var lastContainerChanges: [ContainerChange]?
+	var actionQueueSnapshots: [ActionQueue.Snapshot] = []
 
 	// MARK: init
 
