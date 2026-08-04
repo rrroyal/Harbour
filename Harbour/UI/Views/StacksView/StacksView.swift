@@ -158,7 +158,7 @@ private extension StacksView {
 private extension StacksView {
 	@ContentBuilder
 	var toolbarContent: some ToolbarContent {
-		ActionQueueToolbarItem(title: "StacksView.Title")
+		ActionQueueToolbarItem()
 
 		var createStackToolbarItemPlacement: ToolbarItemPlacement {
 			#if os(iOS)
@@ -216,9 +216,7 @@ private extension StacksView {
 					)
 				}
 				.onChange(of: preferences.svIncludeLimitedStacks) {
-					if preferences.svIncludeLimitedStacks {
-						fetch()
-					}
+					fetch()
 				}
 
 				#if os(iOS)

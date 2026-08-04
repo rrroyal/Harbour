@@ -85,7 +85,7 @@ extension PortainerStore {
 			do {
 				let stacks = try await fetchStacks(
 					for: preferences.svFilterByActiveEndpoint ? selectedEndpoint?.id : nil,
-					includeOrphaned: true
+					includeOrphaned: preferences.svIncludeLimitedStacks
 				)
 				self.setStacks(stacks)
 				return stacks
