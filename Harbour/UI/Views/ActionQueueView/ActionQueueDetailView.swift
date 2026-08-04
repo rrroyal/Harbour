@@ -42,27 +42,54 @@ struct ActionQueueDetailView: View {
 					ActionErrorSection(failure: failure)
 				}
 
-				Section {
-					switch snapshot.state {
-					case .failure, .interrupted:
-						Button("ActionQueue.Action.Retry") {
-							sceneDelegate.openActionEditor(snapshot)
+					Section {
+						switch snapshot.state {
+						case .failure, .interrupted:
+							failureAction(for: snapshot)
+						case .success:
+							successAction(for: snapshot)
+						case .queued, .running:
+							EmptyView()
 						}
-						.buttonStyle(.borderedProminent)
-					case .success:
-						Button("ActionQueue.Action.OpenStack") {
-							sceneDelegate.openCompletedAction(snapshot)
-						}
-						.buttonStyle(.borderedProminent)
-					case .queued, .running:
-						EmptyView()
 					}
-				}
 			}
 			.formStyle(.grouped)
 			.navigationTitle(snapshot.descriptor.subtitle ?? snapshot.descriptor.title)
 		} else {
 			ContentUnavailableView("ActionQueue.Detail.Missing", systemImage: SFSymbol.error)
+		}
+	}
+
+	@ViewBuilder
+	private func failureAction(for snapshot: ActionQueue.Snapshot) -> some View {
+		switch snapshot.descriptor.failureAction {
+		case .retryOperation where snapshot.descriptor.kind == ActionQueue.debugRequestKind:
+			Button("ActionQueue.Action.Retry") {
+				Task {
+					await portainerStore.actionQueue.retryDebugRequest(actionID: snapshot.id)
+				}
+			}
+			.buttonStyle(.borderedProminent)
+		case .retryOperation:
+			Button("ActionQueue.Action.Retry") {
+				sceneDelegate.openActionEditor(snapshot)
+			}
+			.buttonStyle(.borderedProminent)
+		case .none, .openStack:
+			EmptyView()
+		}
+	}
+
+	@ViewBuilder
+	private func successAction(for snapshot: ActionQueue.Snapshot) -> some View {
+		switch snapshot.descriptor.successAction {
+		case .openStack:
+			Button("ActionQueue.Action.OpenStack") {
+				sceneDelegate.openCompletedAction(snapshot)
+			}
+			.buttonStyle(.borderedProminent)
+		case .none, .retryOperation:
+			EmptyView()
 		}
 	}
 

@@ -16,7 +16,9 @@ extension PortainerStore {
 			title: draft.stackID == nil ? String(localized: "Indicators.Stack.Create") : String(localized: "Indicators.Stack.Update"),
 			subtitle: draft.stackName,
 			targetServerURL: client.serverURL,
-			recoveryData: try? JSONEncoder().encode(draft)
+			recoveryData: try? JSONEncoder().encode(draft),
+			successAction: .openStack,
+			failureAction: .retryOperation
 		)
 
 		return await actionQueue.submit(descriptor: descriptor) { [weak self] context in
@@ -32,7 +34,9 @@ extension PortainerStore {
 			title: draft.stackID == nil ? String(localized: "Indicators.Stack.Create") : String(localized: "Indicators.Stack.Update"),
 			subtitle: draft.stackName,
 			targetServerURL: client.serverURL,
-			recoveryData: try? JSONEncoder().encode(draft)
+			recoveryData: try? JSONEncoder().encode(draft),
+			successAction: .openStack,
+			failureAction: .retryOperation
 		)
 
 		return await actionQueue.retry(actionID: actionID, descriptor: descriptor) { [weak self] context in

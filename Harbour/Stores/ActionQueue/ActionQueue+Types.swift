@@ -7,12 +7,61 @@ import Foundation
 
 extension ActionQueue {
 	struct Descriptor: Codable, Equatable, Sendable {
+		enum TerminalAction: String, Codable, Equatable, Sendable {
+			case none
+			case openStack
+			case retryOperation
+		}
+
 		var kind: String
 		var title: String
 		var subtitle: String?
 		var targetServerURL: URL?
 		var recoveryData: Data?
+		var successAction: TerminalAction = .none
+		var failureAction: TerminalAction = .none
+
+		private enum CodingKeys: String, CodingKey {
+			case kind
+			case title
+			case subtitle
+			case targetServerURL
+			case recoveryData
+			case successAction
+			case failureAction
+		}
+
+		init(
+			kind: String,
+			title: String,
+			subtitle: String?,
+			targetServerURL: URL?,
+			recoveryData: Data?,
+			successAction: TerminalAction = .none,
+			failureAction: TerminalAction = .none
+		) {
+			self.kind = kind
+			self.title = title
+			self.subtitle = subtitle
+			self.targetServerURL = targetServerURL
+			self.recoveryData = recoveryData
+			self.successAction = successAction
+			self.failureAction = failureAction
+		}
+
+		init(from decoder: Decoder) throws {
+			let container = try decoder.container(keyedBy: CodingKeys.self)
+			self.kind = try container.decode(String.self, forKey: .kind)
+			self.title = try container.decode(String.self, forKey: .title)
+			self.subtitle = try container.decodeIfPresent(String.self, forKey: .subtitle)
+			self.targetServerURL = try container.decodeIfPresent(URL.self, forKey: .targetServerURL)
+			self.recoveryData = try container.decodeIfPresent(Data.self, forKey: .recoveryData)
+			self.successAction = try container.decodeIfPresent(TerminalAction.self, forKey: .successAction) ?? .none
+			self.failureAction = try container.decodeIfPresent(TerminalAction.self, forKey: .failureAction) ?? .none
+		}
 	}
+
+	static let debugRequestKind = "debug.mock-request"
 
 	struct Action: Identifiable, Sendable {
 		let id: UUID
