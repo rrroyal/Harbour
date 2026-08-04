@@ -115,7 +115,7 @@ private extension PortainerStore {
 		}
 
 		context.report(.init(phase: .applyingResult, fractionCompleted: 0.97))
-		await store?.applyCompletedStack(stack, serverURL: client.serverURL)
+		store?.applyCompletedStack(stack, serverURL: client.serverURL)
 		return try JSONEncoder().encode(stack)
 	}
 

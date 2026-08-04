@@ -43,10 +43,10 @@ struct CreateStackCreatorView: View {
 	}
 
 	var body: some View {
-			Form {
-				if let failure {
-					ActionErrorSection(failure: failure)
-				}
+		Form {
+			if let failure {
+				ActionErrorSection(failure: failure)
+			}
 			NameSection()
 			ServicesSection()
 			EnvironmentSection()
