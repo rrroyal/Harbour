@@ -33,6 +33,7 @@ final class AppState {
 
 	var lastContainerChanges: [ContainerChange]?
 	var actionQueueSnapshots: [ActionQueue.Snapshot] = []
+	var activeSceneCount = 0
 
 	// MARK: init
 

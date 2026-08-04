@@ -9,6 +9,7 @@ import PortainerKit
 extension PortainerStore {
 	@discardableResult
 	func submitStackAction(_ draft: StackActionDraft) async -> ActionQueue.Action.ID {
+		await NotificationHelper.requestActionAuthorizationIfNeeded()
 		let client = portainer
 		let descriptor = ActionQueue.Descriptor(
 			kind: draft.actionKind,

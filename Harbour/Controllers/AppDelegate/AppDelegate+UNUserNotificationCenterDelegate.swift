@@ -24,7 +24,7 @@ extension AppDelegate: @preconcurrency UNUserNotificationCenterDelegate {
 		withCompletionHandler completionHandler: @escaping () -> Void
 	) {
 		Task { @MainActor in
-			appState?.handleNotification(response)
+				handleNotificationResponse(response)
 			completionHandler()
 		}
 	}

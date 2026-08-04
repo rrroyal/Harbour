@@ -8,9 +8,11 @@
 
 #if canImport(AppKit) && os(macOS)
 import AppKit
+import UserNotifications
 
 extension AppDelegate: NSApplicationDelegate {
 	func applicationDidFinishLaunching(_ notification: Notification) {
+		UNUserNotificationCenter.current().delegate = self
 //		for window in NSApplication.shared.windows {
 //			window.titleVisibility = .hidden
 //			window.titlebarAppearsTransparent = true

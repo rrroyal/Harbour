@@ -7,10 +7,14 @@ import SwiftUI
 
 struct ActionQueueView: View {
 	@Environment(AppState.self) private var appState
+	var includesArchived = false
+
+	private var snapshots: [ActionQueue.Snapshot] {
+		includesArchived ? appState.actionQueueSnapshots : appState.visibleActionQueueSnapshots
+	}
 
 	var body: some View {
 		List {
-			let snapshots = appState.visibleActionQueueSnapshots
 			let active = snapshots.filter { $0.state.isActive }
 			let failed = snapshots.filter { snapshot in
 				switch snapshot.state {
@@ -51,7 +55,7 @@ struct ActionQueueView: View {
 			}
 		}
 		.overlay {
-			if appState.visibleActionQueueSnapshots.isEmpty {
+			if snapshots.isEmpty {
 				ContentUnavailableView("ActionQueue.Empty.Title", systemImage: SFSymbol.checkmark)
 			}
 		}

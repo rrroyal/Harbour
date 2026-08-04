@@ -7,12 +7,26 @@
 //
 
 import Foundation
+import UserNotifications
 
 @MainActor
 final class AppDelegate: NSObject {
 	var appState: AppState?
+	private var pendingNotificationResponses: [UNNotificationResponse] = []
 
 	func configure(appState: AppState) {
 		self.appState = appState
+		for response in pendingNotificationResponses {
+			appState.handleNotification(response)
+		}
+		pendingNotificationResponses.removeAll()
+	}
+
+	func handleNotificationResponse(_ response: UNNotificationResponse) {
+		if let appState {
+			appState.handleNotification(response)
+		} else {
+			pendingNotificationResponses.append(response)
+		}
 	}
 }

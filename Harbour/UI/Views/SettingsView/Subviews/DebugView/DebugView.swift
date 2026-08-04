@@ -24,9 +24,10 @@ struct DebugView: View {
 	var body: some View {
 		List {
 			PortainerInfoSection()
-			BackgroundSection()
-			PersistenceSection()
-			WidgetsSection()
+				BackgroundSection()
+				PersistenceSection()
+				ActionQueueSection()
+				WidgetsSection()
 			OtherSection()
 		}
 		#if os(iOS)
@@ -35,6 +36,24 @@ struct DebugView: View {
 		.listStyle(.inset)
 		#endif
 		.navigationTitle("DebugView.Title")
+	}
+}
+
+private extension DebugView {
+	struct ActionQueueSection: View {
+		@Environment(AppState.self) private var appState
+
+		var body: some View {
+			Section("DebugView.ActionQueueSection.Title") {
+				NavigationLink {
+					ActionQueueView(includesArchived: true)
+				} label: {
+					LabeledContent("DebugView.ActionQueueSection.Open") {
+						Text(appState.actionQueueSnapshots.count, format: .number)
+					}
+				}
+			}
+		}
 	}
 }
 

@@ -31,6 +31,7 @@ enum NotificationHelper {
 extension NotificationHelper {
 	enum NotificationIdentifier {
 		static let containersChanged = "\(Bundle.main.mainBundleIdentifier ?? Bundle.main.bundleIdentifier!).ContainersChanged"
+		static let actionCompleted = "\(Bundle.main.mainBundleIdentifier ?? Bundle.main.bundleIdentifier!).ActionCompleted"
 	}
 }
 
@@ -39,6 +40,7 @@ extension NotificationHelper {
 extension NotificationHelper {
 	enum UserInfoKey {
 		static let containerChanges = "ContainerChanges"
+		static let actionID = "ActionID"
 	}
 }
 

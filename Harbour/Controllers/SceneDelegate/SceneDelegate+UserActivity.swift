@@ -95,8 +95,13 @@ extension SceneDelegate {
 			BackgroundHelper.scheduleBackgroundRefreshIfNeeded(preferences: preferences)
 			#endif
 		case .inactive:
-			break
+			if previousScenePhase == .active {
+				appState.sceneDidResignActive()
+			}
 		case .active:
+			if previousScenePhase != .active {
+				appState.sceneDidBecomeActive()
+			}
 			guard !isFirstRun else { break }
 
 			guard portainerStore.isSetup else { break }
@@ -142,7 +147,20 @@ extension SceneDelegate {
 
 				appState.lastContainerChanges = changes
 				resetSheets()
-				isContainerChangesSheetPresented = true
+					isContainerChangesSheetPresented = true
+			case NotificationHelper.NotificationIdentifier.actionCompleted:
+					let userInfo = response.notification.request.content.userInfo
+					guard let actionIDString = userInfo[NotificationHelper.UserInfoKey.actionID] as? String,
+						  let actionID = UUID(uuidString: actionIDString),
+						  let snapshot = appState.actionSnapshot(id: actionID) else { continue }
+					switch snapshot.state {
+					case .success:
+						openCompletedAction(snapshot)
+					case .failure, .interrupted:
+						openActionEditor(snapshot)
+					case .queued, .running:
+						break
+					}
 			default:
 				continue
 			}
