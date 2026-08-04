@@ -90,7 +90,7 @@ private extension SceneDelegate {
 				Task { @MainActor in self?.openCompletedAction(snapshot) }
 			})
 		case .failure, .interrupted:
-			presentActionEditor(snapshot)
+			openActionEditor(snapshot)
 			presentIndicator(.queuedAction(snapshot: snapshot) { [weak self] in
 				Task { @MainActor in self?.openActionEditor(snapshot) }
 			})
