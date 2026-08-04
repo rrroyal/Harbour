@@ -4,6 +4,7 @@
 //
 
 import Foundation
+import SwiftData
 
 /// Executes and records user-initiated asynchronous actions.
 actor ActionQueue {
@@ -11,26 +12,17 @@ actor ActionQueue {
 	private static let historyLimit = 10
 
 	private let executor: any ActionExecuting
-	private let persistenceURL: URL
+	private let repository: Repository?
 	private var operations: [Action.ID: Operation] = [:]
 	private var tasks: [Action.ID: Task<Void, Never>] = [:]
 	private var continuations: [UUID: AsyncStream<[Snapshot]>.Continuation] = [:]
-	private var records: [Record]
+	private var records: [Record] = []
+	private var didRestoreRecords = false
+	private var persistenceTask: Task<Void, Never>?
 
-	init(executor: any ActionExecuting, persistenceURL: URL? = nil) {
+	init(executor: any ActionExecuting, modelContainer: ModelContainer? = nil) {
 		self.executor = executor
-		let persistenceURL = persistenceURL ?? Self.defaultPersistenceURL
-		self.persistenceURL = persistenceURL
-		self.records = Self.loadRecords(from: persistenceURL).filter(\.state.isActive)
-		for index in records.indices where records[index].state.isActive {
-			records[index].state = .interrupted(.init(
-				description: String(localized: "ActionQueue.Error.Interrupted"),
-				failureReason: String(localized: "ActionQueue.Error.Interrupted.Reason")
-			))
-			records[index].completedAt = .now
-		}
-		self.records = Self.recordsByTrimmingHistory(records)
-		Self.persistActiveRecords(records, to: persistenceURL)
+		self.repository = modelContainer.map(Repository.init(modelContainer:))
 	}
 
 	/// Adds and starts an action.
@@ -39,11 +31,13 @@ actor ActionQueue {
 		descriptor: Descriptor,
 		operation: @escaping Operation
 	) async -> Action.ID {
+		await restoreRecordsIfNeeded()
 		let action = Action(descriptor: descriptor)
 		let record = Record(action: action)
 		records.append(record)
 		operations[action.id] = operation
 		persistAndPublish()
+		await persistenceTask?.value
 
 		let task = Task { [weak self] in
 			guard let self else { return }
@@ -59,7 +53,8 @@ actor ActionQueue {
 	}
 
 	/// Produces queue snapshots whenever an action changes.
-	func snapshots() -> AsyncStream<[Snapshot]> {
+	func snapshots() async -> AsyncStream<[Snapshot]> {
+		await restoreRecordsIfNeeded()
 		let id = UUID()
 		let (stream, continuation) = AsyncStream.makeStream(
 			of: [Snapshot].self,
@@ -102,12 +97,14 @@ actor ActionQueue {
 		descriptor: Descriptor,
 		operation: @escaping Operation
 	) async -> Action.ID? {
+		await restoreRecordsIfNeeded()
 		guard let index = records.firstIndex(where: { $0.id == actionID }), !records[index].state.isActive else { return nil }
 		let attempt = records[index].attempt + 1
 		let action = Action(id: actionID, attemptID: UUID(), descriptor: descriptor)
 		records[index] = Record(action: action, attempt: attempt)
 		operations[actionID] = operation
 		persistAndPublish()
+		await persistenceTask?.value
 
 		let task = Task { [weak self] in
 			guard let self else { return }
@@ -141,6 +138,7 @@ private extension ActionQueue {
 				$0.result = result
 				$0.completedAt = .now
 			}
+			await persistenceTask?.value
 			Task { [weak self] in
 				try? await Task.sleep(for: .seconds(5))
 				await self?.archive(actionID: action.id)
@@ -153,11 +151,13 @@ private extension ActionQueue {
 				))
 				$0.completedAt = .now
 			}
+			await persistenceTask?.value
 		} catch {
 			update(actionID: action.id, attemptID: action.attemptID) {
 				$0.state = .failure(.init(error))
 				$0.completedAt = .now
 			}
+			await persistenceTask?.value
 		}
 
 		operations[action.id] = nil
@@ -165,20 +165,33 @@ private extension ActionQueue {
 	}
 
 	func report(_ progress: Progress, for actionID: Action.ID, attemptID: UUID) {
-		update(actionID: actionID, attemptID: attemptID) {
+		update(actionID: actionID, attemptID: attemptID, persist: false) {
 			$0.progress = progress
 		}
 	}
 
-	func update(actionID: Action.ID, attemptID: UUID, mutation: (inout Record) -> Void) {
+	func update(
+		actionID: Action.ID,
+		attemptID: UUID,
+		persist: Bool = true,
+		mutation: (inout Record) -> Void
+	) {
 		guard let index = records.firstIndex(where: { $0.id == actionID }), records[index].attemptID == attemptID else { return }
 		mutation(&records[index])
-		persistAndPublish()
+		if persist {
+			persistAndPublish()
+		} else {
+			publish()
+		}
 	}
 
 	func persistAndPublish() {
 		trimHistory()
-		Self.persistActiveRecords(records, to: persistenceURL)
+		persistRecords()
+		publish()
+	}
+
+	func publish() {
 		let snapshots = currentSnapshots()
 		for continuation in continuations.values {
 			continuation.yield(snapshots)
@@ -187,6 +200,41 @@ private extension ActionQueue {
 
 	func removeContinuation(id: UUID) {
 		continuations[id] = nil
+	}
+
+	func restoreRecordsIfNeeded() async {
+		guard !didRestoreRecords else { return }
+		didRestoreRecords = true
+		guard let repository else { return }
+
+		do {
+			records = try await repository.fetchRecords()
+			for index in records.indices where records[index].state.isActive {
+				records[index].state = .interrupted(.init(
+					description: String(localized: "ActionQueue.Error.Interrupted"),
+					failureReason: String(localized: "ActionQueue.Error.Interrupted.Reason")
+				))
+				records[index].completedAt = .now
+			}
+			trimHistory()
+			persistRecords()
+		} catch {
+			assertionFailure("Failed to restore ActionQueue: \(error)")
+		}
+	}
+
+	func persistRecords() {
+		guard let repository else { return }
+		let records = records
+		let previousTask = persistenceTask
+		persistenceTask = Task {
+			await previousTask?.value
+			do {
+				try await repository.replaceRecords(with: records)
+			} catch {
+				assertionFailure("Failed to persist ActionQueue: \(error)")
+			}
+		}
 	}
 
 	func trimHistory() {
@@ -203,23 +251,4 @@ private extension ActionQueue {
 		return records.filter { $0.state.isActive || retainedIDs.contains($0.id) }
 	}
 
-	static var defaultPersistenceURL: URL {
-		let baseURL = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-		return baseURL.appending(path: "ActionQueue.json")
-	}
-
-	static func loadRecords(from url: URL) -> [Record] {
-		guard let data = try? Data(contentsOf: url) else { return [] }
-		return (try? JSONDecoder().decode([Record].self, from: data)) ?? []
-	}
-
-	static func persistActiveRecords(_ records: [Record], to url: URL) {
-		do {
-			try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
-			let data = try JSONEncoder().encode(records.filter(\.state.isActive))
-			try data.write(to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
-		} catch {
-			assertionFailure("Failed to persist ActionQueue: \(error)")
-		}
-	}
 }

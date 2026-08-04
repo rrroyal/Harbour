@@ -13,7 +13,8 @@ extension ModelContainer {
 		try ModelContainer(
 			for: StoredContainer.self,
 			StoredEndpoint.self,
-			StoredStack.self
+			StoredStack.self,
+			StoredActionQueueRecord.self
 		)
 	}
 
@@ -21,7 +22,8 @@ extension ModelContainer {
 		[
 			StoredContainer.self,
 			StoredEndpoint.self,
-			StoredStack.self
+			StoredStack.self,
+			StoredActionQueueRecord.self
 		]
 	}
 }

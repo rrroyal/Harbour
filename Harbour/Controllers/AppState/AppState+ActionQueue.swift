@@ -33,7 +33,7 @@ extension AppState {
 	}
 
 	var actionQueueToolbarSnapshot: ActionQueue.Snapshot? {
-		actionQueueSnapshots.max {
+		actionQueueSnapshots.filter(\.isVisible).max {
 			let lhsDate = $0.completedAt ?? $0.startedAt ?? $0.submittedAt
 			let rhsDate = $1.completedAt ?? $1.startedAt ?? $1.submittedAt
 			return lhsDate < rhsDate

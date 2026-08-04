@@ -205,5 +205,31 @@ extension ActionQueue {
 			self.completedAt = nil
 			self.isVisible = true
 		}
+
+		init(
+			id: UUID,
+			attemptID: UUID,
+			attempt: Int,
+			descriptor: Descriptor,
+			state: State,
+			progress: Progress,
+			result: Data?,
+			submittedAt: Date,
+			startedAt: Date?,
+			completedAt: Date?,
+			isVisible: Bool
+		) {
+			self.id = id
+			self.attemptID = attemptID
+			self.attempt = attempt
+			self.descriptor = descriptor
+			self.state = state
+			self.progress = progress
+			self.result = result
+			self.submittedAt = submittedAt
+			self.startedAt = startedAt
+			self.completedAt = completedAt
+			self.isVisible = isVisible
+		}
 	}
 }

@@ -88,12 +88,24 @@ public final class PortainerStore {
 		self.keychain = keychain
 		self.preferences = preferences
 		self.portainer = PortainerClient(urlSessionConfiguration: urlSessionConfiguration)
-		self.actionQueue = actionQueue ?? ActionQueue(executor: ActionQueue.makeDefaultExecutor())
 
+		let modelContainer: ModelContainer?
 		do {
-			let modelContainer = try ModelContainer.default()
-			self.modelActor = ModelActor(modelContext: ModelContext(modelContainer))
+			let container = try ModelContainer.default()
+			modelContainer = container
+			self.modelActor = ModelActor(modelContext: ModelContext(container))
+		} catch {
+			logger.warning("Failed to create `ModelContainer`: \(error.localizedDescription, privacy: .public)")
+			modelContainer = nil
+			self.modelActor = nil
+		}
 
+		self.actionQueue = actionQueue ?? ActionQueue(
+			executor: ActionQueue.makeDefaultExecutor(),
+			modelContainer: modelContainer
+		)
+
+		if modelActor != nil {
 			if let storedEndpoints = fetchStoredEndpoints() {
 				self.endpoints = storedEndpoints
 				self.selectedEndpoint = storedEndpoints.first { $0.id == preferences.selectedEndpointID }
@@ -106,10 +118,7 @@ public final class PortainerStore {
 			if let storedStacks = fetchStoredStacks() {
 				self.stacks = storedStacks
 			}
-		} catch {
-			logger.warning("Failed to create `ModelContainer`: \(error.localizedDescription, privacy: .public)")
-
-			self.modelActor = nil
+		} else {
 			if let selectedEndpointID = preferences.selectedEndpointID {
 				self.selectedEndpoint = .init(id: selectedEndpointID)
 			}
