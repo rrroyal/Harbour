@@ -8,6 +8,7 @@ import Foundation
 /// Executes and records user-initiated asynchronous actions.
 actor ActionQueue {
 	typealias Operation = @Sendable (ExecutionContext) async throws -> Data?
+	private static let historyLimit = 10
 
 	private let executor: any ActionExecuting
 	private let persistenceURL: URL
@@ -20,7 +21,7 @@ actor ActionQueue {
 		self.executor = executor
 		let persistenceURL = persistenceURL ?? Self.defaultPersistenceURL
 		self.persistenceURL = persistenceURL
-		self.records = Self.loadRecords(from: persistenceURL)
+		self.records = Self.loadRecords(from: persistenceURL).filter(\.state.isActive)
 		for index in records.indices where records[index].state.isActive {
 			records[index].state = .interrupted(.init(
 				description: String(localized: "ActionQueue.Error.Interrupted"),
@@ -28,7 +29,8 @@ actor ActionQueue {
 			))
 			records[index].completedAt = .now
 		}
-		Self.persist(records, to: persistenceURL)
+		self.records = Self.recordsByTrimmingHistory(records)
+		Self.persistActiveRecords(records, to: persistenceURL)
 	}
 
 	/// Adds and starts an action.
@@ -175,7 +177,8 @@ private extension ActionQueue {
 	}
 
 	func persistAndPublish() {
-		Self.persist(records, to: persistenceURL)
+		trimHistory()
+		Self.persistActiveRecords(records, to: persistenceURL)
 		let snapshots = currentSnapshots()
 		for continuation in continuations.values {
 			continuation.yield(snapshots)
@@ -184,6 +187,20 @@ private extension ActionQueue {
 
 	func removeContinuation(id: UUID) {
 		continuations[id] = nil
+	}
+
+	func trimHistory() {
+		records = Self.recordsByTrimmingHistory(records)
+	}
+
+	static func recordsByTrimmingHistory(_ records: [Record]) -> [Record] {
+		let terminalRecords = records
+			.filter { !$0.state.isActive }
+			.sorted { ($0.completedAt ?? $0.submittedAt) > ($1.completedAt ?? $1.submittedAt) }
+		guard terminalRecords.count > Self.historyLimit else { return records }
+
+		let retainedIDs = Set(terminalRecords.prefix(Self.historyLimit).map(\.id))
+		return records.filter { $0.state.isActive || retainedIDs.contains($0.id) }
 	}
 
 	static var defaultPersistenceURL: URL {
@@ -196,10 +213,10 @@ private extension ActionQueue {
 		return (try? JSONDecoder().decode([Record].self, from: data)) ?? []
 	}
 
-	static func persist(_ records: [Record], to url: URL) {
+	static func persistActiveRecords(_ records: [Record], to url: URL) {
 		do {
 			try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
-			let data = try JSONEncoder().encode(records)
+			let data = try JSONEncoder().encode(records.filter(\.state.isActive))
 			try data.write(to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
 		} catch {
 			assertionFailure("Failed to persist ActionQueue: \(error)")

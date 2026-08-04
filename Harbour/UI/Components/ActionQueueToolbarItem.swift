@@ -11,7 +11,7 @@ struct ActionQueueToolbarItem: ToolbarContent {
 	let title: LocalizedStringKey
 
 	var body: some ToolbarContent {
-		if let snapshot = appState.visibleActionQueueSnapshots.last {
+		if let snapshot = appState.actionQueueToolbarSnapshot {
 			ToolbarItem(placement: .principal) {
 				Button {
 					sceneDelegate.isActionQueueSheetPresented = true

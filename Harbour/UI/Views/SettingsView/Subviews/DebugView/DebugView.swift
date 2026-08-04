@@ -47,7 +47,7 @@ private extension DebugView {
 		var body: some View {
 			Section("DebugView.ActionQueueSection.Title") {
 				NavigationLink {
-					ActionQueueView(includesArchived: true)
+					ActionQueueView()
 				} label: {
 					LabeledContent("DebugView.ActionQueueSection.Open") {
 						Text(appState.actionQueueSnapshots.count, format: .number)

@@ -36,7 +36,7 @@ extension ActionQueue {
 
 private extension ActionQueue {
 	static let debugRequestOperation: Operation = { context in
-		let totalStepCount = 30
+		let totalStepCount = 60
 		for step in 1...totalStepCount {
 			try await Task.sleep(for: .seconds(1))
 			try Task.checkCancellation()

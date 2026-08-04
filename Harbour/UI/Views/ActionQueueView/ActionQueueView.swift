@@ -7,22 +7,17 @@ import SwiftUI
 
 struct ActionQueueView: View {
 	@Environment(AppState.self) private var appState
-	var includesArchived = false
 
 	private var snapshots: [ActionQueue.Snapshot] {
-		includesArchived ? appState.actionQueueSnapshots : appState.visibleActionQueueSnapshots
+		appState.actionQueueSnapshots
 	}
 
 	var body: some View {
 		List {
 			let active = snapshots.filter { $0.state.isActive }
-			let failed = snapshots.filter { snapshot in
-				switch snapshot.state {
-				case .failure, .interrupted: true
-				case .queued, .running, .success: false
-				}
-			}
-			let successful = snapshots.filter { $0.state == .success }
+			let history = snapshots
+				.filter { !$0.state.isActive }
+				.sorted { ($0.completedAt ?? $0.submittedAt) > ($1.completedAt ?? $1.submittedAt) }
 
 			if !active.isEmpty {
 				Section("ActionQueue.Section.Active") {
@@ -34,19 +29,9 @@ struct ActionQueueView: View {
 				}
 			}
 
-			if !failed.isEmpty {
-				Section("ActionQueue.Section.Failed") {
-					ForEach(failed.reversed()) { snapshot in
-						NavigationLink(value: snapshot.id) {
-							ActionQueueRow(snapshot: snapshot)
-						}
-					}
-				}
-			}
-
-			if !successful.isEmpty {
-				Section("ActionQueue.Section.Completed") {
-					ForEach(successful.reversed()) { snapshot in
+			if !history.isEmpty {
+				Section("ActionQueue.Section.History") {
+					ForEach(history) { snapshot in
 						NavigationLink(value: snapshot.id) {
 							ActionQueueRow(snapshot: snapshot)
 						}

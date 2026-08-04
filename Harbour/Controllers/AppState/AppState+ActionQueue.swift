@@ -26,6 +26,20 @@ extension AppState {
 		actionQueueSnapshots.filter(\.isVisible)
 	}
 
+	var actionHistorySnapshots: [ActionQueue.Snapshot] {
+		actionQueueSnapshots
+			.filter { !$0.state.isActive }
+			.sorted { ($0.completedAt ?? $0.submittedAt) > ($1.completedAt ?? $1.submittedAt) }
+	}
+
+	var actionQueueToolbarSnapshot: ActionQueue.Snapshot? {
+		actionQueueSnapshots.max {
+			let lhsDate = $0.completedAt ?? $0.startedAt ?? $0.submittedAt
+			let rhsDate = $1.completedAt ?? $1.startedAt ?? $1.submittedAt
+			return lhsDate < rhsDate
+		}
+	}
+
 	func sceneDidBecomeActive() {
 		activeSceneCount += 1
 	}

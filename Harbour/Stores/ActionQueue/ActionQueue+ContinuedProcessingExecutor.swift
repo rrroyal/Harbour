@@ -47,7 +47,7 @@ extension ActionQueue {
 				}
 
 				guard registered else {
-					Task { await self.failSubmission(actionID: action.id, error: ExecutorError.registrationFailed) }
+					failSubmission(actionID: action.id, error: ExecutorError.registrationFailed)
 					return
 				}
 
@@ -61,7 +61,7 @@ extension ActionQueue {
 				do {
 					try BGTaskScheduler.shared.submit(request)
 				} catch {
-					Task { await self.failSubmission(actionID: action.id, error: error) }
+					failSubmission(actionID: action.id, error: error)
 				}
 			}
 			return try result.get()
@@ -120,10 +120,10 @@ private extension ActionQueue.ContinuedProcessingExecutor {
 				try Task.checkCancellation()
 				continuedTaskBox.task.progress.completedUnitCount = continuedTaskBox.task.progress.totalUnitCount
 				continuedTaskBox.task.setTaskCompleted(success: true)
-				await finish(actionID: actionID, result: .success(result))
+				finish(actionID: actionID, result: .success(result))
 			} catch {
 				continuedTaskBox.task.setTaskCompleted(success: false)
-				await finish(actionID: actionID, result: .failure(error))
+				finish(actionID: actionID, result: .failure(error))
 			}
 		}
 		pendingAction.task = actionTask
