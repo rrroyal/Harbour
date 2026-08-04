@@ -27,50 +27,63 @@ extension ActionQueue {
 			context: ExecutionContext,
 			operation: @escaping Operation
 		) async throws -> Data? {
+			try Task.checkCancellation()
 			let identifier = Self.identifier(for: action)
-			let result = await withCheckedContinuation { continuation in
-				pendingActions[action.id] = .init(
-					action: action,
-					context: context,
-					operation: operation,
-					continuation: continuation,
-					task: nil
-				)
-
-				let registered = BGTaskScheduler.shared.register(forTaskWithIdentifier: identifier, using: nil) { [weak self] task in
-					guard let continuedTask = task as? BGContinuedProcessingTask else {
-						task.setTaskCompleted(success: false)
+			let result = await withTaskCancellationHandler {
+				await withCheckedContinuation { continuation in
+					guard !Task.isCancelled else {
+						continuation.resume(returning: Result<Data?, Error>.failure(CancellationError()))
 						return
 					}
-					let continuedTaskBox = ContinuedTaskBox(continuedTask)
-					Task { await self?.start(actionID: action.id, task: continuedTaskBox) }
-				}
+					pendingActions[action.attemptID] = .init(
+						action: action,
+						context: context,
+						operation: operation,
+						continuation: continuation,
+						task: nil
+					)
 
-				guard registered else {
-					failSubmission(actionID: action.id, error: ExecutorError.registrationFailed)
-					return
-				}
+					let registered = BGTaskScheduler.shared.register(forTaskWithIdentifier: identifier, using: nil) { [weak self] task in
+						guard let continuedTask = task as? BGContinuedProcessingTask else {
+							task.setTaskCompleted(success: false)
+							return
+						}
+						let continuedTaskBox = ContinuedTaskBox(continuedTask)
+						Task { await self?.start(attemptID: action.attemptID, task: continuedTaskBox) }
+					}
 
-				let request = BGContinuedProcessingTaskRequest(
-					identifier: identifier,
-					title: action.descriptor.title,
-					subtitle: action.descriptor.subtitle ?? String(localized: "ActionQueue.Phase.Queued")
-				)
-				request.strategy = .queue
+					guard registered else {
+						failSubmission(attemptID: action.attemptID, error: ExecutorError.registrationFailed)
+						return
+					}
 
-				do {
-					try BGTaskScheduler.shared.submit(request)
-				} catch {
-					failSubmission(actionID: action.id, error: error)
+					let request = BGContinuedProcessingTaskRequest(
+						identifier: identifier,
+						title: action.descriptor.title,
+						subtitle: action.descriptor.subtitle ?? Progress.Phase.queued.localizedTitle
+					)
+					request.strategy = .queue
+
+					do {
+						try BGTaskScheduler.shared.submit(request)
+					} catch {
+						failSubmission(attemptID: action.attemptID, error: error)
+					}
 				}
+			} onCancel: {
+				Task { await self.cancel(actionID: action.id, attemptID: action.attemptID) }
 			}
 			return try result.get()
 		}
 
-		func cancel(actionID: Action.ID) {
-			guard let pendingAction = pendingActions[actionID] else { return }
+		func cancel(actionID: Action.ID, attemptID: UUID) {
+			guard let pendingAction = pendingActions[attemptID] else { return }
 			BGTaskScheduler.shared.cancel(taskRequestWithIdentifier: Self.identifier(for: pendingAction.action))
-			pendingAction.task?.cancel()
+			if let task = pendingAction.task {
+				task.cancel()
+			} else {
+				finish(attemptID: attemptID, result: .failure(CancellationError()))
+			}
 		}
 	}
 }
@@ -89,21 +102,23 @@ private extension ActionQueue.ContinuedProcessingExecutor {
 		"\(identifierPrefix).\(action.attemptID.uuidString)"
 	}
 
-	func start(actionID: ActionQueue.Action.ID, task continuedTaskBox: ContinuedTaskBox) {
+	func start(attemptID: UUID, task continuedTaskBox: ContinuedTaskBox) {
 		let continuedTask = continuedTaskBox.task
-		guard var pendingAction = pendingActions[actionID], pendingAction.task == nil else {
+		guard var pendingAction = pendingActions[attemptID], pendingAction.task == nil else {
 			continuedTask.setTaskCompleted(success: false)
 			return
 		}
 
 		continuedTask.progress.totalUnitCount = 1_000
 		continuedTask.expirationHandler = { [weak self] in
-			Task { await self?.expire(actionID: actionID) }
+			Task { await self?.expire(attemptID: attemptID) }
 		}
 
 		let baseContext = pendingAction.context
 		let action = pendingAction.action
-		let context = ActionQueue.ExecutionContext { progress in
+		let context = ActionQueue.ExecutionContext {
+			try await baseContext.start()
+		} progressHandler: { progress in
 			baseContext.report(progress)
 			let fraction = Self.overallFraction(for: progress)
 			continuedTaskBox.task.progress.completedUnitCount = Int64(fraction * 1_000)
@@ -116,31 +131,34 @@ private extension ActionQueue.ContinuedProcessingExecutor {
 		let operation = pendingAction.operation
 		let actionTask = Task {
 			do {
+				try await context.start()
 				let result = try await operation(context)
+				await context.finishReporting()
 				try Task.checkCancellation()
 				continuedTaskBox.task.progress.completedUnitCount = continuedTaskBox.task.progress.totalUnitCount
 				continuedTaskBox.task.setTaskCompleted(success: true)
-				finish(actionID: actionID, result: .success(result))
+				finish(attemptID: attemptID, result: .success(result))
 			} catch {
+				await context.finishReporting()
 				continuedTaskBox.task.setTaskCompleted(success: false)
-				finish(actionID: actionID, result: .failure(error))
+				finish(attemptID: attemptID, result: .failure(error))
 			}
 		}
 		pendingAction.task = actionTask
-		pendingActions[actionID] = pendingAction
+		pendingActions[attemptID] = pendingAction
 	}
 
-	func expire(actionID: ActionQueue.Action.ID) {
-		pendingActions[actionID]?.task?.cancel()
+	func expire(attemptID: UUID) {
+		pendingActions[attemptID]?.task?.cancel()
 	}
 
-	func failSubmission(actionID: ActionQueue.Action.ID, error: Error) {
-		guard let pendingAction = pendingActions.removeValue(forKey: actionID) else { return }
+	func failSubmission(attemptID: UUID, error: Error) {
+		guard let pendingAction = pendingActions.removeValue(forKey: attemptID) else { return }
 		pendingAction.continuation.resume(returning: .failure(error))
 	}
 
-	func finish(actionID: ActionQueue.Action.ID, result: Result<Data?, Error>) {
-		guard let pendingAction = pendingActions.removeValue(forKey: actionID) else { return }
+	func finish(attemptID: UUID, result: Result<Data?, Error>) {
+		guard let pendingAction = pendingActions.removeValue(forKey: attemptID) else { return }
 		pendingAction.continuation.resume(returning: result)
 	}
 
@@ -161,7 +179,7 @@ private extension ActionQueue.ContinuedProcessingExecutor {
 		if let fraction = progress.fractionCompleted {
 			return fraction.formatted(.percent.precision(.fractionLength(0)))
 		}
-		return String(localized: "ActionQueue.Phase.\(progress.phase.rawValue)")
+		return progress.phase.localizedTitle
 	}
 }
 

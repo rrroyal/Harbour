@@ -155,4 +155,12 @@ final class StoredActionQueueRecord: Identifiable {
 		self.isVisible = isVisible
 		self.isActive = isActive
 	}
+
+	func markInterrupted(at date: Date) {
+		state = "interrupted"
+		failureDescription = String(localized: "ActionQueue.Error.Interrupted")
+		failureReason = String(localized: "ActionQueue.Error.Interrupted.Reason")
+		completedAt = date
+		isActive = false
+	}
 }

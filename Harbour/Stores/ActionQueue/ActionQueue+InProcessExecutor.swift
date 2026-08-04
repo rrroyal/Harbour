@@ -5,23 +5,29 @@
 
 import Foundation
 
-extension ActionQueue {
+	extension ActionQueue {
 	actor InProcessExecutor: ActionExecuting {
-		private var tasks: [Action.ID: Task<Data?, Error>] = [:]
+		private var tasks: [UUID: Task<Data?, Error>] = [:]
 
 		func execute(
 			_ action: Action,
 			context: ExecutionContext,
 			operation: @escaping Operation
 		) async throws -> Data? {
-			let task = Task { try await operation(context) }
-			tasks[action.id] = task
-			defer { tasks[action.id] = nil }
+			try Task.checkCancellation()
+			try await context.start()
+			try Task.checkCancellation()
+			let task = Task {
+				try Task.checkCancellation()
+				return try await operation(context)
+			}
+			tasks[action.attemptID] = task
+			defer { tasks[action.attemptID] = nil }
 			return try await task.value
 		}
 
-		func cancel(actionID: Action.ID) {
-			tasks[actionID]?.cancel()
+		func cancel(actionID: Action.ID, attemptID: UUID) {
+			tasks[attemptID]?.cancel()
 		}
 	}
 }

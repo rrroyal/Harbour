@@ -6,30 +6,41 @@
 import Foundation
 import SwiftData
 
-extension ActionQueue {
+	extension ActionQueue {
 	@ModelActor
 	actor Repository {
-		func fetchRecords() throws -> [Record] {
+		func restoreRecords() throws -> [Record] {
 			let descriptor = FetchDescriptor<StoredActionQueueRecord>(
 				sortBy: [SortDescriptor(\.submittedAt, order: .forward)]
 			)
-			return try modelContext.fetch(descriptor).map(Record.init)
+			let storedRecords = try modelContext.fetch(descriptor)
+			let now = Date.now
+			for stored in storedRecords where stored.isActive {
+				stored.markInterrupted(at: now)
+			}
+			try modelContext.save()
+			return storedRecords.map(Record.init)
 		}
 
 		func replaceRecords(with records: [Record]) throws {
-			let storedRecords = try modelContext.fetch(FetchDescriptor<StoredActionQueueRecord>())
-			var storedByID = Dictionary(uniqueKeysWithValues: storedRecords.map { ($0.id, $0) })
-			for record in records {
-				if let stored = storedByID.removeValue(forKey: record.id) {
-					stored.update(with: record)
-				} else {
-					modelContext.insert(StoredActionQueueRecord(record))
+			do {
+				let storedRecords = try modelContext.fetch(FetchDescriptor<StoredActionQueueRecord>())
+				var storedByID = Dictionary(uniqueKeysWithValues: storedRecords.map { ($0.id, $0) })
+				for record in records {
+					if let stored = storedByID.removeValue(forKey: record.id) {
+						stored.update(with: record)
+					} else {
+						modelContext.insert(StoredActionQueueRecord(record))
+					}
 				}
+				for staleRecord in storedByID.values {
+					modelContext.delete(staleRecord)
+				}
+				try modelContext.save()
+			} catch {
+				modelContext.rollback()
+				throw error
 			}
-			for staleRecord in storedByID.values {
-				modelContext.delete(staleRecord)
-			}
-			try modelContext.save()
 		}
 	}
 }

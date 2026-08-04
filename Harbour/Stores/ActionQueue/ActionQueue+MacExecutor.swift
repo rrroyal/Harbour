@@ -6,15 +6,18 @@
 #if os(macOS)
 import Foundation
 
-extension ActionQueue {
+	extension ActionQueue {
 	actor MacExecutor: ActionExecuting {
-		private var tasks: [Action.ID: Task<Data?, Error>] = [:]
+		private var tasks: [UUID: Task<Data?, Error>] = [:]
 
 		func execute(
 			_ action: Action,
 			context: ExecutionContext,
 			operation: @escaping Operation
 		) async throws -> Data? {
+			try Task.checkCancellation()
+			try await context.start()
+			try Task.checkCancellation()
 			let processInfo = ProcessInfo.processInfo
 			let activity = processInfo.beginActivity(
 				options: .userInitiatedAllowingIdleSystemSleep,
@@ -22,14 +25,17 @@ extension ActionQueue {
 			)
 			defer { processInfo.endActivity(activity) }
 
-			let task = Task { try await operation(context) }
-			tasks[action.id] = task
-			defer { tasks[action.id] = nil }
+			let task = Task {
+				try Task.checkCancellation()
+				return try await operation(context)
+			}
+			tasks[action.attemptID] = task
+			defer { tasks[action.attemptID] = nil }
 			return try await task.value
 		}
 
-		func cancel(actionID: Action.ID) {
-			tasks[actionID]?.cancel()
+		func cancel(actionID: Action.ID, attemptID: UUID) {
+			tasks[attemptID]?.cancel()
 		}
 	}
 }

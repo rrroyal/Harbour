@@ -4,6 +4,7 @@
 //
 
 import Foundation
+import Synchronization
 
 extension ActionQueue {
 	struct Descriptor: Codable, Equatable, Sendable {
@@ -76,14 +77,27 @@ extension ActionQueue {
 	}
 
 	struct ExecutionContext: Sendable {
-		private let progressHandler: @Sendable (Progress) -> Void
+		private let startHandler: @Sendable () async throws -> Void
+		private let progressReporter: ProgressReporter
 
-		init(progressHandler: @escaping @Sendable (Progress) -> Void) {
-			self.progressHandler = progressHandler
+		init(
+			startHandler: @escaping @Sendable () async throws -> Void,
+			progressHandler: @escaping @Sendable (Progress) async -> Void
+		) {
+			self.startHandler = startHandler
+			self.progressReporter = ProgressReporter(handler: progressHandler)
+		}
+
+		func start() async throws {
+			try await startHandler()
 		}
 
 		func report(_ progress: Progress) {
-			progressHandler(progress)
+			progressReporter.report(progress)
+		}
+
+		func finishReporting() async {
+			await progressReporter.finish()
 		}
 	}
 
@@ -94,7 +108,7 @@ extension ActionQueue {
 			operation: @escaping Operation
 		) async throws -> Data?
 
-		func cancel(actionID: Action.ID) async
+		func cancel(actionID: Action.ID, attemptID: UUID) async
 	}
 
 	struct Progress: Codable, Equatable, Sendable {
@@ -231,5 +245,39 @@ extension ActionQueue {
 			self.completedAt = completedAt
 			self.isVisible = isVisible
 		}
+	}
+}
+
+private final class ProgressReporter: Sendable {
+	private struct State: Sendable {
+		var tail: Task<Void, Never>?
+		var acceptsReports = true
+	}
+
+	private let state = Mutex(State())
+	private let handler: @Sendable (ActionQueue.Progress) async -> Void
+
+	init(handler: @escaping @Sendable (ActionQueue.Progress) async -> Void) {
+		self.handler = handler
+	}
+
+	func report(_ progress: ActionQueue.Progress) {
+		state.withLock { state in
+			guard state.acceptsReports else { return }
+			let previous = state.tail
+			let handler = handler
+			state.tail = Task {
+				await previous?.value
+				await handler(progress)
+			}
+		}
+	}
+
+	func finish() async {
+		let tail = state.withLock { state in
+			state.acceptsReports = false
+			return state.tail
+		}
+		await tail?.value
 	}
 }

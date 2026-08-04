@@ -8,10 +8,10 @@ extension ActionQueue {
 		#if os(macOS)
 		MacExecutor()
 		#elseif os(iOS)
-		if #available(iOS 26.0, *) {
-			ContinuedProcessingExecutor()
-		} else {
-			InProcessExecutor()
+			if #available(iOS 26.0, *) {
+				ContinuedProcessingExecutor()
+			} else {
+				LegacyIOSExecutor()
 		}
 		#else
 		InProcessExecutor()
