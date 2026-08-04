@@ -87,7 +87,14 @@ extension SceneDelegate {
 		WidgetCenter.shared.reloadAllTimelines()
 
 		let isFirstRun = self.scenePhase == nil
+		let storedPreviousScenePhase = self.scenePhase
 		scenePhase = newScenePhase
+		guard isConfigured else { return }
+		if newScenePhase == .active {
+			appState.sceneDidBecomeActive(id)
+		} else if storedPreviousScenePhase == .active {
+			appState.sceneDidResignActive(id)
+		}
 
 		switch newScenePhase {
 		case .background:
@@ -95,13 +102,9 @@ extension SceneDelegate {
 			BackgroundHelper.scheduleBackgroundRefreshIfNeeded(preferences: preferences)
 			#endif
 		case .inactive:
-			if previousScenePhase == .active {
-				appState.sceneDidResignActive()
-			}
+			break
 		case .active:
-			if previousScenePhase != .active {
-				appState.sceneDidBecomeActive()
-			}
+			handleNextNotificationIfAvailable()
 			guard !isFirstRun else { break }
 
 			guard portainerStore.isSetup else { break }
@@ -129,14 +132,10 @@ extension SceneDelegate {
 
 extension SceneDelegate {
 	@MainActor
-	func onNotificationsToHandleChange(before previousNotifications: Set<UNNotificationResponse>, after newNotifications: Set<UNNotificationResponse>) {
-		guard !newNotifications.isEmpty else { return }
+	func handleNextNotificationIfAvailable() {
+		while let response = appState.claimNotification(for: id) {
+			logger.notice("Handling notification: \(response, privacy: .sensitive(mask: .hash))")
 
-		logger.notice("Handling new notifications (\(newNotifications.count)): \(newNotifications, privacy: .sensitive(mask: .hash))")
-
-//		guard scenePhase == .active || scenePhase == .background else { return }
-
-		for response in newNotifications {
 			switch response.notification.request.content.categoryIdentifier {
 			case NotificationHelper.NotificationIdentifier.containersChanged:
 				let userInfo = response.notification.request.content.userInfo
@@ -147,25 +146,23 @@ extension SceneDelegate {
 
 				appState.lastContainerChanges = changes
 				resetSheets()
-					isContainerChangesSheetPresented = true
+				isContainerChangesSheetPresented = true
 			case NotificationHelper.NotificationIdentifier.actionCompleted:
-					let userInfo = response.notification.request.content.userInfo
-					guard let actionIDString = userInfo[NotificationHelper.UserInfoKey.actionID] as? String,
-						  let actionID = UUID(uuidString: actionIDString),
-						  let snapshot = appState.actionSnapshot(id: actionID) else { continue }
-					switch snapshot.state {
-					case .success:
-						openCompletedAction(snapshot)
-					case .failure, .interrupted:
-						openActionEditor(snapshot)
-					case .queued, .running:
-						break
-					}
+				let userInfo = response.notification.request.content.userInfo
+				guard let actionIDString = userInfo[NotificationHelper.UserInfoKey.actionID] as? String,
+					  let actionID = UUID(uuidString: actionIDString),
+					  let snapshot = appState.actionSnapshot(id: actionID) else { continue }
+				switch snapshot.state {
+				case .success:
+					openCompletedAction(snapshot)
+				case .failure, .interrupted:
+					openActionEditor(snapshot)
+				case .queued, .running:
+					break
+				}
 			default:
-				continue
+				break
 			}
-
-			appState.notificationHandled(response)
 		}
 	}
 }

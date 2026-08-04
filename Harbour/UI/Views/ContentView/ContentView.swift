@@ -59,6 +59,8 @@ struct ContentView: View {
 			#endif
 		}
 		.sheet(isPresented: $sceneDelegate.isActionQueueSheetPresented) {
+			sceneDelegate.onActionQueueSheetDismissed()
+		} content: {
 			NavigationStack {
 				ActionQueueView()
 					.addingCloseButton()
@@ -101,13 +103,18 @@ struct ContentView: View {
 		.onContinueUserActivity(CSSearchableItemActionType) {
 			sceneDelegate.onSpotlightUserActivity($0)
 		}
-		.onChange(of: appState.notificationsToHandle) {
-			sceneDelegate.onNotificationsToHandleChange(before: $0, after: $1)
+		.onChange(of: appState.notificationRevision, initial: true) {
+			sceneDelegate.handleNextNotificationIfAvailable()
 		}
 		.onChange(of: appState.actionQueueSnapshots, initial: true) {
 			sceneDelegate.onActionQueueSnapshotsChange(from: $0, to: $1)
 		}
-		.onChange(of: scenePhase, sceneDelegate.onScenePhaseChange)
+		.onChange(of: appState.isActionQueueRestored, initial: true) {
+			if $1 {
+				sceneDelegate.onActionQueueSnapshotsChange(from: appState.actionQueueSnapshots, to: appState.actionQueueSnapshots)
+			}
+		}
+		.onChange(of: scenePhase, initial: true, sceneDelegate.onScenePhaseChange)
 		.task(id: ObjectIdentifier(portainerStore)) {
 			sceneDelegate.configure(
 				portainerStore: portainerStore,

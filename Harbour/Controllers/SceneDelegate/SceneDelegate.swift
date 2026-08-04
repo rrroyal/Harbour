@@ -21,11 +21,13 @@ final class SceneDelegate: NSObject {
 
 	let logger = Logger(.scene)
 	let indicators = Indicators()
+	let id = UUID()
 
 	// swiftlint:disable implicitly_unwrapped_optional
 	@ObservationIgnored private(set) var portainerStore: PortainerStore!
 	@ObservationIgnored private(set) var appState: AppState!
 	@ObservationIgnored private(set) var preferences: Preferences!
+	@ObservationIgnored private(set) var isConfigured = false
 	// swiftlint:enable implicitly_unwrapped_optional
 
 	// MARK: Navigation
@@ -44,8 +46,10 @@ final class SceneDelegate: NSObject {
 	var isContainerChangesSheetPresented = false
 	var isActionQueueSheetPresented = false
 	var actionEditorSheet: ActionEditorSheet?
+	@ObservationIgnored var pendingActionEditorSheet: ActionEditorSheet?
 	@ObservationIgnored var lastActionEditorID: ActionQueue.Action.ID?
 	@ObservationIgnored var presentedActionStates: [ActionQueue.Action.ID: ActionQueue.State] = [:]
+	@ObservationIgnored var didEstablishActionQueueBaseline = false
 
 	var containerToRemove: Container?
 	var stackToRemove: Stack?
@@ -90,7 +94,12 @@ extension SceneDelegate {
 		self.portainerStore = portainerStore
 		self.appState = appState
 		self.preferences = preferences
+		self.isConfigured = true
 		self.isLandingSheetPresented = !preferences.landingDisplayed
+		if scenePhase == .active {
+			appState.sceneDidBecomeActive(id)
+			handleNextNotificationIfAvailable()
+		}
 	}
 }
 

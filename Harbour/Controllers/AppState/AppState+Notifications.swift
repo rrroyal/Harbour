@@ -8,12 +8,14 @@
 
 @preconcurrency import UserNotifications
 
-extension AppState {
+	extension AppState {
 	func handleNotification(_ notification: UNNotificationResponse) {
-		notificationsToHandle.insert(notification)
+		pendingNotificationResponses.append(notification)
+		notificationRevision += 1
 	}
 
-	func notificationHandled(_ notification: UNNotificationResponse) {
-		notificationsToHandle.remove(notification)
+	func claimNotification(for sceneID: UUID) -> UNNotificationResponse? {
+		guard isActionQueueRestored, activeSceneIDs.contains(sceneID), !pendingNotificationResponses.isEmpty else { return nil }
+		return pendingNotificationResponses.removeFirst()
 	}
 }

@@ -55,9 +55,6 @@ struct HarbourApp: App {
 					.task {
 						appDelegate.configure(appState: appState)
 					}
-					.task {
-						await appState.observeActionQueue()
-					}
 				.task {
 					do {
 						try Tips.configure([

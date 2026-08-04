@@ -26,18 +26,27 @@ final class AppState {
 	internal let portainerStore: PortainerStore
 
 	internal var portainerServerSwitchTask: Task<Void, Error>?
-
-	internal var notificationsToHandle: Set<UNNotificationResponse> = []
+	@ObservationIgnored internal var actionQueueObservationTask: Task<Void, Never>?
+	@ObservationIgnored internal var pendingNotificationResponses: [UNNotificationResponse] = []
 
 	// MARK: Public Properties
 
 	var lastContainerChanges: [ContainerChange]?
 	var actionQueueSnapshots: [ActionQueue.Snapshot] = []
-	var activeSceneCount = 0
+	var isActionQueueRestored = false
+	var notificationRevision = 0
+	@ObservationIgnored var activeSceneIDs: Set<UUID> = []
 
 	// MARK: init
 
 	init(portainerStore: PortainerStore) {
 		self.portainerStore = portainerStore
+		self.actionQueueObservationTask = Task { [weak self] in
+			await self?.observeActionQueue()
+		}
+	}
+
+	deinit {
+		actionQueueObservationTask?.cancel()
 	}
 }

@@ -21,6 +21,9 @@ struct SettingsView: View {
 	@State private var sceneDelegate = SceneDelegate()
 	#endif
 	@Environment(PortainerStore.self) private var portainerStore
+	@Environment(AppState.self) private var appState
+	@EnvironmentObject private var preferences: Preferences
+	@Environment(\.scenePhase) private var scenePhase
 	@Environment(\.dismiss) private var dismiss
 	@Environment(\.errorHandler) private var errorHandler
 	@State private var viewModel: ViewModel
@@ -67,6 +70,31 @@ struct SettingsView: View {
 			.sheetMinimumFrame()
 			#endif
 		}
+		#if os(macOS)
+		.sheet(item: $sceneDelegate.actionEditorSheet) { sheet in
+			NavigationStack {
+				Group {
+					switch sheet.draft {
+					case .manual(let draft):
+						CreateStackManualView(
+							portainerStore: portainerStore,
+							draft: draft,
+							actionID: sheet.id,
+							failure: sheet.failure
+						)
+					case .creator(let draft):
+						CreateStackCreatorView(
+							portainerStore: portainerStore,
+							draft: draft,
+							actionID: sheet.id,
+							failure: sheet.failure
+						)
+					}
+				}
+				.addingCloseButton()
+			}
+		}
+		#endif
 		.environment(viewModel)
 		#if os(macOS)
 		.environment(sceneDelegate)
@@ -79,6 +107,21 @@ struct SettingsView: View {
 				viewModel.presentIndicator(.serverSwitched(newURL))
 			}
 		}
+		#if os(macOS)
+		.task {
+			sceneDelegate.configure(portainerStore: portainerStore, appState: appState, preferences: preferences)
+		}
+		.onChange(of: scenePhase, initial: true) { _, newPhase in
+			if newPhase == .active {
+				appState.sceneDidBecomeActive(sceneDelegate.id)
+			} else {
+				appState.sceneDidResignActive(sceneDelegate.id)
+			}
+		}
+		.onDisappear {
+			appState.sceneDidResignActive(sceneDelegate.id)
+		}
+		#endif
 	}
 }
 

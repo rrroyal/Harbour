@@ -4,13 +4,23 @@
 //
 
 import Foundation
+import Navigation
 import PortainerKit
+#if os(macOS)
+import AppKit
+#endif
 
 extension SceneDelegate {
 	func onActionQueueSnapshotsChange(
 		from previousSnapshots: [ActionQueue.Snapshot],
 		to snapshots: [ActionQueue.Snapshot]
 	) {
+		guard appState.isActionQueueRestored else { return }
+		if !didEstablishActionQueueBaseline {
+			didEstablishActionQueueBaseline = true
+			presentedActionStates = Dictionary(uniqueKeysWithValues: snapshots.map { ($0.id, $0.state) })
+			return
+		}
 		let previousByID = Dictionary(uniqueKeysWithValues: previousSnapshots.map { ($0.id, $0) })
 		for snapshot in snapshots where snapshot.isVisible {
 			let previousState = previousByID[snapshot.id]?.state
@@ -20,6 +30,7 @@ extension SceneDelegate {
 	}
 
 	func openActionEditor(_ snapshot: ActionQueue.Snapshot) {
+		guard isConfigured else { return }
 		Task { @MainActor in
 			guard await switchToTargetServerIfNeeded(for: snapshot) else { return }
 			presentActionEditor(snapshot)
@@ -27,6 +38,7 @@ extension SceneDelegate {
 	}
 
 	func openCompletedAction(_ snapshot: ActionQueue.Snapshot) {
+		guard isConfigured else { return }
 		Task { @MainActor in
 			guard await switchToTargetServerIfNeeded(for: snapshot) else { return }
 			presentCompletedAction(snapshot)
@@ -34,16 +46,36 @@ extension SceneDelegate {
 	}
 
 	private func presentActionEditor(_ snapshot: ActionQueue.Snapshot) {
-		guard let recoveryData = snapshot.descriptor.recoveryData,
-			  let draft = try? JSONDecoder().decode(StackActionDraft.self, from: recoveryData) else { return }
+		guard let recoveryData = snapshot.descriptor.recoveryData else {
+			handleError(ActionRoutingError.missingRecoveryData)
+			return
+		}
+		let draft: StackActionDraft
+		do {
+			draft = try JSONDecoder().decode(StackActionDraft.self, from: recoveryData)
+		} catch {
+			handleError(error)
+			return
+		}
 
 		let failure: ActionQueue.Failure? = switch snapshot.state {
 		case .failure(let failure), .interrupted(let failure): failure
 		case .queued, .running, .success: nil
 		}
-		isActionQueueSheetPresented = false
 		lastActionEditorID = snapshot.id
-		actionEditorSheet = .init(id: snapshot.id, draft: draft, failure: failure)
+		let sheet = ActionEditorSheet(id: snapshot.id, draft: draft, failure: failure)
+		if isActionQueueSheetPresented {
+			pendingActionEditorSheet = sheet
+			isActionQueueSheetPresented = false
+		} else {
+			actionEditorSheet = sheet
+		}
+	}
+
+	func onActionQueueSheetDismissed() {
+		guard let pendingActionEditorSheet else { return }
+		self.pendingActionEditorSheet = nil
+		actionEditorSheet = pendingActionEditorSheet
 	}
 
 	func onActionEditorDismissed() {
@@ -54,25 +86,60 @@ extension SceneDelegate {
 	}
 
 	private func presentCompletedAction(_ snapshot: ActionQueue.Snapshot) {
-		guard case .success = snapshot.state,
-			  let data = snapshot.result,
-			  let stack = try? JSONDecoder().decode(Stack.self, from: data) else { return }
+		guard case .success = snapshot.state, let data = snapshot.result else {
+			handleError(ActionRoutingError.missingResult)
+			return
+		}
+		let stack: Stack
+		do {
+			stack = try JSONDecoder().decode(Stack.self, from: data)
+		} catch {
+			handleError(error)
+			return
+		}
 
+		#if os(macOS)
+		if let url = Deeplink.StackDetailsDestination(
+			stackID: stack.id.description,
+			stackName: stack.name
+		).url {
+			NSWorkspace.shared.open(url)
+		}
+		#else
 		resetSheets()
 		let item = StackDetailsView.NavigationItem(stackID: stack.id.description, stackName: stack.name)
 		navigate(to: .stacks, with: item)
+		#endif
 	}
 
 	private func switchToTargetServerIfNeeded(for snapshot: ActionQueue.Snapshot) async -> Bool {
 		guard let targetServerURL = snapshot.descriptor.targetServerURL,
 			  portainerStore.serverURL != targetServerURL else { return true }
 
+		let previousServerURL = portainerStore.serverURL
 		do {
 			try await appState.switchPortainerServer(to: targetServerURL).value
 			return true
 		} catch {
+			if let previousServerURL, previousServerURL != targetServerURL {
+				try? await appState.switchPortainerServer(to: previousServerURL).value
+			}
 			handleError(error)
 			return false
+		}
+	}
+}
+
+private extension SceneDelegate {
+	enum ActionRoutingError: LocalizedError {
+		case missingRecoveryData
+		case missingResult
+
+		var errorDescription: String? {
+			switch self {
+			case .missingRecoveryData: String(localized: "ActionQueue.Error.MissingRecoveryData")
+			case .missingResult: String(localized: "ActionQueue.Error.MissingResult")
+			}
 		}
 	}
 }
@@ -90,7 +157,9 @@ private extension SceneDelegate {
 				Task { @MainActor in self?.openCompletedAction(snapshot) }
 			})
 		case .failure, .interrupted:
-			openActionEditor(snapshot)
+			if snapshot.descriptor.targetServerURL == nil || snapshot.descriptor.targetServerURL == portainerStore.serverURL {
+				presentActionEditor(snapshot)
+			}
 			presentIndicator(.queuedAction(snapshot: snapshot) { [weak self] in
 				Task { @MainActor in self?.openActionEditor(snapshot) }
 			})

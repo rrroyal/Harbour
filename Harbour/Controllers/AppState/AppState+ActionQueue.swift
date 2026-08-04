@@ -3,18 +3,32 @@
 //  Harbour
 //
 
+import Foundation
+
 extension AppState {
 	func observeActionQueue() async {
-		var previousSnapshots: [ActionQueue.Snapshot] = []
-		for await snapshots in await portainerStore.actionQueue.snapshots() {
-			actionQueueSnapshots = snapshots
-			if activeSceneCount == 0 {
-				let previousByID = Dictionary(uniqueKeysWithValues: previousSnapshots.map { ($0.id, $0.state) })
-				for snapshot in snapshots where previousByID[snapshot.id]?.isActive == true && !snapshot.state.isActive {
-					await NotificationHelper.scheduleNotification(for: snapshot)
+		do {
+			var isFirstEmission = true
+			var previousSnapshots: [ActionQueue.Snapshot] = []
+			for await snapshots in try await portainerStore.actionQueue.snapshots() {
+				actionQueueSnapshots = snapshots
+				if isFirstEmission {
+					isFirstEmission = false
+					isActionQueueRestored = true
+					notificationRevision += 1
+					previousSnapshots = snapshots
+					continue
 				}
+				if activeSceneIDs.isEmpty {
+					let previousByID = Dictionary(uniqueKeysWithValues: previousSnapshots.map { ($0.id, $0.state) })
+					for snapshot in snapshots where previousByID[snapshot.id]?.isActive == true && !snapshot.state.isActive {
+						await NotificationHelper.scheduleNotification(for: snapshot)
+					}
+				}
+				previousSnapshots = snapshots
 			}
-			previousSnapshots = snapshots
+		} catch {
+			logger.error("Failed to observe ActionQueue: \(error.localizedDescription, privacy: .public)")
 		}
 	}
 
@@ -33,18 +47,19 @@ extension AppState {
 	}
 
 	var actionQueueToolbarSnapshot: ActionQueue.Snapshot? {
-		actionQueueSnapshots.filter(\.isVisible).max {
+		actionQueueSnapshots.max {
 			let lhsDate = $0.completedAt ?? $0.startedAt ?? $0.submittedAt
 			let rhsDate = $1.completedAt ?? $1.startedAt ?? $1.submittedAt
 			return lhsDate < rhsDate
 		}
 	}
 
-	func sceneDidBecomeActive() {
-		activeSceneCount += 1
+	func sceneDidBecomeActive(_ sceneID: UUID) {
+		activeSceneIDs.insert(sceneID)
+		notificationRevision += 1
 	}
 
-	func sceneDidResignActive() {
-		activeSceneCount = max(activeSceneCount - 1, 0)
+	func sceneDidResignActive(_ sceneID: UUID) {
+		activeSceneIDs.remove(sceneID)
 	}
 }
