@@ -22,7 +22,9 @@ struct ActionQueueView: View {
 			if !active.isEmpty {
 				Section("ActionQueue.Section.Active") {
 					ForEach(active.reversed()) { snapshot in
-						NavigationLink(value: snapshot.id) {
+						NavigationLink {
+							ActionQueueDetailView(actionID: snapshot.id)
+						} label: {
 							ActionQueueRow(snapshot: snapshot)
 						}
 					}
@@ -32,7 +34,9 @@ struct ActionQueueView: View {
 			if !history.isEmpty {
 				Section("ActionQueue.Section.History") {
 					ForEach(history) { snapshot in
-						NavigationLink(value: snapshot.id) {
+						NavigationLink {
+							ActionQueueDetailView(actionID: snapshot.id)
+						} label: {
 							ActionQueueRow(snapshot: snapshot)
 						}
 					}
@@ -43,9 +47,6 @@ struct ActionQueueView: View {
 			if snapshots.isEmpty {
 				ContentUnavailableView("ActionQueue.Empty.Title", systemImage: SFSymbol.checkmark)
 			}
-		}
-		.navigationDestination(for: ActionQueue.Action.ID.self) { actionID in
-			ActionQueueDetailView(actionID: actionID)
 		}
 		.navigationTitle("ActionQueue.Title")
 	}

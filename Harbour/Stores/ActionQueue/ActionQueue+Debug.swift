@@ -8,7 +8,7 @@ import Foundation
 extension ActionQueue {
 	/// Submits a 30-second no-op request that reports deterministic request and response progress.
 	@discardableResult
-	func submitDebugRequest() async throws -> Action.ID {
+	func submitDebugRequest() -> Action.ID {
 		let descriptor = Descriptor(
 			kind: Self.debugRequestKind,
 			title: String(localized: "DebugView.ActionQueueSection.MockRequest.Title"),
@@ -18,15 +18,15 @@ extension ActionQueue {
 			successAction: .none,
 			failureAction: .retryOperation
 		)
-		return try await submit(descriptor: descriptor, operation: Self.debugRequestOperation)
+		return submit(descriptor: descriptor, operation: Self.debugRequestOperation)
 	}
 
 	/// Retries a previously submitted debug request.
 	@discardableResult
-	func retryDebugRequest(actionID: Action.ID) async throws -> Action.ID? {
-		guard let snapshot = try await currentSnapshots().first(where: { $0.id == actionID }),
+	func retryDebugRequest(actionID: Action.ID) -> Action.ID? {
+		guard let snapshot = currentSnapshots().first(where: { $0.id == actionID }),
 			  snapshot.descriptor.kind == Self.debugRequestKind else { return nil }
-		return try await retry(
+		return retry(
 			actionID: actionID,
 			descriptor: snapshot.descriptor,
 			operation: Self.debugRequestOperation

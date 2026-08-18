@@ -15,8 +15,8 @@ import PortainerKit
 
 extension CreateStackManualView {
 	@Observable @MainActor
-	final class ViewModel {
-		private let portainerStore: PortainerStore
+		final class ViewModel {
+			private let portainerStore: PortainerStore
 
 			private(set) var createStackTask: Task<Stack, Swift.Error>?
 		private(set) var createStackError: Swift.Error?
@@ -42,9 +42,9 @@ extension CreateStackManualView {
 			var pullImage = false
 			var isSubmitting = false
 
-		init(portainerStore: PortainerStore) {
-			self.portainerStore = portainerStore
-		}
+			init(portainerStore: PortainerStore) {
+				self.portainerStore = portainerStore
+			}
 
 		var shouldCreateNewStack: Bool {
 			stackID == nil
@@ -124,14 +124,6 @@ extension CreateStackManualView {
 				environment: stackEnvironment,
 				pullImage: pullImage
 			)
-		}
-
-		func submitAction(_ draft: StackActionDraft.Manual) async throws -> ActionQueue.Action.ID {
-			try await portainerStore.submitStackAction(.manual(draft))
-		}
-
-		func retryAction(actionID: ActionQueue.Action.ID, draft: StackActionDraft.Manual) async throws -> ActionQueue.Action.ID? {
-			try await portainerStore.retryStackAction(actionID: actionID, draft: .manual(draft))
 		}
 
 		@discardableResult

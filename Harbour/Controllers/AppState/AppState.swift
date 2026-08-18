@@ -24,6 +24,7 @@ final class AppState {
 
 	internal let logger = Logger(.app)
 	internal let portainerStore: PortainerStore
+	@ObservationIgnored let actionQueue: ActionQueue
 
 	internal var portainerServerSwitchTask: Task<Void, Error>?
 	@ObservationIgnored internal var actionQueueObservationTask: Task<Void, Never>?
@@ -39,8 +40,9 @@ final class AppState {
 
 	// MARK: init
 
-	init(portainerStore: PortainerStore) {
+	init(portainerStore: PortainerStore, actionQueue: ActionQueue? = nil) {
 		self.portainerStore = portainerStore
+		self.actionQueue = actionQueue ?? ActionQueue(executor: ActionQueue.makeDefaultExecutor())
 		self.actionQueueObservationTask = Task { [weak self] in
 			await self?.observeActionQueue()
 		}

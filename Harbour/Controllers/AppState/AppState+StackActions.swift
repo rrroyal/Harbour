@@ -1,16 +1,16 @@
 //
-//  PortainerStore+ActionQueue.swift
+//  AppState+StackActions.swift
 //  Harbour
 //
 
 import Foundation
 import PortainerKit
 
-extension PortainerStore {
+extension AppState {
 	@discardableResult
-	func submitStackAction(_ draft: StackActionDraft) async throws -> ActionQueue.Action.ID {
+	func submitStackAction(_ draft: StackActionDraft) async -> ActionQueue.Action.ID {
 		await NotificationHelper.requestActionAuthorizationIfNeeded()
-		let client = portainer
+		let client = portainerStore.portainer
 		let descriptor = ActionQueue.Descriptor(
 			kind: draft.actionKind,
 			title: draft.stackID == nil ? String(localized: "Indicators.Stack.Create") : String(localized: "Indicators.Stack.Update"),
@@ -21,14 +21,14 @@ extension PortainerStore {
 			failureAction: .retryOperation
 		)
 
-		return try await actionQueue.submit(descriptor: descriptor) { [weak self] context in
-			try await Self.performStackAction(draft, client: client, context: context, store: self)
+		return await actionQueue.submit(descriptor: descriptor) { [weak self] context in
+			try await Self.performStackAction(draft, client: client, context: context, appState: self)
 		}
 	}
 
 	@discardableResult
-	func retryStackAction(actionID: ActionQueue.Action.ID, draft: StackActionDraft) async throws -> ActionQueue.Action.ID? {
-		let client = portainer
+	func retryStackAction(actionID: ActionQueue.Action.ID, draft: StackActionDraft) async -> ActionQueue.Action.ID? {
+		let client = portainerStore.portainer
 		let descriptor = ActionQueue.Descriptor(
 			kind: draft.actionKind,
 			title: draft.stackID == nil ? String(localized: "Indicators.Stack.Create") : String(localized: "Indicators.Stack.Update"),
@@ -39,18 +39,18 @@ extension PortainerStore {
 			failureAction: .retryOperation
 		)
 
-		return try await actionQueue.retry(actionID: actionID, descriptor: descriptor) { [weak self] context in
-			try await Self.performStackAction(draft, client: client, context: context, store: self)
+		return await actionQueue.retry(actionID: actionID, descriptor: descriptor) { [weak self] context in
+			try await Self.performStackAction(draft, client: client, context: context, appState: self)
 		}
 	}
 }
 
-private extension PortainerStore {
+private extension AppState {
 	static func performStackAction(
 		_ draft: StackActionDraft,
 		client: PortainerClient,
 		context: ActionQueue.ExecutionContext,
-		store: PortainerStore?
+		appState: AppState?
 	) async throws -> Data? {
 		context.report(.init(phase: .preparing, fractionCompleted: 0.05))
 
@@ -119,19 +119,19 @@ private extension PortainerStore {
 
 		context.report(.init(phase: .decodingResponse, fractionCompleted: 0.92))
 		context.report(.init(phase: .applyingResult, fractionCompleted: 0.97))
-		store?.applyCompletedStack(stack, serverURL: client.serverURL)
+		appState?.applyCompletedStack(stack, serverURL: client.serverURL)
 		return try JSONEncoder().encode(stack)
 	}
 
 	func applyCompletedStack(_ stack: Stack, serverURL: URL?) {
-		guard self.serverURL == serverURL else { return }
-		if let index = stacks.firstIndex(where: { $0.id == stack.id }) {
-			stacks[index] = stack
+		guard portainerStore.serverURL == serverURL else { return }
+		if let index = portainerStore.stacks.firstIndex(where: { $0.id == stack.id }) {
+			portainerStore.stacks[index] = stack
 		} else {
-			stacks.append(stack)
+			portainerStore.stacks.append(stack)
 		}
-		setStacks(stacks)
-		refreshStacks()
-		refreshContainers()
+		portainerStore.setStacks(portainerStore.stacks)
+		portainerStore.refreshStacks()
+		portainerStore.refreshContainers()
 	}
 }

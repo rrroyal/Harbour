@@ -26,7 +26,6 @@ public final class PortainerStore {
 	internal let keychain: Keychain
 	internal let preferences: Preferences
 	@ObservationIgnored internal var portainer: PortainerClient
-	@ObservationIgnored let actionQueue: ActionQueue
 
 	/// Persistence model context
 	internal let modelActor: ModelActor?
@@ -82,28 +81,19 @@ public final class PortainerStore {
 	init(
 		keychain: Keychain = .shared,
 		preferences: Preferences,
-		urlSessionConfiguration: URLSessionConfiguration = .app,
-		actionQueue: ActionQueue? = nil
+		urlSessionConfiguration: URLSessionConfiguration = .app
 	) {
 		self.keychain = keychain
 		self.preferences = preferences
 		self.portainer = PortainerClient(urlSessionConfiguration: urlSessionConfiguration)
 
-		let modelContainer: ModelContainer?
 		do {
 			let container = try ModelContainer.default()
-			modelContainer = container
 			self.modelActor = ModelActor(modelContext: ModelContext(container))
 		} catch {
 			logger.warning("Failed to create `ModelContainer`: \(error.localizedDescription, privacy: .public)")
-			modelContainer = nil
 			self.modelActor = nil
 		}
-
-		self.actionQueue = actionQueue ?? ActionQueue(
-			executor: ActionQueue.makeDefaultExecutor(),
-			modelContainer: modelContainer
-		)
 
 		if modelActor != nil {
 			if let storedEndpoints = fetchStoredEndpoints() {

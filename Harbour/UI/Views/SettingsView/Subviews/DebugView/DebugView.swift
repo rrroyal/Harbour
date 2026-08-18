@@ -42,8 +42,6 @@ struct DebugView: View {
 private extension DebugView {
 	struct ActionQueueSection: View {
 		@Environment(AppState.self) private var appState
-		@Environment(PortainerStore.self) private var portainerStore
-		@Environment(\.errorHandler) private var errorHandler
 
 		var body: some View {
 			Section("DebugView.ActionQueueSection.Title") {
@@ -56,13 +54,8 @@ private extension DebugView {
 				}
 
 				Button("DebugView.ActionQueueSection.MockRequest.Submit") {
-					Haptics.generateIfEnabled(.buttonPress)
 					Task {
-						do {
-							try await portainerStore.actionQueue.submitDebugRequest()
-						} catch {
-							errorHandler(error)
-						}
+						await appState.actionQueue.submitDebugRequest()
 					}
 				}
 			}

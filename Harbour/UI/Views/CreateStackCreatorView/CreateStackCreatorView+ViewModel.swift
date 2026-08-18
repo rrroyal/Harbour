@@ -14,8 +14,8 @@ import PortainerKit
 
 extension CreateStackCreatorView {
 	@Observable @MainActor
-	final class ViewModel {
-		private let portainerStore: PortainerStore
+		final class ViewModel {
+			private let portainerStore: PortainerStore
 
 		private(set) var createStackTask: Task<Stack, Swift.Error>?
 		private(set) var createStackError: Swift.Error?
@@ -29,9 +29,9 @@ extension CreateStackCreatorView {
 			var stackEndpointID: Endpoint.ID?
 			var isSubmitting = false
 
-		init(portainerStore: PortainerStore) {
-			self.portainerStore = portainerStore
-		}
+			init(portainerStore: PortainerStore) {
+				self.portainerStore = portainerStore
+			}
 
 		var canCreateStack: Bool {
 			!stackName.isReallyEmpty &&
@@ -133,14 +133,6 @@ extension CreateStackCreatorView {
 				networks: networks,
 				stackFileContent: generateDockerComposeYAML()
 			)
-		}
-
-		func submitAction(_ draft: StackActionDraft.Creator) async throws -> ActionQueue.Action.ID {
-			try await portainerStore.submitStackAction(.creator(draft))
-		}
-
-		func retryAction(actionID: ActionQueue.Action.ID, draft: StackActionDraft.Creator) async throws -> ActionQueue.Action.ID? {
-			try await portainerStore.retryStackAction(actionID: actionID, draft: .creator(draft))
 		}
 
 		@inline(always)

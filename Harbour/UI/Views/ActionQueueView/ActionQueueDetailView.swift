@@ -7,9 +7,7 @@ import SwiftUI
 
 struct ActionQueueDetailView: View {
 	@Environment(AppState.self) private var appState
-	@Environment(PortainerStore.self) private var portainerStore
 	@Environment(SceneDelegate.self) private var sceneDelegate
-	@Environment(\.errorHandler) private var errorHandler
 	let actionID: ActionQueue.Action.ID
 
 	var body: some View {
@@ -52,7 +50,7 @@ struct ActionQueueDetailView: View {
 						successAction(for: snapshot)
 					case .queued, .running:
 						Button("ActionQueue.Action.Cancel", role: .destructive) {
-							Task { await portainerStore.actionQueue.cancel(actionID: snapshot.id) }
+							Task { await appState.actionQueue.cancel(actionID: snapshot.id) }
 						}
 					}
 				}
@@ -70,11 +68,7 @@ struct ActionQueueDetailView: View {
 		case .retryOperation where snapshot.descriptor.kind == ActionQueue.debugRequestKind:
 			Button("ActionQueue.Action.Retry") {
 				Task {
-					do {
-						try await portainerStore.actionQueue.retryDebugRequest(actionID: snapshot.id)
-					} catch {
-						errorHandler(error)
-					}
+					await appState.actionQueue.retryDebugRequest(actionID: snapshot.id)
 				}
 			}
 			.buttonStyle(.borderedProminent)

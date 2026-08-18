@@ -14,8 +14,8 @@ import SwiftUI
 
 struct CreateStackCreatorView: View {
 	@Environment(SceneDelegate.self) private var sceneDelegate
+	@Environment(AppState.self) private var appState
 	@Environment(\.dismiss) private var dismiss
-	@Environment(\.errorHandler) private var errorHandler
 	@Environment(\.presentIndicator) private var presentIndicator
 		@State private var viewModel: ViewModel
 		private let failure: ActionQueue.Failure?
@@ -346,16 +346,12 @@ private extension CreateStackCreatorView {
 				guard viewModel.canCreateStack else { return }
 				Haptics.generateIfEnabled(.light)
 				guard let draft = viewModel.actionDraft() else { return }
-				do {
-					if let actionID = viewModel.actionID {
-						_ = try await viewModel.retryAction(actionID: actionID, draft: draft)
-					} else {
-						_ = try await viewModel.submitAction(draft)
-					}
-					dismiss()
-				} catch {
-					errorHandler(error)
+				if let actionID = viewModel.actionID {
+					_ = await appState.retryStackAction(actionID: actionID, draft: .creator(draft))
+				} else {
+					_ = await appState.submitStackAction(.creator(draft))
 				}
+				dismiss()
 			}
 	}
 }

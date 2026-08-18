@@ -7,10 +7,9 @@ import Foundation
 
 extension AppState {
 	func observeActionQueue() async {
-		do {
-			var isFirstEmission = true
-			var previousSnapshots: [ActionQueue.Snapshot] = []
-			for await snapshots in try await portainerStore.actionQueue.snapshots() {
+		var isFirstEmission = true
+		var previousSnapshots: [ActionQueue.Snapshot] = []
+		for await snapshots in await actionQueue.snapshots() {
 				actionQueueSnapshots = snapshots
 				if isFirstEmission {
 					isFirstEmission = false
@@ -26,9 +25,6 @@ extension AppState {
 					}
 				}
 				previousSnapshots = snapshots
-			}
-		} catch {
-			logger.error("Failed to observe ActionQueue: \(error.localizedDescription, privacy: .public)")
 		}
 	}
 
@@ -47,7 +43,7 @@ extension AppState {
 	}
 
 	var actionQueueToolbarSnapshot: ActionQueue.Snapshot? {
-		actionQueueSnapshots.max {
+		actionQueueSnapshots.filter(\.state.isActive).max {
 			let lhsDate = $0.completedAt ?? $0.startedAt ?? $0.submittedAt
 			let rhsDate = $1.completedAt ?? $1.startedAt ?? $1.submittedAt
 			return lhsDate < rhsDate
