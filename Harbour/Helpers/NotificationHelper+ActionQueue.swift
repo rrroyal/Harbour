@@ -15,6 +15,7 @@ extension NotificationHelper {
 	}
 
 	static func scheduleNotification(for snapshot: ActionQueue.Snapshot) async {
+		guard !snapshot.showsSystemProgress else { return }
 		let settings = await UNUserNotificationCenter.current().notificationSettings()
 		guard settings.authorizationStatus == .authorized || settings.authorizationStatus == .provisional else { return }
 

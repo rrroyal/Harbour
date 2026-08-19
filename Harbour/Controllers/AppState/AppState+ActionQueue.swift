@@ -20,7 +20,9 @@ extension AppState {
 				}
 				if activeSceneIDs.isEmpty {
 					let previousByID = Dictionary(uniqueKeysWithValues: previousSnapshots.map { ($0.id, $0.state) })
-					for snapshot in snapshots where previousByID[snapshot.id]?.isActive == true && !snapshot.state.isActive {
+					for snapshot in snapshots where previousByID[snapshot.id]?.isActive == true &&
+						!snapshot.state.isActive &&
+						!snapshot.showsSystemProgress {
 						await NotificationHelper.scheduleNotification(for: snapshot)
 					}
 				}

@@ -9,6 +9,7 @@ import UIKit
 
 extension ActionQueue {
 	actor LegacyIOSExecutor: ActionExecuting {
+		nonisolated let showsSystemProgress = false
 		private var tasks: [UUID: Task<Data?, Error>] = [:]
 		private var backgroundTaskIDs: [UUID: UIBackgroundTaskIdentifier] = [:]
 

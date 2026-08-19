@@ -68,11 +68,18 @@ extension ActionQueue {
 		let id: UUID
 		let attemptID: UUID
 		let descriptor: Descriptor
+		let showsSystemProgress: Bool
 
-		init(id: UUID = UUID(), attemptID: UUID = UUID(), descriptor: Descriptor) {
+		init(
+			id: UUID = UUID(),
+			attemptID: UUID = UUID(),
+			descriptor: Descriptor,
+			showsSystemProgress: Bool = false
+		) {
 			self.id = id
 			self.attemptID = attemptID
 			self.descriptor = descriptor
+			self.showsSystemProgress = showsSystemProgress
 		}
 	}
 
@@ -102,6 +109,8 @@ extension ActionQueue {
 	}
 
 	protocol ActionExecuting: Sendable {
+		nonisolated var showsSystemProgress: Bool { get }
+
 		func execute(
 			_ action: Action,
 			context: ExecutionContext,
@@ -177,6 +186,7 @@ extension ActionQueue {
 		let startedAt: Date?
 		let completedAt: Date?
 		let isVisible: Bool
+		let showsSystemProgress: Bool
 
 		init(_ record: Record) {
 			self.id = record.id
@@ -190,6 +200,7 @@ extension ActionQueue {
 			self.startedAt = record.startedAt
 			self.completedAt = record.completedAt
 			self.isVisible = record.isVisible
+			self.showsSystemProgress = record.showsSystemProgress
 		}
 	}
 
@@ -205,6 +216,7 @@ extension ActionQueue {
 		var startedAt: Date?
 		var completedAt: Date?
 		var isVisible: Bool
+		var showsSystemProgress: Bool
 
 		init(action: Action, attempt: Int = 1) {
 			self.id = action.id
@@ -218,6 +230,7 @@ extension ActionQueue {
 			self.startedAt = nil
 			self.completedAt = nil
 			self.isVisible = true
+			self.showsSystemProgress = action.showsSystemProgress
 		}
 
 		init(
@@ -231,7 +244,8 @@ extension ActionQueue {
 			submittedAt: Date,
 			startedAt: Date?,
 			completedAt: Date?,
-			isVisible: Bool
+			isVisible: Bool,
+			showsSystemProgress: Bool
 		) {
 			self.id = id
 			self.attemptID = attemptID
@@ -244,6 +258,7 @@ extension ActionQueue {
 			self.startedAt = startedAt
 			self.completedAt = completedAt
 			self.isVisible = isVisible
+			self.showsSystemProgress = showsSystemProgress
 		}
 	}
 }

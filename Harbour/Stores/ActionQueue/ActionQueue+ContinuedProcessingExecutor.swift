@@ -11,6 +11,7 @@ import Foundation
 extension ActionQueue {
 	actor ContinuedProcessingExecutor: ActionExecuting {
 		static let identifierPrefix = "xyz.shameful.Harbour.ActionQueue"
+		nonisolated let showsSystemProgress = true
 
 		private struct PendingAction {
 			let action: Action

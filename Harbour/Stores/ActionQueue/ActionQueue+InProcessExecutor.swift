@@ -7,6 +7,7 @@ import Foundation
 
 	extension ActionQueue {
 	actor InProcessExecutor: ActionExecuting {
+		nonisolated let showsSystemProgress = false
 		private var tasks: [UUID: Task<Data?, Error>] = [:]
 
 		func execute(

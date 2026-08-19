@@ -26,7 +26,10 @@ actor ActionQueue {
 		descriptor: Descriptor,
 		operation: @escaping Operation
 	) -> Action.ID {
-		let action = Action(descriptor: descriptor)
+		let action = Action(
+			descriptor: descriptor,
+			showsSystemProgress: executor.showsSystemProgress
+		)
 		records.append(Record(action: action))
 		operations[action.id] = (action.attemptID, operation)
 		trimHistory()
@@ -97,7 +100,12 @@ actor ActionQueue {
 		operation: @escaping Operation
 	) -> Action.ID? {
 		guard let index = records.firstIndex(where: { $0.id == actionID }), !records[index].state.isActive else { return nil }
-		let action = Action(id: actionID, attemptID: UUID(), descriptor: descriptor)
+		let action = Action(
+			id: actionID,
+			attemptID: UUID(),
+			descriptor: descriptor,
+			showsSystemProgress: executor.showsSystemProgress
+		)
 		records[index] = Record(action: action, attempt: records[index].attempt + 1)
 		operations[actionID] = (action.attemptID, operation)
 		publish()
