@@ -51,9 +51,9 @@ extension SceneDelegate {
 			handleError(ActionRoutingError.missingRecoveryData)
 			return
 		}
-		let draft: StackActionDraft
+		let action: QueuedAction
 		do {
-			draft = try JSONDecoder().decode(StackActionDraft.self, from: recoveryData)
+			action = try JSONDecoder().decode(QueuedAction.self, from: recoveryData)
 		} catch {
 			handleError(error)
 			return
@@ -64,19 +64,19 @@ extension SceneDelegate {
 		case .queued, .running, .success: nil
 		}
 		lastActionEditorID = snapshot.id
-		let sheet = ActionEditorSheet(id: snapshot.id, draft: draft, failure: failure)
+		let sheet = QueuedActionSheet(id: snapshot.id, action: action, failure: failure)
 		if isActionQueueSheetPresented {
-			pendingActionEditorSheet = sheet
+			pendingQueuedActionSheet = sheet
 			isActionQueueSheetPresented = false
 		} else {
-			actionEditorSheet = sheet
+			queuedActionSheet = sheet
 		}
 	}
 
 	func onActionQueueSheetDismissed() {
-		guard let pendingActionEditorSheet else { return }
-		self.pendingActionEditorSheet = nil
-		actionEditorSheet = pendingActionEditorSheet
+		guard let pendingQueuedActionSheet else { return }
+		self.pendingQueuedActionSheet = nil
+		queuedActionSheet = pendingQueuedActionSheet
 	}
 
 	func onActionEditorDismissed() {
@@ -91,26 +91,29 @@ extension SceneDelegate {
 			handleError(ActionRoutingError.missingResult)
 			return
 		}
-		let stack: Stack
+		let output: QueuedActionOutput
 		do {
-			stack = try JSONDecoder().decode(Stack.self, from: data)
+			output = try JSONDecoder().decode(QueuedActionOutput.self, from: data)
 		} catch {
 			handleError(error)
 			return
 		}
 
-		#if os(macOS)
-		if let url = Deeplink.StackDetailsDestination(
-			stackID: stack.id.description,
-			stackName: stack.name
-		).url {
-			NSWorkspace.shared.open(url)
+		switch output {
+		case .stack(let stack):
+			#if os(macOS)
+			if let url = Deeplink.StackDetailsDestination(
+				stackID: stack.id.description,
+				stackName: stack.name
+			).url {
+				NSWorkspace.shared.open(url)
+			}
+			#else
+			resetSheets()
+			let item = StackDetailsView.NavigationItem(stackID: stack.id.description, stackName: stack.name)
+			navigate(to: .stacks, with: item)
+			#endif
 		}
-		#else
-		resetSheets()
-		let item = StackDetailsView.NavigationItem(stackID: stack.id.description, stackName: stack.name)
-		navigate(to: .stacks, with: item)
-		#endif
 	}
 
 	private func switchToTargetServerIfNeeded(for snapshot: ActionQueue.Snapshot) async -> Bool {
@@ -151,8 +154,8 @@ private extension SceneDelegate {
 		case .queued, .running:
 			presentIndicator(.queuedAction(snapshot: snapshot))
 		case .success:
-			if actionEditorSheet?.id == snapshot.id {
-				actionEditorSheet = nil
+			if queuedActionSheet?.id == snapshot.id {
+				queuedActionSheet = nil
 			}
 			presentIndicator(.queuedAction(snapshot: snapshot) { [weak self] in
 				Task { @MainActor in self?.openCompletedAction(snapshot) }

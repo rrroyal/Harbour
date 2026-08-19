@@ -30,7 +30,7 @@ struct CreateStackManualView: View {
 	init(
 		portainerStore: PortainerStore,
 		existingStack: Stack? = nil,
-		draft: StackActionDraft.Manual? = nil,
+		draft: QueuedAction.Stack.Manual? = nil,
 		actionID: ActionQueue.Action.ID? = nil,
 		failure: ActionQueue.Failure? = nil,
 		onEnvironmentEdit: (([KeyValueEntry]) -> Void)? = nil,
@@ -237,10 +237,11 @@ private extension CreateStackManualView {
 				guard viewModel.canCreateStack else { return }
 				Haptics.generateIfEnabled(.buttonPress)
 				guard let draft = viewModel.actionDraft(pullImage: pullImage ?? viewModel.pullImage) else { return }
+				let action = QueuedAction.stack(.manual(draft))
 				if let actionID = viewModel.actionID {
-					_ = await appState.retryStackAction(actionID: actionID, draft: .manual(draft))
+					_ = await appState.retryAction(id: actionID, with: action)
 				} else {
-					_ = await appState.submitStackAction(.manual(draft))
+					_ = await appState.submitAction(action)
 				}
 				dismiss()
 			}

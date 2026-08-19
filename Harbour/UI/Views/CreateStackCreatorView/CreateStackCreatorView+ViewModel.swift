@@ -123,7 +123,7 @@ extension CreateStackCreatorView {
 			return task
 		}
 
-		func actionDraft() -> StackActionDraft.Creator? {
+		func actionDraft() -> QueuedAction.Stack.Creator? {
 				guard let endpointID = stackEndpointID ?? portainerStore.selectedEndpoint?.id else { return nil }
 			return .init(
 				endpointID: endpointID,

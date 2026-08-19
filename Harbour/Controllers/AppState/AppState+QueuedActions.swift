@@ -1,5 +1,5 @@
 //
-//  AppState+StackActions.swift
+//  AppState+QueuedActions.swift
 //  Harbour
 //
 
@@ -8,46 +8,55 @@ import PortainerKit
 
 extension AppState {
 	@discardableResult
-	func submitStackAction(_ draft: StackActionDraft) async -> ActionQueue.Action.ID {
+	func submitAction(_ action: QueuedAction) async -> ActionQueue.Action.ID {
 		await NotificationHelper.requestActionAuthorizationIfNeeded()
 		let client = portainerStore.portainer
-		let descriptor = ActionQueue.Descriptor(
-			kind: draft.actionKind,
-			title: draft.stackID == nil ? String(localized: "Indicators.Stack.Create") : String(localized: "Indicators.Stack.Update"),
-			subtitle: draft.stackName,
-			targetServerURL: client.serverURL,
-			recoveryData: try? JSONEncoder().encode(draft),
-			successAction: .openStack,
-			failureAction: .retryOperation
-		)
-
+		let descriptor = descriptor(for: action, client: client)
 		return await actionQueue.submit(descriptor: descriptor) { [weak self] context in
-			try await Self.performStackAction(draft, client: client, context: context, appState: self)
+			try await Self.perform(action, client: client, context: context, appState: self)
 		}
 	}
 
 	@discardableResult
-	func retryStackAction(actionID: ActionQueue.Action.ID, draft: StackActionDraft) async -> ActionQueue.Action.ID? {
+	func retryAction(
+		id actionID: ActionQueue.Action.ID,
+		with action: QueuedAction
+	) async -> ActionQueue.Action.ID? {
 		let client = portainerStore.portainer
-		let descriptor = ActionQueue.Descriptor(
-			kind: draft.actionKind,
-			title: draft.stackID == nil ? String(localized: "Indicators.Stack.Create") : String(localized: "Indicators.Stack.Update"),
-			subtitle: draft.stackName,
-			targetServerURL: client.serverURL,
-			recoveryData: try? JSONEncoder().encode(draft),
-			successAction: .openStack,
-			failureAction: .retryOperation
-		)
-
+		let descriptor = descriptor(for: action, client: client)
 		return await actionQueue.retry(actionID: actionID, descriptor: descriptor) { [weak self] context in
-			try await Self.performStackAction(draft, client: client, context: context, appState: self)
+			try await Self.perform(action, client: client, context: context, appState: self)
 		}
 	}
 }
 
 private extension AppState {
+	func descriptor(for action: QueuedAction, client: PortainerClient) -> ActionQueue.Descriptor {
+		.init(
+			kind: action.kind,
+			title: action.title,
+			subtitle: action.subtitle,
+			targetServerURL: client.serverURL,
+			recoveryData: try? JSONEncoder().encode(action),
+			successRoute: action.successRoute,
+			failureRoute: action.failureRoute
+		)
+	}
+
+	static func perform(
+		_ action: QueuedAction,
+		client: PortainerClient,
+		context: ActionQueue.ExecutionContext,
+		appState: AppState?
+	) async throws -> Data? {
+		switch action {
+		case .stack(let action):
+			return try await performStackAction(action, client: client, context: context, appState: appState)
+		}
+	}
+
 	static func performStackAction(
-		_ draft: StackActionDraft,
+		_ action: QueuedAction.Stack,
 		client: PortainerClient,
 		context: ActionQueue.ExecutionContext,
 		appState: AppState?
@@ -76,8 +85,8 @@ private extension AppState {
 			}
 		}
 
-		let stack: Stack
-		switch draft {
+		let stack: PortainerKit.Stack
+		switch action {
 		case .manual(let manual):
 			if let stackID = manual.stackID {
 				let settings = StackUpdateSettings(
@@ -120,10 +129,10 @@ private extension AppState {
 		context.report(.init(phase: .decodingResponse, fractionCompleted: 0.92))
 		context.report(.init(phase: .applyingResult, fractionCompleted: 0.97))
 		appState?.applyCompletedStack(stack, serverURL: client.serverURL)
-		return try JSONEncoder().encode(stack)
+		return try JSONEncoder().encode(QueuedActionOutput.stack(stack))
 	}
 
-	func applyCompletedStack(_ stack: Stack, serverURL: URL?) {
+	func applyCompletedStack(_ stack: PortainerKit.Stack, serverURL: URL?) {
 		guard portainerStore.serverURL == serverURL else { return }
 		if let index = portainerStore.stacks.firstIndex(where: { $0.id == stack.id }) {
 			portainerStore.stacks[index] = stack

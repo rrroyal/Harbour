@@ -71,18 +71,18 @@ struct SettingsView: View {
 			#endif
 		}
 		#if os(macOS)
-		.sheet(item: $sceneDelegate.actionEditorSheet) { sheet in
+		.sheet(item: $sceneDelegate.queuedActionSheet) { sheet in
 			NavigationStack {
 				Group {
-					switch sheet.draft {
-					case .manual(let draft):
+					switch sheet.action {
+					case .stack(.manual(let draft)):
 						CreateStackManualView(
 							portainerStore: portainerStore,
 							draft: draft,
 							actionID: sheet.id,
 							failure: sheet.failure
 						)
-					case .creator(let draft):
+					case .stack(.creator(let draft)):
 						CreateStackCreatorView(
 							portainerStore: portainerStore,
 							draft: draft,

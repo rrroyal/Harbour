@@ -114,7 +114,7 @@ extension CreateStackManualView {
 			return task
 		}
 
-		func actionDraft(pullImage: Bool) -> StackActionDraft.Manual? {
+		func actionDraft(pullImage: Bool) -> QueuedAction.Stack.Manual? {
 			guard let stackFileContent, let endpointID = stackEndpointID ?? portainerStore.selectedEndpoint?.id else { return nil }
 			return .init(
 				stackID: stackID,

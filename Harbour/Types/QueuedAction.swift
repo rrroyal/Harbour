@@ -1,0 +1,95 @@
+//
+//  QueuedAction.swift
+//  Harbour
+//
+
+import Foundation
+import PortainerKit
+
+/// A recoverable app action submitted to ``ActionQueue``.
+enum QueuedAction: Codable, Sendable {
+	case stack(Stack)
+
+	var kind: String {
+		switch self {
+		case .stack(let action): action.kind
+		}
+	}
+
+	var title: String {
+		switch self {
+		case .stack(let action): action.title
+		}
+	}
+
+	var subtitle: String? {
+		switch self {
+		case .stack(let action): action.name
+		}
+	}
+
+	var successRoute: ActionQueue.Descriptor.Route {
+		switch self {
+		case .stack: .stackDetails
+		}
+	}
+
+	var failureRoute: ActionQueue.Descriptor.Route {
+		.editor
+	}
+}
+
+extension QueuedAction {
+	enum Stack: Codable, Sendable {
+		case manual(Manual)
+		case creator(Creator)
+
+		static let createKind = "stack.create"
+		static let updateKind = "stack.update"
+
+		var name: String {
+			switch self {
+			case .manual(let action): action.name
+			case .creator(let action): action.name
+			}
+		}
+
+		var stackID: PortainerKit.Stack.ID? {
+			if case .manual(let action) = self {
+				return action.stackID
+			}
+			return nil
+		}
+
+		var kind: String {
+			stackID == nil ? Self.createKind : Self.updateKind
+		}
+
+		var title: String {
+			stackID == nil ? String(localized: "Indicators.Stack.Create") : String(localized: "Indicators.Stack.Update")
+		}
+
+		struct Manual: Codable, Sendable {
+			var stackID: PortainerKit.Stack.ID?
+			var endpointID: Endpoint.ID
+			var name: String
+			var stackFileContent: String
+			var environment: [KeyValueEntry]
+			var pullImage: Bool
+		}
+
+		struct Creator: Codable, Sendable {
+			var endpointID: Endpoint.ID
+			var name: String
+			var environment: [KeyValueEntry]
+			var services: [CreateStackCreatorView.ViewModel.Service]
+			var networks: [CreateStackCreatorView.ViewModel.Network]
+			var stackFileContent: String
+		}
+	}
+}
+
+/// A typed result returned by a queued app action.
+enum QueuedActionOutput: Codable, Sendable {
+	case stack(PortainerKit.Stack)
+}

@@ -19,7 +19,7 @@ extension SceneDelegate: DeeplinkHandlable {
 		stackSheet = nil
 		isContainerChangesSheetPresented = false
 		isActionQueueSheetPresented = false
-		actionEditorSheet = nil
+		queuedActionSheet = nil
 	}
 
 	@MainActor

@@ -45,9 +45,9 @@ struct ActionQueueDetailView: View {
 				Section {
 					switch snapshot.state {
 					case .failure, .interrupted:
-						failureAction(for: snapshot)
+		failureRoute(for: snapshot)
 					case .success:
-						successAction(for: snapshot)
+			successRoute(for: snapshot)
 					case .queued, .running:
 						Button("ActionQueue.Action.Cancel", role: .destructive) {
 							Task { await appState.actionQueue.cancel(actionID: snapshot.id) }
@@ -63,34 +63,34 @@ struct ActionQueueDetailView: View {
 	}
 
 	@ViewBuilder
-	private func failureAction(for snapshot: ActionQueue.Snapshot) -> some View {
-		switch snapshot.descriptor.failureAction {
-		case .retryOperation where snapshot.descriptor.kind == ActionQueue.debugRequestKind:
+	private func failureRoute(for snapshot: ActionQueue.Snapshot) -> some View {
+		switch snapshot.descriptor.failureRoute {
+		case .editor where snapshot.descriptor.kind == ActionQueue.debugRequestKind:
 			Button("ActionQueue.Action.Retry") {
 				Task {
 					await appState.actionQueue.retryDebugRequest(actionID: snapshot.id)
 				}
 			}
 			.buttonStyle(.borderedProminent)
-		case .retryOperation:
+		case .editor:
 			Button("ActionQueue.Action.Retry") {
 				sceneDelegate.openActionEditor(snapshot)
 			}
 			.buttonStyle(.borderedProminent)
-		case .none, .openStack:
+		case .none, .stackDetails:
 			EmptyView()
 		}
 	}
 
 	@ViewBuilder
-	private func successAction(for snapshot: ActionQueue.Snapshot) -> some View {
-		switch snapshot.descriptor.successAction {
-		case .openStack:
+	private func successRoute(for snapshot: ActionQueue.Snapshot) -> some View {
+		switch snapshot.descriptor.successRoute {
+		case .stackDetails:
 			Button("ActionQueue.Action.OpenStack") {
 				sceneDelegate.openCompletedAction(snapshot)
 			}
 			.buttonStyle(.borderedProminent)
-		case .none, .retryOperation:
+		case .none, .editor:
 			EmptyView()
 		}
 	}

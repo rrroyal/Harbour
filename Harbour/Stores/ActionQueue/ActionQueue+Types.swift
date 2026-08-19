@@ -8,10 +8,10 @@ import Synchronization
 
 extension ActionQueue {
 	struct Descriptor: Codable, Equatable, Sendable {
-		enum TerminalAction: String, Codable, Equatable, Sendable {
+		enum Route: String, Codable, Equatable, Sendable {
 			case none
-			case openStack
-			case retryOperation
+			case editor
+			case stackDetails
 		}
 
 		var kind: String
@@ -19,8 +19,8 @@ extension ActionQueue {
 		var subtitle: String?
 		var targetServerURL: URL?
 		var recoveryData: Data?
-		var successAction: TerminalAction = .none
-		var failureAction: TerminalAction = .none
+		var successRoute: Route = .none
+		var failureRoute: Route = .none
 
 		private enum CodingKeys: String, CodingKey {
 			case kind
@@ -28,8 +28,8 @@ extension ActionQueue {
 			case subtitle
 			case targetServerURL
 			case recoveryData
-			case successAction
-			case failureAction
+			case successRoute
+			case failureRoute
 		}
 
 		init(
@@ -38,16 +38,16 @@ extension ActionQueue {
 			subtitle: String?,
 			targetServerURL: URL?,
 			recoveryData: Data?,
-			successAction: TerminalAction = .none,
-			failureAction: TerminalAction = .none
+			successRoute: Route = .none,
+			failureRoute: Route = .none
 		) {
 			self.kind = kind
 			self.title = title
 			self.subtitle = subtitle
 			self.targetServerURL = targetServerURL
 			self.recoveryData = recoveryData
-			self.successAction = successAction
-			self.failureAction = failureAction
+			self.successRoute = successRoute
+			self.failureRoute = failureRoute
 		}
 
 		init(from decoder: Decoder) throws {
@@ -57,8 +57,8 @@ extension ActionQueue {
 			self.subtitle = try container.decodeIfPresent(String.self, forKey: .subtitle)
 			self.targetServerURL = try container.decodeIfPresent(URL.self, forKey: .targetServerURL)
 			self.recoveryData = try container.decodeIfPresent(Data.self, forKey: .recoveryData)
-			self.successAction = try container.decodeIfPresent(TerminalAction.self, forKey: .successAction) ?? .none
-			self.failureAction = try container.decodeIfPresent(TerminalAction.self, forKey: .failureAction) ?? .none
+			self.successRoute = try container.decodeIfPresent(Route.self, forKey: .successRoute) ?? .none
+			self.failureRoute = try container.decodeIfPresent(Route.self, forKey: .failureRoute) ?? .none
 		}
 	}
 

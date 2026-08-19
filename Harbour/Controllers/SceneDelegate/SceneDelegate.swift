@@ -45,8 +45,8 @@ final class SceneDelegate: NSObject {
 	var stackSheet: StackSheet?
 	var isContainerChangesSheetPresented = false
 	var isActionQueueSheetPresented = false
-	var actionEditorSheet: ActionEditorSheet?
-	@ObservationIgnored var pendingActionEditorSheet: ActionEditorSheet?
+	var queuedActionSheet: QueuedActionSheet?
+	@ObservationIgnored var pendingQueuedActionSheet: QueuedActionSheet?
 	@ObservationIgnored var lastActionEditorID: ActionQueue.Action.ID?
 	@ObservationIgnored var presentedActionStates: [ActionQueue.Action.ID: ActionQueue.State] = [:]
 	@ObservationIgnored var didEstablishActionQueueBaseline = false
@@ -59,9 +59,9 @@ final class SceneDelegate: NSObject {
 }
 
 extension SceneDelegate {
-	struct ActionEditorSheet: Identifiable {
+	struct QueuedActionSheet: Identifiable {
 		let id: ActionQueue.Action.ID
-		let draft: StackActionDraft
+		let action: QueuedAction
 		let failure: ActionQueue.Failure?
 	}
 }
