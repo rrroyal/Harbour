@@ -53,13 +53,14 @@ struct ContainersView: View {
 				tokens: $viewModel.searchTokens,
 				suggestedTokens: .constant(viewModel.suggestedSearchTokens),
 				isPresented: $viewModel.isSearchActive,
-				placement: {
-					#if os(iOS)
-					.automatic
-					#elseif os(macOS)
-					.toolbar
-					#endif
-				}()
+				placement: .automatic
+//				placement: {
+//					#if os(iOS)
+//					.automatic
+//					#elseif os(macOS)
+//					.toolbar
+//					#endif
+//				}()
 			) { token in
 				Label(token.title, systemImage: token.icon)
 			}
@@ -75,9 +76,11 @@ struct ContainersView: View {
 			.animation(.default, value: viewModel.viewState)
 			.animation(.default, value: viewModel.containers)
 			.animation(.default, value: viewModel.isStatusProgressViewVisible)
+			.animation(.default, value: appState.actionQueueToolbarSnapshot)
 //			.animation(.default, value: portainerStore.removedContainerIDs)
 			.navigationTitle("ContainersView.Title")
-//			.toolbarTitleDisplayMode(.large)
+			.navigationBarTitleDisplayMode(.large)
+			.toolbarTitleDisplayMode(.large)
 			.environment(viewModel)
 			.onKeyPress(action: onKeyPress)
 			.onChange(of: sceneDelegate.selectedStackNameForContainersView) { _, stackName in
@@ -154,6 +157,8 @@ private extension ContainersView {
 					Label("ContainersView.Menu.ContainerLayout", systemImage: "rectangle.3.group")
 				}
 				.pickerStyle(.menu)
+
+//				SidebarToggleButton()
 
 				if !(appState.lastContainerChanges?.isEmpty ?? true) {
 					Divider()

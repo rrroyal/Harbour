@@ -35,6 +35,8 @@ struct ActionQueueToolbarItem: ToolbarContent {
 				}
 				.accessibilityLabel("ActionQueue.Title")
 				.accessibilityValue(accessibilityValue(for: snapshot))
+				.transition(.opacity)
+				.animation(.default, value: appState.actionQueueToolbarSnapshot)
 			}
 		}
 	}

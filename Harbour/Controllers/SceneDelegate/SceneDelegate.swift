@@ -38,6 +38,8 @@ final class SceneDelegate: NSObject {
 
 	var navigationState = NavigationState()
 
+	var isSidebarVisible = true
+
 	// MARK: Sheets
 
 	var isLandingSheetPresented: Bool = false

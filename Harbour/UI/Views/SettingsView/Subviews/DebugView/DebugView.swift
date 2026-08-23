@@ -24,10 +24,10 @@ struct DebugView: View {
 	var body: some View {
 		List {
 			PortainerInfoSection()
-				BackgroundSection()
-				PersistenceSection()
-				ActionQueueSection()
-				WidgetsSection()
+			BackgroundSection()
+			PersistenceSection()
+			ActionQueueSection()
+			WidgetsSection()
 			OtherSection()
 		}
 		#if os(iOS)
@@ -143,8 +143,10 @@ private extension DebugView {
 				let (systemStatus, systemVersion) = await (_systemStatus, _systemVersion)
 
 				await MainActor.run {
-					self.portainerSystemStatus = systemStatus
-					self.portainerSystemVersion = systemVersion
+					withAnimation {
+						self.portainerSystemStatus = systemStatus
+						self.portainerSystemVersion = systemVersion
+					}
 				}
 			}
 		}

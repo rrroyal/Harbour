@@ -18,16 +18,26 @@ extension ContentView {
 		@Environment(\.horizontalSizeClass) private var horizontalSizeClass
 		@EnvironmentObject private var preferences: Preferences
 
+		private var columnVisibilityBinding: Binding<NavigationSplitViewVisibility> {
+			.init {
+				sceneDelegate.isSidebarVisible ? .all : .detailOnly
+			} set: {
+				sceneDelegate.isSidebarVisible = $0 == .all
+			}
+		}
+
 		var body: some View {
 			@Bindable var sceneDelegate = sceneDelegate
 
 			TabView(selection: $sceneDelegate.activeTab) {
 				Tab(value: .containers) {
-					NavigationSplitView {
+					/*
+					NavigationSplitView(columnVisibility: columnVisibilityBinding) {
 						ContainersView(portainerStore: portainerStore, preferences: preferences)
 							.navigationDestination(for: ContainerDetailsView.NavigationItem.self) { navigationItem in
 								ContainerDetailsView(navigationItem: navigationItem, portainerStore: portainerStore)
 							}
+							.toolbar(removing: .sidebarToggle)
 					} detail: {
 						NavigationStack(path: $sceneDelegate.navigationState.containersNavigationPath) {
 							if let selectedItem = sceneDelegate.navigationState.containerNavigationItem {
@@ -40,6 +50,20 @@ extension ContentView {
 									}
 							}
 						}
+						.toolbar {
+							if !sceneDelegate.isSidebarVisible {
+								ToolbarItem(placement: .navigation) {
+									SidebarToggleButton()
+								}
+							}
+						}
+					}
+					 */
+					NavigationStack(path: $sceneDelegate.navigationState.containersNavigationPath) {
+						ContainersView(portainerStore: portainerStore, preferences: preferences)
+							.navigationDestination(for: ContainerDetailsView.NavigationItem.self) { navigationItem in
+								ContainerDetailsView(navigationItem: navigationItem, portainerStore: portainerStore)
+							}
 					}
 				} label: {
 					Label {
@@ -50,11 +74,13 @@ extension ContentView {
 				}
 
 				Tab(value: .stacks) {
-					NavigationSplitView {
+					/*
+					NavigationSplitView(columnVisibility: columnVisibilityBinding) {
 						StacksView(portainerStore: portainerStore, preferences: preferences)
 							.navigationDestination(for: StackDetailsView.NavigationItem.self) { navigationItem in
 								StackDetailsView(navigationItem: navigationItem, portainerStore: portainerStore)
 							}
+							.toolbar(removing: .sidebarToggle)
 					} detail: {
 						NavigationStack(path: $sceneDelegate.navigationState.stacksNavigationPath) {
 							if let selectedItem = sceneDelegate.navigationState.stackNavigationItem {
@@ -67,6 +93,20 @@ extension ContentView {
 									}
 							}
 						}
+						.toolbar {
+							if !sceneDelegate.isSidebarVisible {
+								ToolbarItem(placement: .topBarLeading) {
+									SidebarToggleButton()
+								}
+							}
+						}
+					}
+					 */
+					NavigationStack(path: $sceneDelegate.navigationState.stacksNavigationPath) {
+						StacksView(portainerStore: portainerStore, preferences: preferences)
+							.navigationDestination(for: StackDetailsView.NavigationItem.self) { navigationItem in
+								StackDetailsView(navigationItem: navigationItem, portainerStore: portainerStore)
+							}
 					}
 				} label: {
 					Label {

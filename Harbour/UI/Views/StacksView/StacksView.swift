@@ -66,6 +66,7 @@ struct StacksView: View {
 		.animation(.default, value: viewModel.viewState)
 //		.animation(.default, value: viewModel.stacks)
 		.animation(.default, value: viewModel.isStatusProgressViewVisible)
+		.animation(.default, value: appState.actionQueueToolbarSnapshot)
 		.sheet(item: $sceneDelegate.stackSheet) {
 			onSheetDismiss()
 		} content: { sheet in
@@ -218,6 +219,10 @@ private extension StacksView {
 				.onChange(of: preferences.svIncludeLimitedStacks) {
 					fetch()
 				}
+
+//				Divider()
+//
+//				SidebarToggleButton()
 
 				#if os(iOS)
 				Divider()

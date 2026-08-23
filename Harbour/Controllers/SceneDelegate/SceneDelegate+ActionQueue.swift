@@ -152,7 +152,8 @@ private extension SceneDelegate {
 	func presentAction(_ snapshot: ActionQueue.Snapshot) {
 		switch snapshot.state {
 		case .queued, .running:
-			presentIndicator(.queuedAction(snapshot: snapshot))
+//			presentIndicator(.queuedAction(snapshot: snapshot))
+			break
 		case .success:
 			if queuedActionSheet?.id == snapshot.id {
 				queuedActionSheet = nil
