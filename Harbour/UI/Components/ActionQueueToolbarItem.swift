@@ -43,8 +43,8 @@ struct ActionQueueToolbarItem: ToolbarContent {
 
 	private func accessibilityValue(for snapshot: ActionQueue.Snapshot) -> Text {
 		if let fraction = snapshot.progress.fractionCompleted {
-			return Text("\(snapshot.descriptor.title), \(snapshot.state.localizedTitle), \(fraction.formatted(.percent.precision(.fractionLength(0))))")
+			return Text(verbatim: "\(snapshot.descriptor.title), \(snapshot.state.localizedTitle), \(fraction.formatted(.percent.precision(.fractionLength(0))))")
 		}
-		return Text("\(snapshot.descriptor.title), \(snapshot.state.localizedTitle)")
+		return Text(verbatim: "\(snapshot.descriptor.title), \(snapshot.state.localizedTitle)")
 	}
 }

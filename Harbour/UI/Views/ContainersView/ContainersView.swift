@@ -79,8 +79,10 @@ struct ContainersView: View {
 			.animation(.default, value: appState.actionQueueToolbarSnapshot)
 //			.animation(.default, value: portainerStore.removedContainerIDs)
 			.navigationTitle("ContainersView.Title")
+			#if os(iOS)
 			.navigationBarTitleDisplayMode(.large)
 			.toolbarTitleDisplayMode(.large)
+			#endif
 			.environment(viewModel)
 			.onKeyPress(action: onKeyPress)
 			.onChange(of: sceneDelegate.selectedStackNameForContainersView) { _, stackName in

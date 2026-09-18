@@ -52,7 +52,6 @@
             "Info.plist",
           ],
           "platforms": {
-            "UI/Views/ContentView/Components/ContentView+ViewForIOS.swift": [ "ios" ],
             "UI/Views/ContentView/Components/ContentView+ViewForMacOS.swift": [ "macos" ],
           },
         },

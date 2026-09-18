@@ -28,11 +28,7 @@ struct ContentView: View {
 		@Bindable var sceneDelegate = sceneDelegate
 
 		Group {
-			#if os(iOS)
 			ViewForIOS()
-			#elseif os(macOS)
-			ViewForMacOS()
-			#endif
 		}
 		.animation(.default, value: portainerStore.isSetup)
 		#if os(iOS)
