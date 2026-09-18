@@ -36,6 +36,7 @@ struct StackDetailsView: View {
 	var body: some View {
 		Form {
 			GeneralSection(stack: viewModel.stack, navigationItem: navigationItem)
+			StatusSection(stack: viewModel.stack)
 			StackAutoUpdateSection(autoUpdate: viewModel.stack?.autoUpdate)
 			StackGitConfigSection(gitConfig: viewModel.stack?.gitConfig)
 			StackEnvironmentSection(
@@ -117,6 +118,20 @@ private extension StackDetailsView {
 						.multilineTextAlignment(.trailing)
 						.textSelection(.enabled)
 				}
+				LabeledContent("StackDetailsView.Section.General.Type") {
+					LabeledText(stack?.type.title)
+						.multilineTextAlignment(.trailing)
+						.textSelection(.disabled)
+				}
+			}
+		}
+	}
+
+	struct StatusSection: View {
+		let stack: Stack?
+
+		var body: some View {
+			NormalizedSection {
 				LabeledContent("StackDetailsView.Section.General.Status") {
 					LabeledTextWithIcon(
 						(stack?.status ?? Stack.Status?.none).title,
@@ -126,10 +141,24 @@ private extension StackDetailsView {
 					.labelStyle(.ordered(.labelIcon))
 					.multilineTextAlignment(.trailing)
 					.foregroundStyle((stack?.status ?? Stack.Status?.none).color)
+					.textSelection(.disabled)
 				}
-				LabeledContent("StackDetailsView.Section.General.Type") {
-					LabeledText(stack?.type.title)
-						.multilineTextAlignment(.trailing)
+
+				if let deploymentStatus = stack?.deploymentStatus {
+					ForEach(deploymentStatus.sorted(by: \.time), id: \.time) { status in
+						if let message = status.message {
+							VStack(alignment: .leading) {
+								Text(message)
+									.fontDesign(.monospaced)
+									.textSelection(.enabled)
+
+								Text(status.time, format: .dateTime)
+									.font(.caption2)
+									.foregroundStyle(.secondary)
+									.textSelection(.disabled)
+							}
+						}
+					}
 				}
 			}
 		}
