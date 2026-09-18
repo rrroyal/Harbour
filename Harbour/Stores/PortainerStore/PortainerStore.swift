@@ -129,6 +129,7 @@ public extension PortainerStore {
 
 		let token = try? (token ?? keychain.getString(for: url))
 		portainer = portainer.configured(serverURL: url, token: token)
+		preferences.selectedServer = serverURL
 
 		if let token, saveToken {
 			do {
