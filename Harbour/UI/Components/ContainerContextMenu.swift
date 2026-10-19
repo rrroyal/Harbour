@@ -93,10 +93,10 @@ private extension ContainerContextMenu {
 		switch action {
 		case .start:	KeyboardShortcut("s", modifiers: .command)
 		case .stop:		KeyboardShortcut("s", modifiers: [.command, .shift])
-		case .restart:	KeyboardShortcut("r", modifiers: .command)
+		case .restart:	KeyboardShortcut("r", modifiers: [.command, .shift])
 		case .kill:		KeyboardShortcut("k", modifiers: .command)
 		case .pause:	KeyboardShortcut("p", modifiers: .command)
-		case .unpause:	KeyboardShortcut("r", modifiers: .command)
+		case .unpause:	KeyboardShortcut("p", modifiers: [.command, .shift])
 		}
 	}
 }
