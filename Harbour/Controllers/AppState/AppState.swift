@@ -35,7 +35,6 @@ final class AppState {
 
 	var lastContainerChanges: [ContainerChange]?
 	var actionQueueSnapshots: [ActionQueue.Snapshot] = []
-	var isActionQueueRestored = false
 	var notificationRevision = 0
 	@ObservationIgnored var activeSceneIDs: Set<UUID> = []
 	/// Scene that most recently became active - the only one presenting editors of failed actions on its own.

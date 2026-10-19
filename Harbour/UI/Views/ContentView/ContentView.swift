@@ -179,11 +179,6 @@ struct ContentView: View {
 		.onChange(of: appState.actionQueueSnapshots, initial: true) {
 			sceneDelegate.onActionQueueSnapshotsChange(from: $0, to: $1)
 		}
-		.onChange(of: appState.isActionQueueRestored, initial: true) {
-			if $1 {
-				sceneDelegate.onActionQueueSnapshotsChange(from: appState.actionQueueSnapshots, to: appState.actionQueueSnapshots)
-			}
-		}
 		.onChange(of: scenePhase, initial: true, sceneDelegate.onScenePhaseChange)
 		.task(id: ObjectIdentifier(portainerStore)) {
 			sceneDelegate.configure(

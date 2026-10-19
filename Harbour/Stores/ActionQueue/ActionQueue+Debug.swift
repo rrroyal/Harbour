@@ -6,7 +6,7 @@
 import Foundation
 
 extension ActionQueue {
-	/// Submits a 30-second no-op request that reports deterministic request and response progress.
+	/// Submits a 60-second no-op request that reports deterministic request and response progress.
 	@discardableResult
 	func submitDebugRequest() -> Action.ID {
 		let descriptor = Descriptor(

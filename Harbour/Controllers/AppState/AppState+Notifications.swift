@@ -15,7 +15,7 @@
 	}
 
 	func claimNotification(for sceneID: UUID) -> UNNotificationResponse? {
-		guard isActionQueueRestored, activeSceneIDs.contains(sceneID), !pendingNotificationResponses.isEmpty else { return nil }
+		guard activeSceneIDs.contains(sceneID), !pendingNotificationResponses.isEmpty else { return nil }
 		return pendingNotificationResponses.removeFirst()
 	}
 }

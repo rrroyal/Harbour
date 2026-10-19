@@ -27,22 +27,9 @@ extension ActionQueue {
 	static let debugRequestKind = "debug.mock-request"
 
 	struct Action: Identifiable, Sendable {
-		let id: UUID
-		let attemptID: UUID
+		var id = UUID()
+		var attemptID = UUID()
 		let descriptor: Descriptor
-		let showsSystemProgress: Bool
-
-		init(
-			id: UUID = UUID(),
-			attemptID: UUID = UUID(),
-			descriptor: Descriptor,
-			showsSystemProgress: Bool = false
-		) {
-			self.id = id
-			self.attemptID = attemptID
-			self.descriptor = descriptor
-			self.showsSystemProgress = showsSystemProgress
-		}
 	}
 
 	struct ExecutionContext: Sendable {
@@ -147,8 +134,6 @@ extension ActionQueue {
 		var submittedAt: Date
 		var startedAt: Date?
 		var completedAt: Date?
-		var isVisible: Bool
-		var showsSystemProgress: Bool
 
 		init(action: Action, attempt: Int = 1) {
 			self.id = action.id
@@ -161,8 +146,6 @@ extension ActionQueue {
 			self.submittedAt = .now
 			self.startedAt = nil
 			self.completedAt = nil
-			self.isVisible = true
-			self.showsSystemProgress = action.showsSystemProgress
 		}
 	}
 }

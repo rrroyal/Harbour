@@ -15,22 +15,11 @@ struct ActionQueueToolbarItem: ToolbarContent {
 				Button {
 					sceneDelegate.isActionQueueSheetPresented = true
 				} label: {
-					HStack(spacing: 8) {
-						if let fraction = snapshot.progress.fractionCompleted, snapshot.state.isActive {
-							ProgressView(value: fraction)
-								.progressViewStyle(.circular)
-						} else {
-							switch snapshot.state {
-							case .queued, .running:
-								ProgressView()
-							case .success:
-								Image(systemName: SFSymbol.checkmark)
-									.foregroundStyle(.green)
-							case .failure, .interrupted:
-								Image(systemName: SFSymbol.error)
-									.foregroundStyle(.red)
-							}
-						}
+					if let fraction = snapshot.progress.fractionCompleted {
+						ProgressView(value: fraction)
+							.progressViewStyle(.circular)
+					} else {
+						ProgressView()
 					}
 				}
 				.accessibilityLabel("ActionQueue.Title")

@@ -48,8 +48,6 @@ final class SceneDelegate: NSObject {
 	var queuedActionSheet: QueuedActionSheet?
 	@ObservationIgnored var pendingQueuedActionSheet: QueuedActionSheet?
 	@ObservationIgnored var lastActionEditorID: ActionQueue.Action.ID?
-	@ObservationIgnored var presentedActionStates: [ActionQueue.Action.ID: ActionQueue.State] = [:]
-	@ObservationIgnored var didEstablishActionQueueBaseline = false
 
 	var containerToRemove: Container?
 	var stackToRemove: Stack?
@@ -101,12 +99,6 @@ extension SceneDelegate {
 		self.preferences = preferences
 		self.isConfigured = true
 		self.isLandingSheetPresented = !preferences.landingDisplayed
-		if appState.isActionQueueRestored {
-			onActionQueueSnapshotsChange(
-				from: appState.actionQueueSnapshots,
-				to: appState.actionQueueSnapshots
-			)
-		}
 		if scenePhase == .active {
 			appState.sceneDidBecomeActive(id)
 			handleNextNotificationIfAvailable()

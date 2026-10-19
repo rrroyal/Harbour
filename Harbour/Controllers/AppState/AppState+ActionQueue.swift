@@ -7,26 +7,16 @@ import Foundation
 
 extension AppState {
 	func observeActionQueue() async {
-		var isFirstEmission = true
 		var previousSnapshots: [ActionQueue.Snapshot] = []
 		for await snapshots in await actionQueue.snapshots() {
-				actionQueueSnapshots = snapshots
-				if isFirstEmission {
-					isFirstEmission = false
-					isActionQueueRestored = true
-					notificationRevision += 1
-					previousSnapshots = snapshots
-					continue
+			actionQueueSnapshots = snapshots
+			if activeSceneIDs.isEmpty && !actionQueue.showsSystemProgress {
+				let previousByID = Dictionary(uniqueKeysWithValues: previousSnapshots.map { ($0.id, $0.state) })
+				for snapshot in snapshots where previousByID[snapshot.id]?.isActive == true && !snapshot.state.isActive {
+					await NotificationHelper.scheduleNotification(for: snapshot)
 				}
-				if activeSceneIDs.isEmpty {
-					let previousByID = Dictionary(uniqueKeysWithValues: previousSnapshots.map { ($0.id, $0.state) })
-					for snapshot in snapshots where previousByID[snapshot.id]?.isActive == true &&
-						!snapshot.state.isActive &&
-						!snapshot.showsSystemProgress {
-						await NotificationHelper.scheduleNotification(for: snapshot)
-					}
-				}
-				previousSnapshots = snapshots
+			}
+			previousSnapshots = snapshots
 		}
 	}
 
@@ -34,21 +24,9 @@ extension AppState {
 		actionQueueSnapshots.first { $0.id == id }
 	}
 
-	var visibleActionQueueSnapshots: [ActionQueue.Snapshot] {
-		actionQueueSnapshots.filter(\.isVisible)
-	}
-
-	var actionHistorySnapshots: [ActionQueue.Snapshot] {
-		actionQueueSnapshots
-			.filter { !$0.state.isActive }
-			.sorted { ($0.completedAt ?? $0.submittedAt) > ($1.completedAt ?? $1.submittedAt) }
-	}
-
 	var actionQueueToolbarSnapshot: ActionQueue.Snapshot? {
 		actionQueueSnapshots.filter(\.state.isActive).max {
-			let lhsDate = $0.completedAt ?? $0.startedAt ?? $0.submittedAt
-			let rhsDate = $1.completedAt ?? $1.startedAt ?? $1.submittedAt
-			return lhsDate < rhsDate
+			($0.startedAt ?? $0.submittedAt) < ($1.startedAt ?? $1.submittedAt)
 		}
 	}
 

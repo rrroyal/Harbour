@@ -11,10 +11,14 @@ actor ActionQueue {
 	private static let historyLimit = 10
 
 	private let executor: any ActionExecuting
-	private var operations: [Action.ID: (attemptID: UUID, operation: Operation)] = [:]
 	private var tasks: [Action.ID: (attemptID: UUID, task: Task<Void, Never>)] = [:]
 	private var continuations: [UUID: AsyncStream<[Snapshot]>.Continuation] = [:]
 	private var records: [Record] = []
+
+	/// Whether the system presents progress of actions itself.
+	nonisolated var showsSystemProgress: Bool {
+		executor.showsSystemProgress
+	}
 
 	init(executor: any ActionExecuting) {
 		self.executor = executor
@@ -26,15 +30,11 @@ actor ActionQueue {
 		descriptor: Descriptor,
 		operation: @escaping Operation
 	) -> Action.ID {
-		let action = Action(
-			descriptor: descriptor,
-			showsSystemProgress: executor.showsSystemProgress
-		)
+		let action = Action(descriptor: descriptor)
 		records.append(Record(action: action))
-		operations[action.id] = (action.attemptID, operation)
 		trimHistory()
 		publish()
-		start(action)
+		start(action, operation: operation)
 		return action.id
 	}
 
@@ -73,24 +73,6 @@ actor ActionQueue {
 		}
 	}
 
-	/// Removes a terminal action from history.
-	func remove(actionID: Action.ID) {
-		guard let index = records.firstIndex(where: { $0.id == actionID }), !records[index].state.isActive else { return }
-		records.remove(at: index)
-		operations[actionID] = nil
-		tasks[actionID] = nil
-		publish()
-	}
-
-	/// Hides a terminal action from transient presentation while retaining its history.
-	func archive(actionID: Action.ID, attemptID: UUID) {
-		guard let index = records.firstIndex(where: {
-			$0.id == actionID && $0.attemptID == attemptID && !$0.state.isActive
-		}) else { return }
-		records[index].isVisible = false
-		publish()
-	}
-
 	/// Replaces a terminal action with a new attempt using updated metadata and work.
 	@discardableResult
 	func retry(
@@ -99,36 +81,24 @@ actor ActionQueue {
 		operation: @escaping Operation
 	) -> Action.ID? {
 		guard let index = records.firstIndex(where: { $0.id == actionID }), !records[index].state.isActive else { return nil }
-		let action = Action(
-			id: actionID,
-			attemptID: UUID(),
-			descriptor: descriptor,
-			showsSystemProgress: executor.showsSystemProgress
-		)
+		let action = Action(id: actionID, attemptID: UUID(), descriptor: descriptor)
 		records[index] = Record(action: action, attempt: records[index].attempt + 1)
-		operations[actionID] = (action.attemptID, operation)
 		publish()
-		start(action)
+		start(action, operation: operation)
 		return actionID
 	}
 }
 
 private extension ActionQueue {
-	func start(_ action: Action) {
+	func start(_ action: Action, operation: @escaping Operation) {
 		let task = Task { [weak self] in
 			guard let self else { return }
-			await self.execute(action)
+			await self.execute(action, operation: operation)
 		}
-		if records.first(where: { $0.id == action.id && $0.attemptID == action.attemptID })?.state.isActive == true {
-			tasks[action.id] = (action.attemptID, task)
-		} else {
-			task.cancel()
-			operations[action.id] = nil
-		}
+		tasks[action.id] = (action.attemptID, task)
 	}
 
-	func execute(_ action: Action) async {
-		guard let operationEntry = operations[action.id], operationEntry.attemptID == action.attemptID else { return }
+	func execute(_ action: Action, operation: @escaping Operation) async {
 		defer { cleanup(action) }
 
 		let context = ExecutionContext {
@@ -138,7 +108,7 @@ private extension ActionQueue {
 		}
 
 		do {
-			let result = try await executor.execute(action, context: context, operation: operationEntry.operation)
+			let result = try await executor.execute(action, context: context, operation: operation)
 			await context.finishReporting()
 			try Task.checkCancellation()
 			updateTerminal(actionID: action.id, attemptID: action.attemptID) {
@@ -148,10 +118,6 @@ private extension ActionQueue {
 				$0.output = result
 				$0.descriptor.action = nil
 				$0.completedAt = .now
-			}
-			Task { [weak self] in
-				try? await Task.sleep(for: .seconds(5))
-				await self?.archive(actionID: action.id, attemptID: action.attemptID)
 			}
 		} catch where error is CancellationError || (error as? URLError)?.code == .cancelled {
 			await context.finishReporting()
@@ -202,9 +168,6 @@ private extension ActionQueue {
 	}
 
 	func cleanup(_ action: Action) {
-		if operations[action.id]?.attemptID == action.attemptID {
-			operations[action.id] = nil
-		}
 		if tasks[action.id]?.attemptID == action.attemptID {
 			tasks[action.id] = nil
 		}

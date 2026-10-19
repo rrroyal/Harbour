@@ -16,14 +16,8 @@ extension SceneDelegate {
 		to snapshots: [ActionQueue.Snapshot]
 	) {
 		guard isConfigured else { return }
-		guard appState.isActionQueueRestored else { return }
-		if !didEstablishActionQueueBaseline {
-			didEstablishActionQueueBaseline = true
-			presentedActionStates = Dictionary(uniqueKeysWithValues: snapshots.map { ($0.id, $0.state) })
-			return
-		}
 		let previousByID = Dictionary(uniqueKeysWithValues: previousSnapshots.map { ($0.id, $0) })
-		for snapshot in snapshots where snapshot.isVisible && snapshot.hasChanged(from: previousByID[snapshot.id]) {
+		for snapshot in snapshots where snapshot.hasChanged(from: previousByID[snapshot.id]) {
 			presentAction(snapshot)
 		}
 	}
