@@ -6,6 +6,8 @@
 //  Copyright © 2026 shameful. All rights reserved.
 //
 
+// swiftlint:disable file_length
+
 import Foundation
 @testable import Harbour
 import Testing

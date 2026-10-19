@@ -461,4 +461,3 @@ private extension CreateStackCreatorView {
 			.environment(SceneDelegate())
 	}
 }
-

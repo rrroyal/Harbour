@@ -39,19 +39,19 @@ struct StacksView: View {
 			filterByStackNameAction: filterByStackName,
 			setStackStateAction: setStackState
 		)
-		#if os(macOS)
+#if os(macOS)
 		.scrollContentBackground(.hidden)
 		.background(.clear, ignoresSafeAreaEdges: .all)
-		#endif
-			.overlay {
-				if stacks.isEmpty {
-					BackgroundPlaceholder(
-						viewState: viewModel.viewState,
-						isLoading: !(portainerStore.tasksController.stacks?.isCancelled ?? true) ||
-							!(appState.portainerServerSwitchTask?.isCancelled ?? true),
-						isSetup: portainerStore.isSetup,
-						searchText: viewModel.searchText
-					)
+#endif
+		.overlay {
+			if stacks.isEmpty {
+				BackgroundPlaceholder(
+					viewState: viewModel.viewState,
+					isLoading: !(portainerStore.tasksController.stacks?.isCancelled ?? true) ||
+					!(appState.portainerServerSwitchTask?.isCancelled ?? true),
+					isSetup: portainerStore.isSetup,
+					searchText: viewModel.searchText
+				)
 			}
 		}
 		.searchable(text: $viewModel.searchText, isPresented: $viewModel.isSearchActive)
@@ -67,7 +67,7 @@ struct StacksView: View {
 		.navigationTitle("StacksView.Title")
 		.environment(viewModel)
 		.animation(.default, value: viewModel.viewState)
-//		.animation(.default, value: viewModel.stacks)
+		//		.animation(.default, value: viewModel.stacks)
 		.animation(.default, value: viewModel.isStatusProgressViewVisible)
 		.animation(.default, value: appState.actionQueueToolbarSnapshot)
 		.sheet(item: $sceneDelegate.stackSheet) {
@@ -80,14 +80,14 @@ struct StacksView: View {
 				SheetContentView(stack: stack)
 			case .manual:
 				SheetContentView(stack: nil)
-					#if os(iOS)
+#if os(iOS)
 					.navigationTransition(.zoom(sourceID: CreateStackManualView.id, in: namespace))
-					#endif
+#endif
 			case .creator:
 				CreatorSheetContentView()
-					#if os(iOS)
+#if os(iOS)
 					.navigationTransition(.zoom(sourceID: CreateStackManualView.id, in: namespace))
-					#endif
+#endif
 			}
 		}
 		.onChange(of: sceneDelegate.selectedStackNameForStacksView) { _, stackName in
@@ -95,7 +95,7 @@ struct StacksView: View {
 		}
 		.onKeyPress(action: onKeyPress)
 		.onContinueUserActivity(CSQueryContinuationActionType) { userActivity in
-//			guard sceneDelegate.activeTab == .stacks else { return }
+			//			guard sceneDelegate.activeTab == .stacks else { return }
 			viewModel.handleSpotlightSearchContinuation(userActivity)
 		}
 		.task {
@@ -191,47 +191,47 @@ private extension StacksView {
 			}
 			.disabled(!portainerStore.isSetup)
 		}
-		#if os(iOS)
+#if os(iOS)
 		._matchedTransitionSource(id: CreateStackManualView.id, in: namespace)
-		#endif
+#endif
 
 		_ToolbarOverflowMenu {
-				Toggle(isOn: $preferences.svFilterByActiveEndpoint.withHaptics()) {
-					Label("StacksView.Menu.ActiveEndpointOnly", systemImage: SFSymbol.endpoint)
+			Toggle(isOn: $preferences.svFilterByActiveEndpoint.withHaptics()) {
+				Label("StacksView.Menu.ActiveEndpointOnly", systemImage: SFSymbol.endpoint)
 
-					if let selectedEndpoint = portainerStore.selectedEndpoint {
-						Text(selectedEndpoint.name ?? selectedEndpoint.id.description)
-					}
+				if let selectedEndpoint = portainerStore.selectedEndpoint {
+					Text(selectedEndpoint.name ?? selectedEndpoint.id.description)
 				}
-				.onChange(of: preferences.svFilterByActiveEndpoint) {
-					fetch()
-				}
+			}
+			.onChange(of: preferences.svFilterByActiveEndpoint) {
+				fetch()
+			}
 
-				Toggle(isOn: $preferences.svIncludeLimitedStacks.withHaptics()) {
-					Label(
-						"StacksView.Menu.IncludeLimitedStacks",
-						systemImage: "square.stack.3d.up.trianglebadge.exclamationmark"
-					)
-				}
-				.onChange(of: preferences.svIncludeLimitedStacks) {
-					fetch()
-				}
+			Toggle(isOn: $preferences.svIncludeLimitedStacks.withHaptics()) {
+				Label(
+					"StacksView.Menu.IncludeLimitedStacks",
+					systemImage: "square.stack.3d.up.trianglebadge.exclamationmark"
+				)
+			}
+			.onChange(of: preferences.svIncludeLimitedStacks) {
+				fetch()
+			}
 
-				#if os(iOS)
-				Divider()
+#if os(iOS)
+			Divider()
 
-				Button {
-//					Haptics.generateIfEnabled(.sheetPresentation)
-					sceneDelegate.isSettingsSheetPresented = true
-				} label: {
-					Label("SettingsView.Title", systemImage: SFSymbol.settings)
-				}
-				.keyboardShortcut(",", modifiers: .command)
-				#endif
+			Button {
+				//					Haptics.generateIfEnabled(.sheetPresentation)
+				sceneDelegate.isSettingsSheetPresented = true
+			} label: {
+				Label("SettingsView.Title", systemImage: SFSymbol.settings)
+			}
+			.keyboardShortcut(",", modifiers: .command)
+#endif
 		}
-		#if os(iOS)
+#if os(iOS)
 		._matchedTransitionSource(id: SettingsView.id, in: namespace)
-		#endif
+#endif
 
 		//		ToolbarItem(placement: .status) {
 		//			DelayedView(isVisible: viewModel.isStatusProgressViewVisible) {

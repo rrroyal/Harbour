@@ -38,13 +38,13 @@ struct ContainerChangeView: View {
 			.formStyle(.grouped)
 			.scrollContentBackground(.hidden)
 			.searchable(text: $searchText)
-				.frame(maxWidth: .infinity, maxHeight: .infinity)
-				.background {
-					PlaceholderView(isEmpty: changesFiltered.isEmpty, searchText: searchText)
+			.frame(maxWidth: .infinity, maxHeight: .infinity)
+			.background {
+				PlaceholderView(isEmpty: changesFiltered.isEmpty, searchText: searchText)
 			}
-			#if os(iOS)
+#if os(iOS)
 			.background(Color.groupedBackground, ignoresSafeAreaEdges: .all)
-			#endif
+#endif
 			.navigationTitle("ContainerChangeView.Title")
 			.animation(.default, value: changesFiltered)
 			.animation(.default, value: showChangesAfter)

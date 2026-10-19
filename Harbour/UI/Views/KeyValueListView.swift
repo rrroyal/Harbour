@@ -52,20 +52,20 @@ struct KeyValueListView: View {
 		.searchable(
 			text: $searchText,
 			placement: {
-				#if os(iOS)
+#if os(iOS)
 				.automatic
-				#elseif os(macOS)
+#elseif os(macOS)
 				.toolbar
-				#endif
+#endif
 			}()
 		)
-			.frame(maxWidth: .infinity, maxHeight: .infinity)
-			.background {
-				PlaceholderView(isEmpty: dataFiltered.isEmpty, searchText: searchText)
+		.frame(maxWidth: .infinity, maxHeight: .infinity)
+		.background {
+			PlaceholderView(isEmpty: dataFiltered.isEmpty, searchText: searchText)
 		}
-		#if os(iOS)
+#if os(iOS)
 		.background(Color.groupedBackground, ignoresSafeAreaEdges: .all)
-		#endif
+#endif
 		.animation(.default, value: dataFiltered)
 	}
 }

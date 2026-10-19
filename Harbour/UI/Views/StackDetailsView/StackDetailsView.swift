@@ -53,17 +53,17 @@ struct StackDetailsView: View {
 			)
 		}
 		.formStyle(.grouped)
-		#if os(macOS)
+#if os(macOS)
 		.buttonStyle(.plain)
-		#endif
+#endif
 		.toolbar {
 			toolbarContent
 		}
-		#if os(iOS)
+#if os(iOS)
 		.viewStateBackground(viewModel.viewState, backgroundColor: .groupedBackground)
-		#elseif os(macOS)
+#elseif os(macOS)
 		.viewStateBackground(viewModel.viewState, backgroundColor: .clear)
-		#endif
+#endif
 		.overlay {
 			RemovingStackOverlay(
 				stackName: viewModel.stack?.name ?? viewModel.navigationItem.stackName ?? viewModel.navigationItem.stackID,
@@ -139,7 +139,7 @@ private extension StackDetailsView {
 						} icon: {
 							if status.isLoading {
 								ProgressView()
-//									.controlSize(.small)
+								//									.controlSize(.small)
 							} else {
 								Image(systemName: status.icon)
 							}
@@ -274,9 +274,9 @@ private extension StackDetailsView {
 
 								if viewModel.isFetchingStackFileContent {
 									ProgressView()
-										#if os(macOS)
+#if os(macOS)
 										.controlSize(.small)
-										#endif
+#endif
 								}
 							}
 						}
@@ -358,32 +358,32 @@ private extension StackDetailsView {
 		@Bindable var sceneDelegate = sceneDelegate
 
 		_ToolbarOverflowMenu {
-				if viewModel.viewState.isLoading {
-					Text("Generic.Loading")
-					Divider()
-				}
+			if viewModel.viewState.isLoading {
+				Text("Generic.Loading")
+				Divider()
+			}
 
-				if !viewModel.isRemovingStack, let stack = viewModel.stack {
-						StackContextMenu(
-							stack: stack,
-							setStackStateAction: { setStackState(stack, started: $0) }
-						)
-						.confirmationDialog(
-							"Generic.AreYouSure",
-							item: $sceneDelegate.stackToRemove,
-							titleVisibility: .visible,
-						) { stack in
-							Button("Generic.Remove", role: .destructive) {
-								Haptics.generateIfEnabled(.heavy)
-								sceneDelegate.removeStack(stack)
-							}
-							.tint(.red)
-						} message: { stack in
-							Text("StacksView.RemoveStackAlert.Message StackName:\(stack.name)")
-						}
+			if !viewModel.isRemovingStack, let stack = viewModel.stack {
+				StackContextMenu(
+					stack: stack,
+					setStackStateAction: { setStackState(stack, started: $0) }
+				)
+				.confirmationDialog(
+					"Generic.AreYouSure",
+					item: $sceneDelegate.stackToRemove,
+					titleVisibility: .visible,
+				) { stack in
+					Button("Generic.Remove", role: .destructive) {
+						Haptics.generateIfEnabled(.heavy)
+						sceneDelegate.removeStack(stack)
 					}
+					.tint(.red)
+				} message: { stack in
+					Text("StacksView.RemoveStackAlert.Message StackName:\(stack.name)")
+				}
 			}
 		}
+	}
 }
 
 // MARK: - Actions

@@ -77,12 +77,12 @@ struct ContainerDetailsView: View {
 			)
 		}
 		.scrollContentBackground(.hidden)
-		#if os(iOS)
+#if os(iOS)
 		.listStyle(.insetGrouped)
 		.background(Color.groupedBackground, ignoresSafeAreaEdges: .all)
-		#elseif os(macOS)
+#elseif os(macOS)
 		.listStyle(.automatic)
-		#endif
+#endif
 		.toolbar {
 			toolbarContent
 		}
@@ -149,9 +149,9 @@ private extension ContainerDetailsView {
 						Text("Generic.Loading")
 					} icon: {
 						ProgressView()
-							#if os(macOS)
+#if os(macOS)
 							.controlSize(.small)
-							#endif
+#endif
 					}
 					.foregroundStyle(.secondary)
 				} else {
@@ -335,10 +335,10 @@ private extension ContainerDetailsView {
 					} label: {
 						Label("ContainerDetailsView.Section.Stack.ShowStack", systemImage: SFSymbol.stack)
 					}
-					#if os(macOS)
+#if os(macOS)
 					.buttonStyle(.plain)
 					.foregroundStyle(.accent)
-					#endif
+#endif
 				} header: {
 					Text("Generic.Stack")
 				}
@@ -392,39 +392,39 @@ private extension ContainerDetailsView {
 		@Bindable var sceneDelegate = sceneDelegate
 
 		_ToolbarOverflowMenu {
-				if viewModel.viewState.isLoading {
-					Text("Generic.Loading")
-					Divider()
-				}
-
-				if let container = viewModel.container {
-						ContainerContextMenu(
-							container: container,
-							onContainerAction: {
-								viewModel.refresh()
-							}
-						)
-						.confirmationDialog(
-							"Generic.AreYouSure",
-							item: $sceneDelegate.containerToRemove,
-							titleVisibility: .visible
-						) { container in
-							Button("Generic.Remove", role: .destructive) {
-								Haptics.generateIfEnabled(.heavy)
-								sceneDelegate.removeContainer(container)
-							}
-							.tint(.red)
-						} message: { container in
-							Text("ContainersView.RemoveContainerAlert.Message ContainerName:\(container.displayName ?? container.id)")
-						}
-					}
+			if viewModel.viewState.isLoading {
+				Text("Generic.Loading")
+				Divider()
 			}
 
-//		ToolbarItem(placement: .status) {
-//			DelayedView(isVisible: viewModel.isStatusProgressViewVisible) {
-//				ProgressView()
-//			}
-//		}
+			if let container = viewModel.container {
+				ContainerContextMenu(
+					container: container,
+					onContainerAction: {
+						viewModel.refresh()
+					}
+				)
+				.confirmationDialog(
+					"Generic.AreYouSure",
+					item: $sceneDelegate.containerToRemove,
+					titleVisibility: .visible
+				) { container in
+					Button("Generic.Remove", role: .destructive) {
+						Haptics.generateIfEnabled(.heavy)
+						sceneDelegate.removeContainer(container)
+					}
+					.tint(.red)
+				} message: { container in
+					Text("ContainersView.RemoveContainerAlert.Message ContainerName:\(container.displayName ?? container.id)")
+				}
+			}
+		}
+
+		//		ToolbarItem(placement: .status) {
+		//			DelayedView(isVisible: viewModel.isStatusProgressViewVisible) {
+		//				ProgressView()
+		//			}
+		//		}
 	}
 }
 
@@ -454,11 +454,11 @@ extension ContainerDetailsView {
 // MARK: - ContainerDetailsView+Equatable
 
 /*
-extension ContainerDetailsView: Equatable {
-	nonisolated static func == (lhs: Self, rhs: Self) -> Bool {
-		lhs.navigationItem == rhs.navigationItem
-	}
-}
+ extension ContainerDetailsView: Equatable {
+ nonisolated static func == (lhs: Self, rhs: Self) -> Bool {
+ lhs.navigationItem == rhs.navigationItem
+ }
+ }
  */
 
 // MARK: - Previews
