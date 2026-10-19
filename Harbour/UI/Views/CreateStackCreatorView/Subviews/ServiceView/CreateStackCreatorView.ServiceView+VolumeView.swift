@@ -105,7 +105,6 @@ extension CreateStackCreatorView.ServiceView {
 						}
 						.buttonStyle(.borderedProminent)
 						.tint(.red)
-						.keyboardShortcut(.delete)
 					}
 				}
 			}

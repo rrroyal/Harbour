@@ -28,7 +28,6 @@ extension StacksView {
 				#if os(iOS)
 				.navigationBarTitleDisplayMode(.inline)
 				#endif
-				.addingCloseButton()
 			}
 		}
 	}

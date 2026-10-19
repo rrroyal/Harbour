@@ -42,8 +42,24 @@ extension CreateStackManualView {
 		var pullImage = false
 		var isSubmitting = false
 
+		/// Edited values the editor started with - used to detect unsaved changes.
+		private var initialSnapshot = Snapshot(stackName: "", stackFileContent: nil, stackEnvironment: [])
+
+		private var snapshot: Snapshot {
+			.init(stackName: stackName, stackFileContent: stackFileContent, stackEnvironment: stackEnvironment)
+		}
+
+		var hasChanges: Bool {
+			snapshot != initialSnapshot
+		}
+
 		init(portainerStore: PortainerStore) {
 			self.portainerStore = portainerStore
+		}
+
+		/// Treats the current values as the ones the editor started with.
+		func resetChanges() {
+			initialSnapshot = snapshot
 		}
 
 		var shouldCreateNewStack: Bool {
@@ -136,6 +152,7 @@ extension CreateStackManualView {
 				do {
 					let stackFileContent = try await portainerStore.fetchStackFile(stackID: stackID)
 					self.stackFileContent = stackFileContent
+					self.initialSnapshot.stackFileContent = stackFileContent
 				} catch {
 					self.fetchStackFileError = error
 				}
@@ -182,6 +199,16 @@ extension CreateStackManualView {
 				stackEnvironment.append(newEntry)
 			}
 		}
+	}
+}
+
+// MARK: - CreateStackManualView.ViewModel+Snapshot
+
+private extension CreateStackManualView.ViewModel {
+	struct Snapshot: Equatable {
+		var stackName: String
+		var stackFileContent: String?
+		var stackEnvironment: [KeyValueEntry]
 	}
 }
 

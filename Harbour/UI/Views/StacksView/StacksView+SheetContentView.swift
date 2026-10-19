@@ -31,7 +31,6 @@ extension StacksView {
 				#if os(iOS)
 				.navigationBarTitleDisplayMode(.inline)
 				#endif
-				.addingCloseButton()
 			}
 			#if os(macOS)
 			.sheetMinimumFrame(width: 380, height: 400)

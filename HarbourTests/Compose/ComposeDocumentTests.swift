@@ -599,6 +599,18 @@ struct CreateStackCreatorViewModelTests {
 		#expect(try scalar(in: yaml, at: "services", "web", "networks", "edge", "aliases", 0) == "web")
 	}
 
+	@Test("Tracks unsaved changes")
+	func tracksUnsavedChanges() throws {
+		let viewModel = try makeViewModel()
+		#expect(!viewModel.hasChanges)
+
+		viewModel.services[0].image = "nginx:1.27"
+		#expect(viewModel.hasChanges)
+
+		viewModel.services[0].image = "nginx:latest"
+		#expect(!viewModel.hasChanges)
+	}
+
 	@Test("Rejects names used by other or hidden items")
 	func rejectsTakenNames() throws {
 		let viewModel = try makeViewModel()

@@ -89,7 +89,6 @@ extension CreateStackCreatorView {
 					onAdd: { presentedSheet = .editNetwork(nil) },
 					onEdit: { presentedSheet = .editNetwork($0) },
 					onRemove: { network in
-						viewModel.removeNetwork(network)
 						editedService.removeNetwork(network)
 					}
 				)
@@ -128,7 +127,6 @@ extension CreateStackCreatorView {
 						}
 						.buttonStyle(.borderedProminent)
 						.tint(.red)
-						.keyboardShortcut(.delete)
 					}
 				}
 			}

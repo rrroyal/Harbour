@@ -56,6 +56,17 @@ extension CreateStackCreatorView {
 		var formattingLossConfirmationPullImage: Bool?
 		var isFormattingLossConfirmed = false
 
+		/// Edited values the creator started with - used to detect unsaved changes.
+		private var initialSnapshot = Snapshot(stackName: "", stackEnvironment: [], services: [], networks: [])
+
+		private var snapshot: Snapshot {
+			.init(stackName: stackName, stackEnvironment: stackEnvironment, services: services, networks: networks)
+		}
+
+		var hasChanges: Bool {
+			snapshot != initialSnapshot
+		}
+
 		init(portainerStore: PortainerStore) {
 			self.portainerStore = portainerStore
 		}
@@ -164,6 +175,7 @@ extension CreateStackCreatorView {
 			stackEndpointID = stack.endpointID
 			stackName = stack.name
 			stackEnvironment = stack.env?.map { .init(key: $0.name, value: $0.value) } ?? []
+			initialSnapshot = snapshot
 		}
 
 		/// Restores the state from a queued action draft.
@@ -180,6 +192,7 @@ extension CreateStackCreatorView {
 			baseStackFileContent = draft.stackFileContent
 			renames = .init()
 			setBaseDocument(try? ComposeDocument(yaml: draft.stackFileContent))
+			initialSnapshot = snapshot
 		}
 
 		/// Fetches the stack file of the edited stack, and loads its services and networks.
@@ -214,6 +227,8 @@ extension CreateStackCreatorView {
 			networks = document.networks
 			renames = .init()
 			setBaseDocument(document)
+			initialSnapshot.services = services
+			initialSnapshot.networks = networks
 		}
 
 		private func setBaseDocument(_ document: ComposeDocument?) {
@@ -250,5 +265,16 @@ extension CreateStackCreatorView {
 				pullImage: pullImage
 			)
 		}
+	}
+}
+
+// MARK: - CreateStackCreatorView.ViewModel+Snapshot
+
+private extension CreateStackCreatorView.ViewModel {
+	struct Snapshot: Equatable {
+		var stackName: String
+		var stackEnvironment: [KeyValueEntry]
+		var services: [Service]
+		var networks: [Network]
 	}
 }

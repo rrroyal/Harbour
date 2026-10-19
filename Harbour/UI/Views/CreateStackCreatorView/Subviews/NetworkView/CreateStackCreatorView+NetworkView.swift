@@ -78,7 +78,6 @@ extension CreateStackCreatorView {
 						}
 						.buttonStyle(.borderedProminent)
 						.tint(.red)
-						.keyboardShortcut(.delete)
 					}
 				}
 			}

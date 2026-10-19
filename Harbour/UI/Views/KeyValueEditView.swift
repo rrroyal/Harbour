@@ -215,7 +215,6 @@ private extension KeyValueEditView {
 		} label: {
 			Label("Generic.Remove", systemImage: SFSymbol.remove)
 		}
-		.keyboardShortcut(.delete)
 		.buttonStyle(.borderedProminent)
 		.tint(.red)
 	}

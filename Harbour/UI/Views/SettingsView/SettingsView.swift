@@ -91,7 +91,6 @@ struct SettingsView: View {
 						)
 					}
 				}
-				.addingCloseButton()
 			}
 		}
 		#endif

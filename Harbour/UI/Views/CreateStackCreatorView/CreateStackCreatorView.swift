@@ -156,6 +156,7 @@ struct CreateStackCreatorView: View {
 		}
 		.environment(viewModel)
 		.navigationTitle(viewModel.shouldCreateNewStack ? "CreateStackView.Title.Create" : "CreateStackView.Title.Update")
+		.addingCloseButton(hasChanges: viewModel.hasChanges)
 		.animation(.default, value: viewModel.isSubmitting)
 		.animation(.default, value: viewModel.isFetchingStackFile)
 		.animation(.default, value: viewModel.isStackFileLoaded)

@@ -52,6 +52,7 @@ struct CreateStackManualView: View {
 			viewModel.stackName = existingStack.name
 			viewModel.stackEnvironment = existingStack.env?.map { .init(key: $0.name, value: $0.value) } ?? []
 		}
+		viewModel.resetChanges()
 		self._viewModel = .init(initialValue: viewModel)
 		self.failure = failure
 
@@ -159,6 +160,7 @@ struct CreateStackManualView: View {
 		)
 		.environment(viewModel)
 		.navigationTitle(viewModel.shouldCreateNewStack ? "CreateStackView.Title.Create" : "CreateStackView.Title.Update")
+		.addingCloseButton(hasChanges: viewModel.hasChanges)
 		.animation(.default, value: viewModel.isLoading)
 		.animation(.default, value: viewModel.isFetchingStackFile)
 		.animation(.default, value: viewModel.fetchStackFileError?.localizedDescription)

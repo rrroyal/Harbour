@@ -2918,6 +2918,28 @@
         }
       }
     },
+    "Generic.DiscardChanges" : {
+      "comment" : "A destructive button that closes an editor without saving its changes.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discard Changes"
+          }
+        }
+      }
+    },
+    "Generic.DiscardChanges.Title" : {
+      "comment" : "The title of a confirmation that appears when closing an editor with unsaved changes.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discard Changes?"
+          }
+        }
+      }
+    },
     "Generic.DismissKeyboard" : {
       "localizations" : {
         "en" : {
