@@ -101,7 +101,9 @@ extension ComposeDocument {
 			make: { .quoted(string(for: $0)) },
 			matchers: [
 				{ $0.target == $1.target },
-				{ $0.source == $1.source }
+				{ $0.source == $1.source },
+				// Pair the remaining edited volumes in order, so their access modes and options are kept
+				{ _, _ in true }
 			]
 		)
 
@@ -193,8 +195,10 @@ extension ComposeDocument {
 			},
 			make: { .quoted(string(for: $0)) },
 			matchers: [
-				{ $0.id == $1.id },
-				{ $0.hostPort == $1.hostPort && $0.proto == $1.proto }
+				{ $0.containerPort == $1.containerPort && $0.proto == $1.proto },
+				{ $0.hostPort == $1.hostPort && $0.proto == $1.proto },
+				// Pair the remaining edited ports in order, so their host IPs and options are kept
+				{ _, _ in true }
 			]
 		)
 

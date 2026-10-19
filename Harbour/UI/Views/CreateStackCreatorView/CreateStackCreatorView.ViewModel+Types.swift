@@ -43,11 +43,11 @@ extension CreateStackCreatorView.ViewModel.Service {
 	}
 
 	mutating func removeVolume(_ volume: Volume) {
-		volumes.removeAll { $0.id == volume.id }
+		volumes.removeAll { $0 == volume }
 	}
 
 	mutating func removePort(_ port: PortEntry) {
-		ports.removeAll { $0.id == port.id }
+		ports.removeAll { $0 == port }
 	}
 
 	mutating func removeNetwork(_ network: CreateStackCreatorView.ViewModel.Network) {
@@ -71,8 +71,7 @@ extension CreateStackCreatorView.ViewModel.Service {
 			case udp
 		}
 
-		/// Container port + protocol - must be unique within a service
-		var id: String { "\(containerPort)/\(proto.rawValue)" }
+		var id: String { "\(hostPort):\(containerPort)/\(proto.rawValue)" }
 		var hostPort: UInt16
 		var containerPort: UInt16
 		var proto: Proto

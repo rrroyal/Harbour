@@ -437,6 +437,88 @@ struct ComposeDocumentTests {
 	}
 }
 
+// MARK: - ComposeDocumentTests+EditedItems
+
+extension ComposeDocumentTests {
+	@Test(
+		"Keeps host IPs of edited ports",
+		arguments: [
+			(Service.PortEntry(hostPort: 53, containerPort: 53, proto: .udp), "127.0.0.1:53:53/udp"),
+			(Service.PortEntry(hostPort: 5353, containerPort: 5300, proto: .tcp), "127.0.0.1:5353:5300")
+		] as [(Service.PortEntry, String)]
+	)
+	func keepsHostIPsOfEditedPorts(port: Service.PortEntry, expected: String) throws {
+		let document = try ComposeDocument(yaml: """
+		services:
+		  dns:
+		    image: alpine
+		    ports:
+		      - "127.0.0.1:53:53"
+		""")
+
+		var services = document.services
+		services[0].ports = [port]
+
+		let yaml = try document.yaml(services: services, networks: document.networks)
+
+		#expect(try node(in: yaml, at: "services", "dns", "ports")?.sequence?.count == 1)
+		#expect(try scalar(in: yaml, at: "services", "dns", "ports", 0) == expected)
+	}
+
+	@Test("Keeps options of edited long syntax ports")
+	func keepsOptionsOfEditedLongSyntaxPorts() throws {
+		let document = try ComposeDocument(yaml: ComposeFixtures.full)
+
+		var services = document.services
+		services[0].ports[1] = .init(hostPort: 8444, containerPort: 444, proto: .udp)
+
+		let yaml = try document.yaml(services: services, networks: document.networks)
+
+		#expect(try scalar(in: yaml, at: "services", "web", "ports", 2, "target") == "444")
+		#expect(try scalar(in: yaml, at: "services", "web", "ports", 2, "protocol") == "udp")
+		#expect(try scalar(in: yaml, at: "services", "web", "ports", 2, "mode") == "host")
+	}
+
+	@Test("Keeps access modes of edited volumes")
+	func keepsAccessModesOfEditedVolumes() throws {
+		let document = try ComposeDocument(yaml: ComposeFixtures.full)
+
+		var services = document.services
+		services[0].volumes[0] = .init(source: "./site", target: "/srv")
+
+		let yaml = try document.yaml(services: services, networks: document.networks)
+
+		#expect(try scalar(in: yaml, at: "services", "web", "volumes", 0) == "./site:/srv:ro")
+	}
+
+	@Test("Edits and removes ports sharing a container port")
+	func editsPortsSharingContainerPort() throws {
+		let document = try ComposeDocument(yaml: """
+		services:
+		  app:
+		    image: alpine
+		    ports:
+		      - "8080:80"
+		      - "127.0.0.1:8081:80"
+		""")
+		let ports = document.services[0].ports
+		#expect(Set(ports.map(\.id)).count == ports.count)
+
+		var edited = document.services
+		edited[0].ports[1].hostPort = 9000
+		var yaml = try document.yaml(services: edited, networks: document.networks)
+		#expect(try scalar(in: yaml, at: "services", "app", "ports", 0) == "8080:80")
+		#expect(try scalar(in: yaml, at: "services", "app", "ports", 1) == "127.0.0.1:9000:80")
+
+		var removed = document.services
+		removed[0].removePort(ports[1])
+		#expect(removed[0].ports == [ports[0]])
+		yaml = try document.yaml(services: removed, networks: document.networks)
+		#expect(try node(in: yaml, at: "services", "app", "ports")?.sequence?.count == 1)
+		#expect(try scalar(in: yaml, at: "services", "app", "ports", 0) == "8080:80")
+	}
+}
+
 // MARK: - CreateStackCreatorViewModelTests
 
 @Suite("CreateStackCreatorView.ViewModel")

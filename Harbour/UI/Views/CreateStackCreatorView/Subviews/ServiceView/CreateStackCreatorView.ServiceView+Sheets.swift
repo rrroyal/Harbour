@@ -105,14 +105,14 @@ extension CreateStackCreatorView.ServiceView {
 		var body: some View {
 			NavigationStack {
 				CreateStackCreatorView.ServiceView.VolumeView(entry: volume) { newVolume in
-					if let volume, let index = volumes.firstIndex(where: { $0.id == volume.id }) {
+					if let volume, let index = volumes.firstIndex(of: volume) {
 						volumes[index] = newVolume
 					} else {
 						volumes.append(newVolume)
 					}
 				} removeAction: {
 					if let volume {
-						volumes.removeAll { $0.id == volume.id }
+						volumes.removeAll { $0 == volume }
 					}
 				}
 				#if os(iOS)
@@ -137,14 +137,14 @@ extension CreateStackCreatorView.ServiceView {
 		var body: some View {
 			NavigationStack {
 				CreateStackCreatorView.ServiceView.PortEntryView(entry: port) { newPort in
-					if let port, let index = ports.firstIndex(where: { $0.id == port.id }) {
+					if let port, let index = ports.firstIndex(of: port) {
 						ports[index] = newPort
 					} else {
 						ports.append(newPort)
 					}
 				} removeAction: {
 					if let port {
-						ports.removeAll { $0.id == port.id }
+						ports.removeAll { $0 == port }
 					}
 				}
 				#if os(iOS)
