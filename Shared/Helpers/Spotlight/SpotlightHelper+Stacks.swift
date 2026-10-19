@@ -6,10 +6,8 @@
 //  Copyright © 2024 shameful. All rights reserved.
 //
 
-import CommonOSLog
 import CoreSpotlight
 import Foundation
-import OSLog
 import PortainerKit
 
 extension SpotlightHelper {

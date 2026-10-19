@@ -7,7 +7,6 @@
 //
 
 import CommonFoundation
-import CoreSpotlight
 import Foundation
 import PortainerKit
 import WidgetKit

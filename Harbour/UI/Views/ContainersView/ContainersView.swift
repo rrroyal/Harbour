@@ -9,7 +9,6 @@
 import CommonFoundation
 import CommonHaptics
 import CoreSpotlight
-import IndicatorsKit
 import Navigation
 import PortainerKit
 import SwiftUI

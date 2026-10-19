@@ -9,7 +9,6 @@
 import AppIntents
 import CommonFoundation
 import CommonHaptics
-import IndicatorsKit
 import PortainerKit
 import SwiftData
 import SwiftUI

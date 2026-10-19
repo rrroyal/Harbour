@@ -6,7 +6,6 @@
 //  Copyright © 2023 shameful. All rights reserved.
 //
 
-import CommonHaptics
 import IndicatorsKit
 import SwiftUI
 

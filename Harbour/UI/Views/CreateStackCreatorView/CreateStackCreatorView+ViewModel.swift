@@ -7,7 +7,6 @@
 //
 
 import Foundation
-import OSLog
 import PortainerKit
 
 // MARK: - CreateStackCreatorView+ViewModel

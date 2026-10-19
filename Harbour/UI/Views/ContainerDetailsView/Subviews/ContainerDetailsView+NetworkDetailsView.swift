@@ -6,7 +6,6 @@
 //  Copyright © 2024 shameful. All rights reserved.
 //
 
-import CommonHaptics
 import Navigation
 import PortainerKit
 import SwiftUI

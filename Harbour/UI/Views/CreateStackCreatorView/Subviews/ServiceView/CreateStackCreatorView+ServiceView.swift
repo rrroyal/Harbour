@@ -6,7 +6,6 @@
 //  Copyright © 2026 shameful. All rights reserved.
 //
 
-import CommonHaptics
 import SwiftUI
 
 extension CreateStackCreatorView {
