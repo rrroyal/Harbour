@@ -15,8 +15,7 @@ extension ContainerDetailsView {
 
 		private var data: [KeyValueEntry] {
 			mounts?
-				.map { .init(key: $0.source, value: $0.destination) }
-				.sorted { $0.key.localizedCaseInsensitiveCompare($1.key) == .orderedAscending } ?? []
+				.map { .init(key: $0.source, value: $0.destination) } ?? []
 		}
 
 		var body: some View {

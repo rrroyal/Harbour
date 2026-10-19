@@ -14,15 +14,14 @@ extension ContainerDetailsView {
 
 		private var data: [KeyValueEntry] {
 			environment?
-				.compactMap { pair in
-					let split = pair.split(separator: "=")
+				.map { pair in
+					let split = pair.split(separator: "=", maxSplits: 1, omittingEmptySubsequences: false)
 					if let one = split[safe: 0], let two = split[safe: 1] {
 						return .init(key: String(one), value: String(two))
 					} else {
 						return .init(key: "", value: pair)
 					}
-				}
-				.sorted { $0.key.localizedCaseInsensitiveCompare($1.key) == .orderedAscending } ?? []
+				} ?? []
 		}
 
 		var body: some View {
