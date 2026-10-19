@@ -85,7 +85,7 @@ public final class PortainerStore {
 	) {
 		self.keychain = keychain
 		self.preferences = preferences
-		self.portainer = PortainerClient(urlSessionConfiguration: urlSessionConfiguration)
+		self.portainer = PortainerClient(urlSessionConfiguration: urlSessionConfiguration, serverTrustPolicy: .app)
 
 		do {
 			let container = try ModelContainer.default()
@@ -170,6 +170,7 @@ public extension PortainerStore {
 		logger.notice("Removing token for url: \"\(serverURL.absoluteString, privacy: .sensitive(mask: .hash))\"")
 		do {
 			try keychain.removeContent(for: serverURL)
+			ServerTrustPolicy.removePinnedCertificate(for: serverURL)
 //			logger.info("Removed token successfully!")
 		} catch {
 			logger.error("Failed to remove token: \(error.localizedDescription, privacy: .public)")

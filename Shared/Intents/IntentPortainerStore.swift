@@ -17,7 +17,7 @@ private let logger = Logger(.custom(IntentPortainerStore.self))
 // MARK: - IntentPortainerStore
 
 public actor IntentPortainerStore {
-	public private(set) var portainer = PortainerClient(urlSessionConfiguration: .intents)
+	public private(set) var portainer = PortainerClient(urlSessionConfiguration: .intents, serverTrustPolicy: .app)
 	private let preferences = Preferences()
 
 	public func setupIfNeeded() async throws {

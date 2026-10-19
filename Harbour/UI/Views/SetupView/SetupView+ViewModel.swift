@@ -30,6 +30,8 @@ extension SetupView {
 		var token: String = ""
 		var buttonLabel: String?
 		var buttonColor: Color?
+		/// Certificate of the server that failed the last login, awaiting the user's decision.
+		var untrustedCertificate: UntrustedCertificate?
 
 		var isLoading: Bool {
 			viewState?.isLoading ?? false
@@ -72,7 +74,7 @@ extension SetupView {
 						throw URLError(.badURL)
 					}
 
-					let portainer = PortainerClient(serverURL: url, token: self.token, urlSessionConfiguration: .app)
+					let portainer = PortainerClient(serverURL: url, token: self.token, urlSessionConfiguration: .app, serverTrustPolicy: .app)
 					let endpoints = try await portainer.fetchEndpoints()
 					logger.info("Got \(endpoints.count, privacy: .public) endpoint(s) from the new server, switching...")
 
@@ -103,6 +105,10 @@ extension SetupView {
 				} catch {
 					Haptics.generateIfEnabled(.error)
 
+					if let fingerprint = ServerTrustPolicy.untrustedCertificateFingerprint(from: error), let url = URL(string: url) {
+						untrustedCertificate = .init(url: url, fingerprint: fingerprint)
+					}
+
 					Task { @MainActor in
 						buttonColor = .red
 						buttonLabel = error.localizedDescription.localizedCapitalized
@@ -131,6 +137,28 @@ extension SetupView {
 		func onViewDisappear() {
 			errorTimer?.invalidate()
 			loginTask?.cancel()
+		}
+
+		func trustCertificate(_ certificate: UntrustedCertificate) {
+			logger.notice("Trusting certificate for \"\(certificate.url.absoluteString, privacy: .sensitive(mask: .hash))\": \(certificate.fingerprint, privacy: .public)")
+			ServerTrustPolicy.pinCertificate(certificate.fingerprint, for: certificate.url)
+		}
+	}
+}
+
+// MARK: - SetupView.ViewModel+UntrustedCertificate
+
+extension SetupView.ViewModel {
+	struct UntrustedCertificate {
+		let url: URL
+		let fingerprint: String
+
+		/// Fingerprint formatted for display, e.g. "AB:CD:…".
+		var formattedFingerprint: String {
+			let characters = Array(fingerprint.uppercased())
+			return stride(from: 0, to: characters.count, by: 2)
+				.map { String(characters[$0..<min($0 + 2, characters.count)]) }
+				.joined(separator: ":")
 		}
 	}
 }

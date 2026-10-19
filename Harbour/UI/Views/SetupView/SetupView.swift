@@ -91,6 +91,22 @@ struct SetupView: View {
 		.navigationBarTitleDisplayMode(.large)
 		#endif
 		.onDisappear(perform: viewModel.onViewDisappear)
+		.alert(
+			"SetupView.UntrustedCertificateAlert.Title",
+			isPresented: .init(
+				get: { viewModel.untrustedCertificate != nil },
+				set: { if !$0 { viewModel.untrustedCertificate = nil } }
+			),
+			presenting: viewModel.untrustedCertificate
+		) { certificate in
+			Button("SetupView.UntrustedCertificateAlert.Trust") {
+				viewModel.trustCertificate(certificate)
+				login()
+			}
+			Button("Generic.Cancel", role: .cancel) { }
+		} message: { certificate in
+			Text("SetupView.UntrustedCertificateAlert.Message Fingerprint:\(Text(certificate.formattedFingerprint).monospaced())")
+		}
 	}
 }
 
@@ -208,7 +224,10 @@ private extension SetupView {
 					}
 				}
 			} catch {
-				errorHandler(error)
+				// Untrusted certificates are handled by the trust alert
+				if viewModel.untrustedCertificate == nil {
+					errorHandler(error)
+				}
 			}
 		}
 	}
