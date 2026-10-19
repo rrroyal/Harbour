@@ -3338,9 +3338,21 @@
     "Notification.ContainersChanged.MultipleUnreadable.Title ChangeCount:%lld" : {
       "localizations" : {
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld containers changed their states"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld container changed its state"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld containers changed their states"
+                }
+              }
+            }
           }
         }
       }

@@ -51,7 +51,7 @@ extension NotificationHelper {
 				title = String(localized: "Notification.ContainersChanged.Single.Removed.Title Name:\(containerName)")
 				body = String(localized: "Notification.ContainersChanged.Single.Removed.Body Old:\((change.old?.state ?? Container.State?.none).title)")
 			}
-		case 2...:
+		case 2...3:
 			emoji = "📫"
 
 			let namesJoined = containerChanges
