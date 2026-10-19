@@ -8,11 +8,16 @@ extension ActionQueue {
 		#if os(macOS)
 		MacExecutor()
 		#elseif os(iOS)
-			if #available(iOS 26.0, *) {
-				ContinuedProcessingExecutor()
-			} else {
-				LegacyIOSExecutor()
+		#if targetEnvironment(simulator)
+		// BGTaskScheduler isn't available in the Simulator
+		LegacyIOSExecutor()
+		#else
+		if #available(iOS 26.0, *) {
+			ContinuedProcessingExecutor()
+		} else {
+			LegacyIOSExecutor()
 		}
+		#endif
 		#else
 		InProcessExecutor()
 		#endif
