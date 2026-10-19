@@ -39,7 +39,6 @@ struct StackDetailsView: View {
 			StackAutoUpdateSection(autoUpdate: viewModel.stack?.autoUpdate)
 			StackGitConfigSection(gitConfig: viewModel.stack?.gitConfig)
 			StackEnvironmentSection(
-				environment: viewModel.stack?.env,
 				isStored: viewModel.stack?._isStored ?? true
 			)
 			StackFileContentsButton(
@@ -67,8 +66,8 @@ struct StackDetailsView: View {
 		.navigationTitle(navigationTitle)
 		.navigationDestination(for: Subdestination.self) { subdestination in
 			switch subdestination {
-			case .environment(let environment):
-				StackEnvironmentView(entries: environment)
+			case .environment:
+				StackEnvironmentView(entries: viewModel.stack?.env)
 			}
 		}
 		.animation(.default, value: viewModel.viewState)
@@ -225,12 +224,11 @@ private extension StackDetailsView {
 	}
 
 	struct StackEnvironmentSection: View {
-		let environment: [Stack.EnvironmentEntry]?
 		let isStored: Bool
 
 		var body: some View {
 			NormalizedSection {
-				NavigationLink(value: Subdestination.environment(environment)) {
+				NavigationLink(value: Subdestination.environment) {
 					Label("StackDetailsView.Environment", systemImage: SFSymbol.environment)
 				}
 				.disabled(isStored)

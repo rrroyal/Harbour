@@ -52,11 +52,8 @@ import SwiftUI
 ///             NavigationItem(id: deeplink.id)
 ///         }
 ///
-///         static func appendSubdestinations(of deeplink: DeeplinkDestination, to navigationPath: inout NavigationPath) {
-///             guard let subdestination = deeplink.subdestination else { return }
-///             subdestination
-///                 .compactMap { Subdestination(rawValue: $0) }
-///                 .forEach { navigationPath.append($0) }
+///         static func subdestinations(for deeplink: DeeplinkDestination) -> [Subdestination] {
+///             deeplink.subdestination?.compactMap { Subdestination(rawValue: $0) } ?? []
 ///         }
 ///     }
 ///
@@ -76,13 +73,12 @@ public protocol Deeplinkable: Navigable {
 	@MainActor
 	static func navigationItem(for deeplink: DeeplinkDestination) -> NavigationItem
 
-	/// Appends the deeplink's subdestinations to the supplied navigation path.
+	/// Resolves the deeplink's subdestinations, pushed on top of this view.
 	///
-	/// The path contains only the destinations *within* this view; the view itself is identified by ``navigationItem(for:)``.
+	/// The subdestinations contain only the destinations *within* this view; the view itself is identified by ``navigationItem(for:)``.
 	///
-	/// - Parameters:
-	///   - deeplink: Deeplink to handle
-	///   - navigationPath: Navigation path of this view
+	/// - Parameter deeplink: Deeplink to resolve
+	/// - Returns: Subdestinations to push on top of this view
 	@MainActor
-	static func appendSubdestinations(of deeplink: DeeplinkDestination, to navigationPath: inout NavigationPath)
+	static func subdestinations(for deeplink: DeeplinkDestination) -> [Subdestination]
 }

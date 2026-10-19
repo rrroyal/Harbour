@@ -35,15 +35,15 @@ extension SceneDelegate: DeeplinkHandlable {
 	}
 
 	@MainActor
-	func navigate(to navigationItem: ContainerDetailsView.NavigationItem) {
+	func navigate(to navigationItem: ContainerDetailsView.NavigationItem, subdestinations: [ContainerDetailsView.Subdestination] = []) {
 		activeTab = .containers
-		navigationState.containers = .init(selection: navigationItem)
+		navigationState.containers.show(navigationItem, subdestinations: subdestinations)
 	}
 
 	@MainActor
-	func navigate(to navigationItem: StackDetailsView.NavigationItem) {
+	func navigate(to navigationItem: StackDetailsView.NavigationItem, subdestinations: [StackDetailsView.Subdestination] = []) {
 		activeTab = .stacks
-		navigationState.stacks = .init(selection: navigationItem)
+		navigationState.stacks.show(navigationItem, subdestinations: subdestinations)
 	}
 
 	@MainActor
@@ -73,16 +73,20 @@ extension SceneDelegate: DeeplinkHandlable {
 			typealias DestinationView = ContainerDetailsView
 			let destination = destination as! DestinationView.DeeplinkDestination
 
-			navigate(to: DestinationView.navigationItem(for: destination))
-			DestinationView.appendSubdestinations(of: destination, to: &navigationState.containers.path)
+			navigate(
+				to: DestinationView.navigationItem(for: destination),
+				subdestinations: DestinationView.subdestinations(for: destination)
+			)
 		case .stacks:
 			navigate(to: .stacks)
 		case .stackDetails:
 			typealias DestinationView = StackDetailsView
 			let destination = destination as! DestinationView.DeeplinkDestination
 
-			navigate(to: DestinationView.navigationItem(for: destination))
-			DestinationView.appendSubdestinations(of: destination, to: &navigationState.stacks.path)
+			navigate(
+				to: DestinationView.navigationItem(for: destination),
+				subdestinations: DestinationView.subdestinations(for: destination)
+			)
 		case .settings:
 			isSettingsSheetPresented = true
 		}
@@ -94,38 +98,82 @@ extension SceneDelegate: DeeplinkHandlable {
 
 extension SceneDelegate {
 	struct NavigationState {
-		var containers = TabNavigationState<ContainerDetailsView.NavigationItem>()
-		var stacks = TabNavigationState<StackDetailsView.NavigationItem>()
+		var containers = TabNavigationState<ContainerDetailsView>()
+		var stacks = TabNavigationState<StackDetailsView>()
 	}
 
-	/// Navigation state of a single tab, displayed as a two-column `NavigationSplitView`.
-	struct TabNavigationState<Item: NavigableItem> {
-		/// Item displayed as the root of the detail column.
-		var selection: Item?
+	/// Navigation state of a single tab: the item selected in the sidebar, and the subdestinations pushed on top of it.
+	struct TabNavigationState<Destination: Navigable> {
+		typealias Item = Destination.NavigationItem
+		typealias Subdestination = Destination.Subdestination
 
-		/// Subdestinations pushed onto the detail column, on top of the ``selection``.
-		var path = NavigationPath()
-
-		/// Column displayed on top when the split view is collapsed into a single column.
-		var preferredCompactColumn: NavigationSplitViewColumn {
-			get {
-				selection != nil ? .detail : .sidebar
-			}
-			set {
-				// The split view pops back to the sidebar; clear the detail column with it.
-				if newValue == .sidebar {
-					reset()
+		/// Item selected in the sidebar, displayed in the detail.
+		var selection: Item? {
+			didSet {
+				// Subdestinations belong to the previous selection.
+				if selection != oldValue {
+					storedSubdestinations = []
+					storedCompactPath = Self.compactPath(selection: selection, subdestinations: [])
+					pendingSubdestinations = []
 				}
 			}
 		}
 
-		init(selection: Item? = nil) {
-			self.selection = selection
+		/// Subdestinations pushed on top of the ``selection`` in regular widths, in the detail column of a `NavigationSplitView`.
+		var subdestinations: [Subdestination] {
+			get { storedSubdestinations }
+			set {
+				storedSubdestinations = newValue
+				storedCompactPath = Self.compactPath(selection: selection, subdestinations: newValue)
+			}
+		}
+
+		/// Navigation path in compact widths, where a `NavigationStack` pushes the ``selection`` and its subdestinations from the list.
+		///
+		/// `NavigationPath` can't be read back, so the subdestinations pushed onto it aren't tracked in ``subdestinations``.
+		var compactPath: NavigationPath {
+			get { storedCompactPath }
+			set {
+				storedCompactPath = newValue
+				storedSubdestinations = []
+				if newValue.isEmpty {
+					selection = nil
+				}
+			}
+		}
+
+		/// Subdestinations to push once the detail shows the ``selection``.
+		///
+		/// They're pushed by the detail itself, as it declares their destinations, and as
+		/// `NavigationSplitView` resets the detail column whenever the selection changes.
+		private(set) var pendingSubdestinations: [Subdestination] = []
+
+		private var storedSubdestinations: [Subdestination] = []
+		private var storedCompactPath = NavigationPath()
+
+		/// Shows `item` in the detail, with `subdestinations` pushed on top of it.
+		mutating func show(_ item: Item, subdestinations: [Subdestination] = []) {
+			selection = item
+			self.subdestinations = []
+			pendingSubdestinations = subdestinations
+		}
+
+		/// Pushes the ``pendingSubdestinations``; call once the detail shows the ``selection``.
+		mutating func pushPendingSubdestinations() {
+			guard !pendingSubdestinations.isEmpty else { return }
+			subdestinations = pendingSubdestinations
+			pendingSubdestinations = []
 		}
 
 		mutating func reset() {
 			selection = nil
-			path = NavigationPath()
+		}
+
+		private static func compactPath(selection: Item?, subdestinations: [Subdestination]) -> NavigationPath {
+			guard let selection else { return NavigationPath() }
+			var path = NavigationPath([selection])
+			subdestinations.forEach { path.append($0) }
+			return path
 		}
 	}
 }

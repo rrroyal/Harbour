@@ -33,8 +33,9 @@ extension StackDetailsView: Deeplinkable {
 		}
 	}
 
-	enum Subdestination: Hashable {
-		case environment([Stack.EnvironmentEntry]?)
+	enum Subdestination: String, Hashable {
+		/// Subdestination for ``StackDetailsView.StackEnvironmentView``.
+		case environment
 	}
 
 	var deeplinkDestination: DeeplinkDestination {
@@ -48,7 +49,7 @@ extension StackDetailsView: Deeplinkable {
 		NavigationItem(from: deeplink)
 	}
 
-	static func appendSubdestinations(of deeplink: DeeplinkDestination, to navigationPath: inout NavigationPath) {
-		// `StackDetailsView` has no deeplinkable subdestinations.
+	static func subdestinations(for deeplink: DeeplinkDestination) -> [Subdestination] {
+		deeplink.subdestination?.compactMap { Subdestination(rawValue: $0.lowercased()) } ?? []
 	}
 }

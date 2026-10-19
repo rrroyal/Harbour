@@ -69,11 +69,7 @@ extension ContainerDetailsView: Deeplinkable {
 		NavigationItem(from: deeplink)
 	}
 
-	static func appendSubdestinations(of deeplink: DeeplinkDestination, to navigationPath: inout NavigationPath) {
-		guard let subdestination = deeplink.subdestination, !subdestination.isEmpty else { return }
-
-		subdestination
-			.compactMap { Subdestination(rawValue: $0.lowercased()) }
-			.forEach { navigationPath.append($0) }
+	static func subdestinations(for deeplink: DeeplinkDestination) -> [Subdestination] {
+		deeplink.subdestination?.compactMap { Subdestination(rawValue: $0.lowercased()) } ?? []
 	}
 }
