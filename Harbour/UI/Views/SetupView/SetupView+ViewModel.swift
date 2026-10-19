@@ -74,7 +74,7 @@ extension SetupView {
 						throw URLError(.badURL)
 					}
 
-					let portainer = PortainerClient(serverURL: url, token: self.token, urlSessionConfiguration: .app, serverTrustPolicy: .app)
+					let portainer = portainerStore.portainer.configured(serverURL: url, token: self.token)
 					let endpoints = try await portainer.fetchEndpoints()
 					logger.info("Got \(endpoints.count, privacy: .public) endpoint(s) from the new server, switching...")
 
