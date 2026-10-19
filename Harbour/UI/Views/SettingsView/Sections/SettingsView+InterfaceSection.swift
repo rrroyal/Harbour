@@ -15,10 +15,8 @@ extension SettingsView {
 		@EnvironmentObject private var preferences: Preferences
 
 		var body: some View {
-			#if os(iOS) || targetEnvironment(macCatalyst)
+			#if os(iOS)
 			NormalizedSection {
-				// Enable Haptics
-				#if os(iOS) && !targetEnvironment(macCatalyst)
 				ToggleOption(
 					"SettingsView.Interface.EnableHaptics.Title",
 					description: "SettingsView.Interface.EnableHaptics.Description",
@@ -26,16 +24,8 @@ extension SettingsView {
 					isOn: $preferences.enableHaptics
 				)
 //				.symbolVariant(preferences.enableHaptics ? .none : .slash)
-				.id(SettingsView.ViewID.interfaceHaptics)
-				#endif
 
-				// App Icon
-				#if os(iOS) && !targetEnvironment(macCatalyst)
-				Group {
-					AppIconMenu()
-						.id(SettingsView.ViewID.interfaceAppIcon)
-				}
-				#endif
+				AppIconMenu()
 			} header: {
 				Text("SettingsView.Interface.Title")
 			}

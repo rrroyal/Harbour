@@ -31,7 +31,6 @@ extension SettingsView {
 					iconSymbolName: SFSymbol.volume,
 					isOn: $preferences.containerRemoveVolumes
 				)
-				.id(SettingsView.ViewID.portainerContainerRemoveVolumes)
 			} header: {
 				Text("SettingsView.Portainer.Title")
 			}

@@ -19,7 +19,6 @@ extension SettingsView {
 		var body: some View {
 			NormalizedSection {
 				ConnectionMenu()
-					.id(SettingsView.ViewID.connectionMenu)
 			} header: {
 				Text("SettingsView.Connection.Title")
 			}

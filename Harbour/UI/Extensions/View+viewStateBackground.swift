@@ -12,16 +12,12 @@ extension View {
 	@ViewBuilder
 	func viewStateBackground<S, F>(
 		_ viewState: ViewState<S, F>,
-		isViewStateBackgroundVisible: Bool = true,
-		backgroundVisiblity: Visibility = .hidden,
 		backgroundColor: Color = .clear
 	) -> some View {
 		self
-			.scrollContentBackground(backgroundVisiblity)
+			.scrollContentBackground(.hidden)
 			.background {
-				if isViewStateBackgroundVisible {
-					viewState.backgroundView
-				}
+				viewState.backgroundView
 			}
 			.background(backgroundColor, ignoresSafeAreaEdges: .all)
 	}

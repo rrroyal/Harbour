@@ -9,7 +9,6 @@
 import SwiftUI
 
 extension View {
-	@available(macOS 14.0, *)
 	@ViewBuilder
 	func sheetMinimumFrame(width: Double = 360, height: Double = 420) -> some View {
 		self

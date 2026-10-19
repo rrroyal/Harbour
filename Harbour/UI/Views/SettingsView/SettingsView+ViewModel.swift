@@ -30,8 +30,6 @@ extension SettingsView {
 
 		let isNegraButtonVisible = Int.random(in: 0...19) == 11
 
-		var scrollPosition: SettingsView.ViewID?
-
 		var isSetupSheetPresented = false
 		var isNegraSheetPresented = false
 		var serverURLs: [URL] = []

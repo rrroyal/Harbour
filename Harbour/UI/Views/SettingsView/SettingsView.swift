@@ -36,7 +36,6 @@ struct SettingsView: View {
 				OtherSection()
 			}
 			.formStyle(.grouped)
-			.scrollPosition(id: $viewModel.scrollPosition)
 			.scrollDismissesKeyboard(.interactively)
 			.toggleStyle(.switch)
 			.tint(.accentColor)

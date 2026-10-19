@@ -45,10 +45,9 @@ struct CopyButton<LabelContent: View>: View {
 extension CopyButton where LabelContent == Label<Text, Image> {
 	init(
 		_ title: LocalizedStringResource = "Generic.Copy",
-		icon: String = SFSymbol.copy,
 		content: String?
 	) {
 		self.content = content
-		self.labelContent = Label(title, systemImage: icon)
+		self.labelContent = Label(title, systemImage: SFSymbol.copy)
 	}
 }

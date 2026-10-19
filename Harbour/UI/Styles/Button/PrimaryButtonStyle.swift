@@ -14,17 +14,15 @@ struct PrimaryButtonStyle: ButtonStyle {
 	@Environment(\.isEnabled) private var isEnabled: Bool
 	let foregroundColor: Color
 	let backgroundColor: Color
-	let font: Font
 
-	init(foregroundColor: Color = .white, backgroundColor: Color = .accentColor, font: Font = .body.weight(.semibold)) {
+	init(foregroundColor: Color = .white, backgroundColor: Color = .accentColor) {
 		self.foregroundColor = foregroundColor
 		self.backgroundColor = backgroundColor
-		self.font = font
 	}
 
 	func makeBody(configuration: Configuration) -> some View {
 		let base = configuration.label
-			.font(font)
+			.font(.body.weight(.semibold))
 			.multilineTextAlignment(.center)
 			.foregroundStyle(isEnabled ? foregroundColor : .secondary)
 			.padding()
@@ -57,9 +55,8 @@ extension ButtonStyle where Self == PrimaryButtonStyle {
 	static var customPrimary: Self { .init() }
 	static func customPrimary(
 		foregroundColor: Color = .white,
-		backgroundColor: Color = .accentColor,
-		font: Font = .body.weight(.semibold)
+		backgroundColor: Color = .accentColor
 	) -> Self {
-		.init(foregroundColor: foregroundColor, backgroundColor: backgroundColor, font: font)
+		.init(foregroundColor: foregroundColor, backgroundColor: backgroundColor)
 	}
 }
