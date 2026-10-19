@@ -35,4 +35,14 @@ extension ViewTab {
 			Image(systemName: SFSymbol.stack)
 		}
 	}
+
+	/// Title displayed in the detail column when nothing is selected in this tab.
+	var emptySelectionTitle: String {
+		switch self {
+		case .containers:
+			String(localized: "ContainersView.NoContainerSelectedPlaceholder")
+		case .stacks:
+			String(localized: "StacksView.NoStackSelectedPlaceholder")
+		}
+	}
 }

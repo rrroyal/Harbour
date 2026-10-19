@@ -30,42 +30,11 @@ extension ContainersView.ListView {
 			portainerStore.removedContainerIDs.contains(container.id)
 		}
 
-		@ViewBuilder @MainActor
-		private var headlineLabel: some View {
-			Text(container.displayName ?? String(localized: "Generic.Unknown"))
-				.font(.headline)
-				.fontWeight(.semibold)
-				.foregroundStyle(container.displayName != nil ? .primary : .secondary)
-				.tint(Color.primary)
-		}
-
-		@ViewBuilder @MainActor
-		private var subheadlineLabel: some View {
-			HStack(spacing: 4) {
-				ZStack {
-					if isBeingRemoved {
-						Text("Generic.Removing")
-					} else if let containerStatus = container.status {
-						Text(container.state.title).foregroundStyle(tintColor) +
-						Text(verbatim: " • ") +
-						Text(containerStatus)
-					} else if container._isStored {
-						Text(Container.State?.none.title)
-					} else {
-						Text(container.state.title)
-					}
-				}
-			}
-			.font(.subheadline)
-			.fontWeight(.medium)
-			.foregroundStyle(isBeingRemoved ? tintColor : .secondary)
-		}
-
 		var body: some View {
 			HStack {
 				VStack(alignment: .leading, spacing: 2) {
-					headlineLabel
-					subheadlineLabel
+					HeadlineLabel(container: container)
+					SubheadlineLabel(container: container, isBeingRemoved: isBeingRemoved, tintColor: tintColor)
 				}
 				.minimumScaleFactor(minimumScaleFactor)
 
@@ -94,7 +63,46 @@ extension ContainersView.ListView {
 			.animation(.default, value: container.status)
 			.animation(.default, value: container._isStored)
 			.animation(.default, value: isBeingRemoved)
-			.id(self.id)
+				.id(self.id)
+		}
+
+		private struct HeadlineLabel: View {
+			let container: Container
+
+			var body: some View {
+				Text(container.displayName ?? String(localized: "Generic.Unknown"))
+					.font(.headline)
+					.fontWeight(.semibold)
+					.foregroundStyle(container.displayName != nil ? .primary : .secondary)
+					.tint(Color.primary)
+			}
+		}
+
+		private struct SubheadlineLabel: View {
+			let container: Container
+			let isBeingRemoved: Bool
+			let tintColor: Color
+
+			var body: some View {
+				HStack(spacing: 4) {
+					ZStack {
+						if isBeingRemoved {
+							Text("Generic.Removing")
+						} else if let containerStatus = container.status {
+							Text(container.state.title).foregroundStyle(tintColor) +
+							Text(verbatim: " • ") +
+							Text(containerStatus)
+						} else if container._isStored {
+							Text(Container.State?.none.title)
+						} else {
+							Text(container.state.title)
+						}
+					}
+				}
+				.font(.subheadline)
+				.fontWeight(.medium)
+				.foregroundStyle(isBeingRemoved ? tintColor : .secondary)
+			}
 		}
 	}
 }

@@ -39,13 +39,18 @@ extension ContainersView {
 		private let cellSpacing: Double = 8
 
 		var body: some View {
+			@Bindable var sceneDelegate = sceneDelegate
+
 			ScrollView {
 				LazyVGrid(columns: [.init(.adaptive(minimum: cellMinimumSize, maximum: cellMaximumSize))], spacing: cellSpacing) {
 					ForEach(containers) { container in
-						ContainersView.ContainerNavigationCell(container: container) {
-							ContainerCell(container: container)
-								.equatable()
-								.geometryGroup()
+						ContainersView.ContainerNavigationCell(container: container, selectsOnTap: true) {
+							ContainerCell(
+								container: container,
+								isSelected: sceneDelegate.navigationState.containers.selection?.id == container.id
+							)
+							.equatable()
+							.geometryGroup()
 						}
 					}
 				}

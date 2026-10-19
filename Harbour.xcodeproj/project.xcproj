@@ -51,9 +51,6 @@
           "exclusions": [
             "Info.plist",
           ],
-          "platforms": {
-            "UI/Views/ContentView/Components/ContentView+ViewForMacOS.swift": [ "macos" ],
-          },
         },
       ],
     }, {

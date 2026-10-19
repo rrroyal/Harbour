@@ -40,7 +40,16 @@ struct ContainersView: View {
 			.scrollContentBackground(.hidden)
 			.background {
 				if containers.isEmpty {
-					backgroundPlaceholder
+					BackgroundPlaceholder(
+						viewState: viewModel.viewState,
+						isLoading: portainerStore.tasksController.endpoints != nil ||
+							portainerStore.tasksController.containers != nil ||
+							appState.portainerServerSwitchTask != nil,
+						isSetup: portainerStore.isSetup,
+						selectedEndpoint: portainerStore.selectedEndpoint,
+						endpointsAreEmpty: portainerStore.endpoints.isEmpty,
+						searchText: viewModel.searchText
+					)
 				}
 			}
 			#if os(iOS)
@@ -79,10 +88,6 @@ struct ContainersView: View {
 			.animation(.default, value: appState.actionQueueToolbarSnapshot)
 //			.animation(.default, value: portainerStore.removedContainerIDs)
 			.navigationTitle("ContainersView.Title")
-			#if os(iOS)
-			.navigationBarTitleDisplayMode(.large)
-			.toolbarTitleDisplayMode(.large)
-			#endif
 			.environment(viewModel)
 			.onKeyPress(action: onKeyPress)
 			.onChange(of: sceneDelegate.selectedStackNameForContainersView) { _, stackName in
@@ -159,8 +164,6 @@ private extension ContainersView {
 				}
 				.pickerStyle(.menu)
 
-//				SidebarToggleButton()
-
 				if !(appState.lastContainerChanges?.isEmpty ?? true) {
 					Divider()
 
@@ -184,11 +187,6 @@ private extension ContainersView {
 				.keyboardShortcut(",", modifiers: .command)
 				.labelStyle(.titleAndIcon)
 				#endif
-			} label: {
-				Label("Generic.More", systemImage: SFSymbol._moreToolbar)
-					.labelStyle(.iconOnly)
-			}
-			.labelStyle(.titleAndIcon)
 		}
 		#if os(iOS)
 		._matchedTransitionSource(id: SettingsView.id, in: namespace)
@@ -217,52 +215,44 @@ private extension ContainersView {
 		 */
 	}
 
-	@ViewBuilder @MainActor
-	private var backgroundPlaceholder: some View {
-		let isLoading = viewModel.viewState.isLoading ||
-			portainerStore.tasksController.endpoints != nil ||
-			portainerStore.tasksController.containers != nil ||
-			appState.portainerServerSwitchTask != nil
+	struct BackgroundPlaceholder: View {
+		let viewState: ViewState<[Container], Error>
+		let isLoading: Bool
+		let isSetup: Bool
+		let selectedEndpoint: Endpoint?
+		let endpointsAreEmpty: Bool
+		let searchText: String
 
-		if isLoading {
-			ProgressView()
-		} else if case .failure = viewModel.viewState {
-			viewModel.viewState.backgroundView
-		} else if !portainerStore.isSetup {
-			ContentUnavailableView(
-				"Portainer.NotSetup.Title",
-				systemImage: SFSymbol.network,
-				description: Text("Portainer.NotSetup.Description")
-			)
-			.symbolVariant(.slash)
-		} else if portainerStore.selectedEndpoint == nil {
-			if portainerStore.endpoints.isEmpty {
+		var body: some View {
+			if viewState.isLoading || isLoading {
+				ProgressView()
+			} else if case .failure = viewState {
+				viewState.backgroundView
+			} else if !isSetup {
 				ContentUnavailableView(
-					"ContainersView.NoEndpointsPlaceholder.Title",
-					systemImage: SFSymbol.xmark,
-					description: Text("ContainersView.NoEndpointsPlaceholder.Description")
+					"Portainer.NotSetup.Title",
+					systemImage: SFSymbol.network,
+					description: Text("Portainer.NotSetup.Description")
 				)
-			} else {
-				let error = PortainerError.noSelectedEndpoint
-				let description: Text? = if let recoverySuggestion = error.recoverySuggestion {
-					Text(recoverySuggestion)
+				.symbolVariant(.slash)
+			} else if selectedEndpoint == nil {
+				if endpointsAreEmpty {
+					ContentUnavailableView(
+						"ContainersView.NoEndpointsPlaceholder.Title",
+						systemImage: SFSymbol.xmark,
+						description: Text("ContainersView.NoEndpointsPlaceholder.Description")
+					)
 				} else {
-					nil
+					let error = PortainerError.noSelectedEndpoint
+					let description = error.recoverySuggestion.map(Text.init)
+					ContentUnavailableView(error.localizedDescription, systemImage: SFSymbol.error, description: description)
 				}
-				ContentUnavailableView(
-					error.localizedDescription,
-					systemImage: SFSymbol.error,
-					description: description
-				)
+			} else if !searchText.isEmpty {
+				ContentUnavailableView.search(text: searchText)
+			} else {
+				ContentUnavailableView("ContainersView.NoContainersPlaceholder.Title", image: SFSymbol.Custom.container)
+					.symbolVariant(.slash)
 			}
-		} else if !viewModel.searchText.isEmpty {
-			ContentUnavailableView.search(text: viewModel.searchText)
-		} else {
-			ContentUnavailableView(
-				"ContainersView.NoContainersPlaceholder.Title",
-				image: SFSymbol.Custom.container
-			)
-			.symbolVariant(.slash)
 		}
 	}
 }

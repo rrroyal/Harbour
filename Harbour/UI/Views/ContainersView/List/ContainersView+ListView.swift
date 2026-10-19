@@ -22,7 +22,7 @@ extension ContainersView {
 
 		var body: some View {
 			@Bindable var sceneDelegate = sceneDelegate
-			List(selection: $sceneDelegate.navigationState.containerNavigationItem) {
+			List(selection: $sceneDelegate.navigationState.containers.selection) {
 				ForEach(containers) { container in
 					ContainersView.ContainerNavigationCell(container: container) {
 						ContainerCell(container: container)

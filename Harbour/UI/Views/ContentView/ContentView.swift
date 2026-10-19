@@ -27,14 +27,59 @@ struct ContentView: View {
 	var body: some View {
 		@Bindable var sceneDelegate = sceneDelegate
 
-		Group {
-			ViewForIOS()
+		TabView(selection: $sceneDelegate.activeTab) {
+			Tab(value: .containers) {
+				TabContentView(tab: .containers, navigationState: $sceneDelegate.navigationState.containers) {
+					ContainersView(portainerStore: portainerStore, preferences: preferences)
+				} detail: { navigationItem in
+					ContainerDetailsView(navigationItem: navigationItem, portainerStore: portainerStore)
+				}
+			} label: {
+				Label {
+					Text(ViewTab.containers.title)
+				} icon: {
+					ViewTab.containers.icon
+				}
+			}
+
+			Tab(value: .stacks) {
+				TabContentView(tab: .stacks, navigationState: $sceneDelegate.navigationState.stacks) {
+					StacksView(portainerStore: portainerStore, preferences: preferences)
+				} detail: { navigationItem in
+					StackDetailsView(navigationItem: navigationItem, portainerStore: portainerStore)
+				}
+			} label: {
+				Label {
+					Text(ViewTab.stacks.title)
+				} icon: {
+					ViewTab.stacks.icon
+				}
+			}
 		}
+		.tabViewStyle(.tabBarOnly)
+		#if os(iOS)
+		// Covers the whole window, so the top safe area stays filled even before a freshly
+		// created tab's content has settled and applied its own background.
+		.background(.groupedBackground, ignoresSafeAreaEdges: .all)
+		#endif
+		#if os(macOS)
+		.tabViewSidebarBottomBar {
+			SettingsLink {
+				Label("SettingsView.Title", systemImage: SFSymbol.settings)
+			}
+			.buttonStyle(.customTransparent)
+		}
+		#endif
 		.animation(.default, value: portainerStore.isSetup)
 		#if os(iOS)
 		.indicatorOverlay(model: sceneDelegate.indicators, alignment: .top, insets: .init(top: 4, leading: 0, bottom: 0, trailing: 0))
 		#elseif os(macOS)
 		.indicatorOverlay(model: sceneDelegate.indicators, alignment: .topTrailing, insets: .init(top: 8, leading: 0, bottom: 0, trailing: 0))
+		#endif
+		#if os(iOS)
+		.sheet(isPresented: $sceneDelegate.isSettingsSheetPresented) {
+			SettingsView(portainerStore: portainerStore, appState: appState)
+		}
 		#endif
 		.sheet(isPresented: $sceneDelegate.isLandingSheetPresented) {
 			sceneDelegate.onLandingDismissed()
@@ -127,9 +172,18 @@ struct ContentView: View {
 
 // MARK: - Previews
 
-#Preview {
+#Preview("Empty") {
 	let preferences = Preferences()
 	let portainerStore = PortainerStore(preferences: preferences)
+	let appState = AppState(portainerStore: portainerStore)
+	ContentView()
+		.withEnvironment(appState: appState, preferences: preferences, portainerStore: portainerStore)
+		.environment(SceneDelegate())
+}
+
+#Preview("Mocked") {
+	let preferences = Preferences()
+	let portainerStore = PortainerStore.preview(preferences: preferences)
 	let appState = AppState(portainerStore: portainerStore)
 	ContentView()
 		.withEnvironment(appState: appState, preferences: preferences, portainerStore: portainerStore)
