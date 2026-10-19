@@ -29,6 +29,7 @@ struct CopyButton<LabelContent: View>: View {
 
 			#if os(macOS)
 			if let content {
+				NSPasteboard.general.clearContents()
 				NSPasteboard.general.setString(content, forType: .string)
 			}
 			#else
@@ -36,9 +37,8 @@ struct CopyButton<LabelContent: View>: View {
 			#endif
 		} label: {
 			labelContent
-				.disabled(content == nil)
 		}
-		.keyboardShortcut("c", modifiers: .command)
+		.disabled(content == nil)
 	}
 }
 

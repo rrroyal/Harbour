@@ -10,6 +10,7 @@ import CommonFoundation
 import CommonHaptics
 import KeychainKit
 import SwiftUI
+import UniformTypeIdentifiers
 
 // MARK: - SettingsView+ConnectionSection
 
@@ -105,6 +106,7 @@ private extension SettingsView.ConnectionSection {
 	struct URLMenu: View {
 		@Environment(SettingsView.ViewModel.self) private var viewModel
 		@Environment(\.errorHandler) private var errorHandler
+		@Environment(\.presentIndicator) private var presentIndicator
 		var url: URL
 
 		private var isActive: Bool {
@@ -133,8 +135,8 @@ private extension SettingsView.ConnectionSection {
 
 				Divider()
 
-				if let token: String? = try? Keychain.shared.getString(for: url) {
-					CopyButton("SettingsView.Connection.ConnectionMenu.Server.CopyToken", content: token)
+				Button(action: copyToken) {
+					Label("SettingsView.Connection.ConnectionMenu.Server.CopyToken", systemImage: SFSymbol.copy)
 				}
 
 				Button(role: .destructive) {
@@ -148,6 +150,26 @@ private extension SettingsView.ConnectionSection {
 			} label: {
 				Label(formattedURL(url), systemImage: SFSymbol.checkmark)
 					.labelStyle(.iconOptional(showIcon: viewModel.activeURL == url))
+			}
+		}
+
+		/// Reads the token only when it's requested, and keeps it off Universal Clipboard.
+		private func copyToken() {
+			do {
+				let token = try Keychain.shared.getString(for: url)
+				Haptics.generateIfEnabled(.selectionChanged)
+				#if os(macOS)
+				NSPasteboard.general.clearContents()
+				NSPasteboard.general.setString(token, forType: .string)
+				#else
+				UIPasteboard.general.setItems(
+					[[UTType.utf8PlainText.identifier: token]],
+					options: [.localOnly: true, .expirationDate: Date.now.addingTimeInterval(120)]
+				)
+				#endif
+				presentIndicator(.copied(nil))
+			} catch {
+				errorHandler(error)
 			}
 		}
 	}
