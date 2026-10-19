@@ -110,33 +110,7 @@ struct ContentView: View {
 			.sheetMinimumFrame(width: 520, height: 480)
 			#endif
 		}
-		.sheet(item: $sceneDelegate.queuedActionSheet) {
-			sceneDelegate.onActionEditorDismissed()
-		} content: { sheet in
-			NavigationStack {
-				Group {
-					switch sheet.action {
-					case .stack(.manual(let draft)):
-						CreateStackManualView(
-							portainerStore: portainerStore,
-							draft: draft,
-							actionID: sheet.id,
-							failure: sheet.failure
-						)
-					case .stack(.creator(let draft)):
-						CreateStackCreatorView(
-							portainerStore: portainerStore,
-							draft: draft,
-							actionID: sheet.id,
-							failure: sheet.failure
-						)
-					}
-				}
-				#if os(iOS)
-				.navigationBarTitleDisplayMode(.inline)
-				#endif
-			}
-		}
+		.modifier(QueuedActionSheetModifier(sceneDelegate: sceneDelegate))
 		.confirmationDialog(
 			"Generic.AreYouSure",
 			item: $sceneDelegate.containerToRemove,

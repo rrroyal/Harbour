@@ -67,28 +67,7 @@ struct SettingsView: View {
 			#endif
 		}
 		#if os(macOS)
-		.sheet(item: $sceneDelegate.queuedActionSheet) { sheet in
-			NavigationStack {
-				Group {
-					switch sheet.action {
-					case .stack(.manual(let draft)):
-						CreateStackManualView(
-							portainerStore: portainerStore,
-							draft: draft,
-							actionID: sheet.id,
-							failure: sheet.failure
-						)
-					case .stack(.creator(let draft)):
-						CreateStackCreatorView(
-							portainerStore: portainerStore,
-							draft: draft,
-							actionID: sheet.id,
-							failure: sheet.failure
-						)
-					}
-				}
-			}
-		}
+		.modifier(QueuedActionSheetModifier(sceneDelegate: sceneDelegate))
 		#endif
 		.environment(viewModel)
 		#if os(macOS)
