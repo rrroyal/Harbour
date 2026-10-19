@@ -46,6 +46,18 @@
           }
         }
       }
+    },
+    "NSLocalNetworkUsageDescription" : {
+      "comment" : "Privacy - Local Network Usage Description",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Harbour connects to your Portainer server on your local network to show and manage your containers."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

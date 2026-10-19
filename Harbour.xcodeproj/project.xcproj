@@ -192,6 +192,7 @@
         "INFOPLIST_KEY_ITSAppUsesNonExemptEncryption": "NO",
         "INFOPLIST_KEY_LSApplicationCategoryType": "public.app-category.productivity",
         "INFOPLIST_KEY_NSHumanReadableCopyright": "2025 shameful",
+        "INFOPLIST_KEY_NSLocalNetworkUsageDescription": "Harbour connects to your Portainer server on your local network to show and manage your containers.",
         "INFOPLIST_KEY_UILaunchScreen_Generation": "YES",
         "INFOPLIST_KEY_UISupportedInterfaceOrientations": "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortrait",
         "INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad": "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown",
@@ -265,6 +266,7 @@
         "INFOPLIST_KEY_CFBundleDisplayName": "HarbourWidgets",
         "INFOPLIST_KEY_LSApplicationCategoryType": "",
         "INFOPLIST_KEY_NSHumanReadableCopyright": "2025 shameful",
+        "INFOPLIST_KEY_NSLocalNetworkUsageDescription": "Harbour connects to your Portainer server on your local network to show and manage your containers.",
         "IPHONEOS_DEPLOYMENT_TARGET": "18.0",
         "LD_RUNPATH_SEARCH_PATHS": [
           "$(inherited)",
