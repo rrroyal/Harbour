@@ -81,6 +81,7 @@ extension SetupView {
 
 						portainerStore.reset()
 						portainerStore.setup(url: url, token: token, saveToken: true)
+						portainerStore.preferences.selectedServer = url
 
 						portainerStore.setEndpoints(endpoints)
 						if portainerStore.selectedEndpoint != nil {
