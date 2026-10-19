@@ -42,7 +42,6 @@ public final class PortainerStore {
 		(try? keychain.getSavedURLs()) ?? []
 	}
 
-	@ObservationIgnored
 	private(set) var tasksController = TasksController()
 
 	/// Is `PortainerStore` setup?
@@ -64,10 +63,6 @@ public final class PortainerStore {
 	var loadingStackIDs: Set<Stack.ID> = []
 
 	var removedStackIDs: Set<Stack.ID> = []
-
-	var isRefreshing: Bool {
-		tasksController.endpoints != nil || tasksController.containers != nil || tasksController.stacks != nil
-	}
 
 	// MARK: init
 

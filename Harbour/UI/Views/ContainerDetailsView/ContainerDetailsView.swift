@@ -49,7 +49,7 @@ struct ContainerDetailsView: View {
 			StatusSection(
 				container: container,
 				containerDetails: containerDetails,
-				isFetching: !(viewModel.fetchTask?.isCancelled ?? true)
+				isFetching: viewModel.viewState.isLoading
 			)
 
 			HealthSection(
@@ -101,7 +101,7 @@ struct ContainerDetailsView: View {
 		.animation(.default, value: containerDetails)
 		.animation(.default, value: container?.state ?? containerDetails?.state.state)
 		.animation(.default, value: viewModel.isStatusProgressViewVisible)
-		.animation(.default, value: viewModel.fetchTask?.isCancelled)
+		.animation(.default, value: viewModel.viewState.isLoading)
 		.animation(nil, value: navigationItem)
 		.userActivity(HarbourUserActivityIdentifier.containerDetails, isActive: sceneDelegate.activeTab == .containers) { userActivity in
 			viewModel.createUserActivity(userActivity, for: container)
@@ -140,7 +140,7 @@ private extension ContainerDetailsView {
 		let isFetching: Bool
 
 		var body: some View {
-			let state = (container?._isStored ?? true) ? Container.State?.none : (container?.state ?? containerDetails?.state.state ?? Container.State?.none)
+			let state = containerDetails?.state.state ?? ((container?._isStored ?? true) ? nil : container?.state)
 			let title = container?.status ?? state.title
 
 			NormalizedSection {
@@ -218,14 +218,14 @@ private extension ContainerDetailsView {
 		var body: some View {
 			NormalizedSection {
 				LabeledContent("ContainerDetailsView.Section.General.Name") {
-					LabeledText(container?.displayName)
+					LabeledText(container?.displayName ?? containerDetails?.displayName)
 						.fontDesign(.monospaced)
 						.multilineTextAlignment(.trailing)
 						.textSelection(.enabled)
 				}
 
 				LabeledContent("ContainerDetailsView.Section.General.ID") {
-					LabeledText(container?.id)
+					LabeledText(container?.id ?? containerDetails?.id)
 						.fontDesign(.monospaced)
 						.multilineTextAlignment(.leading)
 						.textSelection(.enabled)
@@ -233,7 +233,7 @@ private extension ContainerDetailsView {
 				}
 				.labeledContentStyle(.twoLine)
 
-				if let createdAt = container?.created {
+				if let createdAt = container?.created ?? containerDetails?.created {
 					LabeledContent("ContainerDetailsView.Section.General.CreatedAt") {
 						LabeledText(createdAt.formatted(.dateTime))
 							.multilineTextAlignment(.trailing)

@@ -19,7 +19,6 @@ extension StackDetailsView {
 
 		private let portainerStore: PortainerStore
 
-		@ObservationIgnored
 		private(set) var fetchTask: Task<Void, Error>?
 		@ObservationIgnored
 		private(set) var fetchStackFileTask: Task<Void, Error>?
@@ -33,7 +32,7 @@ extension StackDetailsView {
 		var viewState: ViewState<Stack, Error> {
 			let stack = portainerStore.stacks.first(where: { $0.id == Int(navigationItem.stackID) })
 			if let stack {
-				if !(fetchTask?.isCancelled ?? true) {
+				if fetchTask != nil {
 					return .reloading(stack)
 				} else {
 					return .success(stack)
@@ -59,11 +58,11 @@ extension StackDetailsView {
 		}
 
 		var isFetchingStackFileContent: Bool {
-			!(fetchStackFileTask?.isCancelled ?? true) || (stackFileViewState?.isLoading ?? false)
+			stackFileViewState?.isLoading ?? false
 		}
 
 		var isStatusProgressViewVisible: Bool {
-			!scrollViewIsRefreshing && viewState.showAdditionalLoadingView && !(fetchTask?.isCancelled ?? true)
+			!scrollViewIsRefreshing && viewState.showAdditionalLoadingView
 		}
 
 		init(navigationItem: StackDetailsView.NavigationItem, portainerStore: PortainerStore) {
@@ -75,7 +74,7 @@ extension StackDetailsView {
 		func getStack(stackID: Stack.ID) -> Task<Void, Error> {
 			self.fetchTask?.cancel()
 			let task = Task<Void, Error> {
-				defer { self.fetchTask = nil }
+				defer { if !Task.isCancelled { self.fetchTask = nil } }
 
 				do {
 					if stackFileContent != nil {
@@ -96,7 +95,7 @@ extension StackDetailsView {
 		func fetchStackFile() -> Task<Void, Error> {
 			self.fetchStackFileTask?.cancel()
 			let task = Task<Void, Error> {
-				defer { self.fetchStackFileTask = nil }
+				defer { if !Task.isCancelled { self.fetchStackFileTask = nil } }
 
 				do {
 					stackFileViewState = stackFileViewState?.reloading ?? .loading

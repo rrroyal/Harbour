@@ -25,8 +25,6 @@ extension ContainerLogsView {
 		private let preferences: Preferences
 
 		private var fetchTask: Task<Void, Error>?
-		private var parseTask: Task<Void, Never>?
-
 		private(set) var viewState: _ViewState = .loading
 
 		var containerID: Container.ID
@@ -58,7 +56,7 @@ extension ContainerLogsView {
 		}
 
 		var isLoading: Bool {
-			viewState.isLoading || !(fetchTask?.isCancelled ?? true) || !(parseTask?.isCancelled ?? true)
+			viewState.isLoading
 		}
 
 		var isStatusProgressViewVisible: Bool {
@@ -83,10 +81,9 @@ extension ContainerLogsView {
 		func getLogs() -> Task<Void, Error> {
 			fetchTask?.cancel()
 			let task = Task { @MainActor in
-				defer { self.fetchTask = nil }
+				defer { if !Task.isCancelled { self.fetchTask = nil } }
 
 				self.viewState = viewState.reloading
-				self.parseTask?.cancel()
 
 				do {
 					// https://github.com/portainer/portainer/blob/8bb5129be039c3e606fb1dcc5b31e5f5022b5a7e/app/docker/helpers/logHelper/formatLogs.ts#L124

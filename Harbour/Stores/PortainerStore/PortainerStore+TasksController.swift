@@ -10,6 +10,7 @@ import Foundation
 import PortainerKit
 
 extension PortainerStore {
+	@Observable @MainActor
 	final class TasksController {
 		var endpoints: Task<[Endpoint], Error>?
 		var containers: Task<[Container], Error>?
