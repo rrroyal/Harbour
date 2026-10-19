@@ -109,20 +109,24 @@ struct CreateStackCreatorView: View {
 			Text(error.localizedDescription)
 		}
 		.alert(
-			"CreateStackCreatorView.Alert.LoadStackFileFailed",
+			isStackFileInvalid ? "CreateStackCreatorView.Alert.ReadStackFileFailed" : "CreateStackCreatorView.Alert.LoadStackFileFailed",
 			isPresented: .init(
 				get: { viewModel.fetchStackFileError != nil },
 				set: { if !$0 { viewModel.fetchStackFileError = nil } }
 			),
 			presenting: viewModel.fetchStackFileError
 		) { _ in
-			Button("Generic.TryAgain") {
-				viewModel.fetchStackFile()
+			// Fetching the stack file again won't fix an invalid one
+			if !isStackFileInvalid {
+				Button("Generic.TryAgain") {
+					viewModel.fetchStackFile()
+				}
+				.keyboardShortcut(.defaultAction)
 			}
-			.keyboardShortcut(.defaultAction)
 
 			if let onEditStackFile {
 				Button("CreateStackCreatorView.EditStackFile", action: onEditStackFile)
+					.keyboardShortcut(isStackFileInvalid ? .defaultAction : nil)
 			}
 
 			Button("Generic.Cancel", role: .cancel) {
@@ -149,6 +153,11 @@ struct CreateStackCreatorView: View {
 // MARK: - CreateStackCreatorView+Helpers
 
 private extension CreateStackCreatorView {
+	/// Whether the stack file was fetched, but couldn't be parsed.
+	var isStackFileInvalid: Bool {
+		viewModel.fetchStackFileError is ComposeDocument.Error
+	}
+
 	var submissionFailedAlertTitle: LocalizedStringResource {
 		if viewModel.shouldCreateNewStack {
 			"CreateStackView.Alert.CreateFailed \(viewModel.stackName)"
