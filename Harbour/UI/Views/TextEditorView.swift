@@ -6,7 +6,6 @@
 //  Copyright © 2024 shameful. All rights reserved.
 //
 
-import CommonHaptics
 import SwiftUI
 
 // MARK: - TextEditorView
@@ -16,7 +15,6 @@ struct TextEditorView: View {
 	@Binding private var backingText: String
 	@State private var text: String
 	@State private var selection: TextSelection?
-	@State private var isConfirmDismissDialogPresented = false
 	@ScaledMetric(relativeTo: .body) private var fontSize: Double = 12
 	@FocusState private var textFieldFocused: Bool
 	private let navigationTitle: String
@@ -43,12 +41,12 @@ struct TextEditorView: View {
 				.toolbar {
 					toolbarContent
 				}
+				.addingCloseButton(hasChanges: text != backingText)
 				.navigationTitle(navigationTitle)
 				#if os(iOS)
 				.navigationBarTitleDisplayMode(.inline)
 				#endif
 		}
-		.interactiveDismissDisabled(text != backingText)
 		#if os(iOS)
 		.onAppear {
 			selection = .init(insertionPoint: text.endIndex)
@@ -71,48 +69,11 @@ private extension TextEditorView {
 		let indexBefore = text.index(range.lowerBound, offsetBy: 1)
 		self.selection = .init(insertionPoint: indexBefore)
 	}
-
-	func dismissWithConfirmation() {
-		if text != backingText {
-			Haptics.generateIfEnabled(.warning)
-			isConfirmDismissDialogPresented = true
-		} else {
-//			Haptics.generateIfEnabled(.buttonPress)
-			dismiss()
-		}
-	}
 }
 
 // MARK: - Subviews
 
 private extension TextEditorView {
-	var closeToolbarButton: some ToolbarContent {
-		ToolbarItem(placement: .cancellationAction) {
-			Group {
-				#if os(iOS)
-				CloseButton(style: .circleButton) {
-					dismissWithConfirmation()
-				}
-				#elseif os(macOS)
-				CloseButton(style: .text) {
-					dismissWithConfirmation()
-				}
-				#endif
-			}
-			.confirmationDialog("Generic.DiscardChanges.Title", isPresented: $isConfirmDismissDialogPresented, titleVisibility: .visible) {
-				Button("Generic.DiscardChanges", role: .destructive) {
-					Haptics.generateIfEnabled(.heavy)
-					dismiss()
-				}
-				.tint(.red)
-
-				Button("Generic.Cancel", role: .cancel) { }
-			} message: {
-				Text("Generic.DiscardChanges.Message")
-			}
-		}
-	}
-
 	var doneToolbarButton: some ToolbarContent {
 		ToolbarItem(placement: .confirmationAction) {
 			Button {
@@ -176,7 +137,6 @@ private extension TextEditorView {
 
 	@ContentBuilder
 	var toolbarContent: some ToolbarContent {
-		closeToolbarButton
 		doneToolbarButton
 
 		#if os(iOS)

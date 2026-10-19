@@ -14,7 +14,7 @@ struct CloseButton: View {
 	var style: Style
 	var dismissAction: (() -> Void)?
 
-	init(style: Style = .text, dismissAction: (() -> Void)? = nil) {
+	init(style: Style = .platformDefault, dismissAction: (() -> Void)? = nil) {
 		self.style = style
 		self.dismissAction = dismissAction
 	}
@@ -59,6 +59,14 @@ extension CloseButton {
 	enum Style {
 		case text
 		case circleButton
+
+		static var platformDefault: Self {
+			#if os(iOS)
+			.circleButton
+			#else
+			.text
+			#endif
+		}
 	}
 }
 

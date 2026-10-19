@@ -62,32 +62,13 @@ private struct DiscardingChangesCloseButtonViewModifier: ViewModifier {
 // MARK: - AddingCloseButtonViewModifier
 
 private struct AddingCloseButtonViewModifier: ViewModifier {
-	@Environment(\.dismiss) private var defaultDismiss
 	var dismissAction: (() -> Void)?
 
 	func body(content: Content) -> some View {
 		content
 			.toolbar {
 				ToolbarItem(placement: .cancellationAction) {
-					#if os(iOS)
-					CloseButton(style: .circleButton) {
-						if let dismissAction {
-							dismissAction()
-						} else {
-//							Haptics.generateIfEnabled(.buttonPress)
-							defaultDismiss()
-						}
-					}
-					#elseif os(macOS)
-					CloseButton(style: .text) {
-						if let dismissAction {
-							dismissAction()
-						} else {
-//							Haptics.generateIfEnabled(.buttonPress)
-							defaultDismiss()
-						}
-					}
-					#endif
+					CloseButton(dismissAction: dismissAction)
 				}
 			}
 	}
