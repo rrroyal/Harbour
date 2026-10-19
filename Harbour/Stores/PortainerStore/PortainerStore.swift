@@ -205,6 +205,9 @@ extension PortainerStore {
 	/// - Parameter endpoint: Endpoint to switch to
 	func setSelectedEndpoint(_ endpoint: Endpoint?) {
 		logger.notice("Selecting endpoint: \"\(endpoint?.name ?? "<none>", privacy: .sensitive(mask: .hash))\" (\(endpoint?.id.description ?? "<none>", privacy: .public))")
+		if endpoint?.id != selectedEndpoint?.id {
+			containers = []
+		}
 		self.selectedEndpoint = endpoint
 
 		if endpoint != nil {
