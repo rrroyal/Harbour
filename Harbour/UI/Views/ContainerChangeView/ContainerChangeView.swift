@@ -28,17 +28,6 @@ struct ContainerChangeView: View {
 			.localizedSorted(by: \.containerName)
 	}
 
-	@ViewBuilder
-	private var placeholderView: some View {
-		if changesFiltered.isEmpty {
-			if !searchText.isReallyEmpty {
-				ContentUnavailableView.search(text: searchText)
-			} else {
-				ContentUnavailableView("Generic.Empty", systemImage: "ellipsis")
-			}
-		}
-	}
-
 	var body: some View {
 		NavigationStack {
 			Form {
@@ -49,9 +38,9 @@ struct ContainerChangeView: View {
 			.formStyle(.grouped)
 			.scrollContentBackground(.hidden)
 			.searchable(text: $searchText)
-			.frame(maxWidth: .infinity, maxHeight: .infinity)
-			.background {
-				placeholderView
+				.frame(maxWidth: .infinity, maxHeight: .infinity)
+				.background {
+					PlaceholderView(isEmpty: changesFiltered.isEmpty, searchText: searchText)
 			}
 			#if os(iOS)
 			.background(Color.groupedBackground, ignoresSafeAreaEdges: .all)
@@ -72,6 +61,23 @@ struct ContainerChangeView: View {
 					.labelsHidden()
 				}
 				._sharedBackgroundVisibility(.hidden)
+			}
+		}
+	}
+}
+
+private extension ContainerChangeView {
+	struct PlaceholderView: View {
+		let isEmpty: Bool
+		let searchText: String
+
+		var body: some View {
+			if isEmpty {
+				if !searchText.isReallyEmpty {
+					ContentUnavailableView.search(text: searchText)
+				} else {
+					ContentUnavailableView("Generic.Empty", systemImage: "ellipsis")
+				}
 			}
 		}
 	}
