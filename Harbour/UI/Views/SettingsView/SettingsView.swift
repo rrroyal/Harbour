@@ -98,8 +98,8 @@ struct SettingsView: View {
 		#if os(macOS)
 		.environment(sceneDelegate)
 		#endif
-		.environment(\.errorHandler, .init(handleError))
-		.environment(\.presentIndicator, .init { indicator, _ in viewModel.presentIndicator(indicator) })
+		.environment(\.errorHandler, .init(target: viewModel))
+		.environment(\.presentIndicator, .init(target: viewModel))
 		.indicatorOverlay(model: viewModel.indicators, alignment: .top, insets: .init(top: 8, leading: 0, bottom: 0, trailing: 0))
 		.onChange(of: viewModel.activeURL) { _, newURL in
 			if let newURL {
@@ -121,20 +121,6 @@ struct SettingsView: View {
 			appState.sceneDidResignActive(sceneDelegate.id)
 		}
 		#endif
-	}
-}
-
-// MARK: - SettingsView+Actions
-
-private extension SettingsView {
-	@MainActor
-	func handleError(_ error: Error, showIndicator: Bool) {
-		sceneDelegate.handleError(error, showIndicator: false)
-		viewModel.logger.error("\(error.localizedDescription, privacy: .public)")
-
-		if showIndicator {
-			viewModel.presentIndicator(.error(error))
-		}
 	}
 }
 

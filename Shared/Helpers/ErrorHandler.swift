@@ -7,17 +7,31 @@
 //
 
 import Foundation
+import OSLog
 
-struct ErrorHandler {
-	typealias WrappedValue = (Error, _ showIndicator: Bool) -> Void
+// MARK: - ErrorHandling
 
-	let wrappedValue: WrappedValue
+@MainActor
+protocol ErrorHandling: AnyObject {
+	func handleError(_ error: Error, showIndicator: Bool)
+}
 
-	init(_ wrappedValue: @escaping WrappedValue) {
-		self.wrappedValue = wrappedValue
+// MARK: - ErrorHandler
+
+/// Holds a reference to its target instead of a closure, so that SwiftUI can compare it and skip needless updates.
+struct ErrorHandler: Equatable {
+	weak var target: (any ErrorHandling)?
+
+	@MainActor
+	func callAsFunction(_ error: Error, showIndicator: Bool = true) {
+		guard let target else {
+			os_log(.error, log: .default, "Error: \(error.localizedDescription, privacy: .public)")
+			return
+		}
+		target.handleError(error, showIndicator: showIndicator)
 	}
 
-	func callAsFunction(_ error: Error, showIndicator: Bool = true) {
-		wrappedValue(error, showIndicator)
+	static func == (lhs: Self, rhs: Self) -> Bool {
+		lhs.target === rhs.target
 	}
 }

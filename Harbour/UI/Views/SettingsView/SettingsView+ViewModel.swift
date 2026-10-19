@@ -6,6 +6,8 @@
 //  Copyright © 2023 shameful. All rights reserved.
 //
 
+import CommonFoundation
+import CommonHaptics
 import CommonOSLog
 import Foundation
 import IndicatorsKit
@@ -69,6 +71,21 @@ extension SettingsView {
 				portainerStore.reset()
 				activeURL = nil
 			}
+		}
+	}
+}
+
+// MARK: - SettingsView.ViewModel+ErrorHandling
+
+extension SettingsView.ViewModel: ErrorHandling {
+	func handleError(_ error: Error, showIndicator: Bool) {
+		if !error.isCancellationError {
+			Haptics.generateIfEnabled(.error)
+		}
+		logger.error("\(error.localizedDescription, privacy: .public)")
+
+		if showIndicator {
+			presentIndicator(.error(error))
 		}
 	}
 }

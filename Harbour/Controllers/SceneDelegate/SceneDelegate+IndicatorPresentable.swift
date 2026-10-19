@@ -7,15 +7,5 @@
 //
 
 import Foundation
-import IndicatorsKit
 
-extension SceneDelegate: IndicatorPresentable {
-	@MainActor
-	func presentIndicator(_ presentedIndicator: PresentedIndicator, action: (@Sendable () -> Void)? = nil) {
-		var indicator = presentedIndicator.indicator
-		if let action {
-			indicator.action = .execute(action)
-		}
-		indicators.display(indicator)
-	}
-}
+extension SceneDelegate: IndicatorPresentable { }

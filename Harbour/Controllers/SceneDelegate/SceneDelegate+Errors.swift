@@ -10,7 +10,7 @@ import CommonFoundation
 import CommonHaptics
 import Foundation
 
-extension SceneDelegate {
+extension SceneDelegate: ErrorHandling {
 	func handleError(_ error: Error, showIndicator: Bool = true) {
 		guard !error.isCancellationError else {
 			logger.debug("Cancelled error: \(error.localizedDescription, privacy: .public)")

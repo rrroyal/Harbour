@@ -188,8 +188,8 @@ struct ContentView: View {
 			)
 		}
 		.environment(sceneDelegate)
-		.environment(\.errorHandler, .init(sceneDelegate.handleError))
-		.environment(\.presentIndicator, .init(sceneDelegate.presentIndicator))
+		.environment(\.errorHandler, .init(target: sceneDelegate))
+		.environment(\.presentIndicator, .init(target: sceneDelegate))
 		.withNavigation(handler: sceneDelegate)
 	}
 }

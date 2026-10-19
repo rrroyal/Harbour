@@ -11,37 +11,41 @@ import IndicatorsKit
 
 // MARK: - IndicatorPresentable
 
-protocol IndicatorPresentable {
-	typealias PresentIndicatorAction = (PresentedIndicator) -> Void
-
-	@MainActor
+@MainActor
+protocol IndicatorPresentable: AnyObject {
 	var indicators: Indicators { get }
 
-	@MainActor
-	func presentIndicator(_ presentedIndicator: PresentedIndicator)
+	func presentIndicator(_ presentedIndicator: PresentedIndicator, action: (@Sendable () -> Void)?)
 }
 
 // MARK: - IndicatorPresentable+Default
 
 extension IndicatorPresentable {
-	@MainActor
-	func presentIndicator(_ presentedIndicator: PresentedIndicator) {
-		indicators.display(presentedIndicator.indicator)
+	func presentIndicator(_ presentedIndicator: PresentedIndicator, action: (@Sendable () -> Void)? = nil) {
+		var indicator = presentedIndicator.indicator
+		if let action {
+			indicator.action = .execute(action)
+		}
+		indicators.display(indicator)
 	}
 }
 
 // MARK: - PresentIndicatorAction
 
-struct PresentIndicatorAction {
-	typealias WrappedValue = (PresentedIndicator, _ action: (@Sendable () -> Void)?) -> Void
+/// Holds a reference to its target instead of a closure, so that SwiftUI can compare it and skip needless updates.
+struct PresentIndicatorAction: Equatable {
+	weak var target: (any IndicatorPresentable)?
 
-	let wrappedValue: WrappedValue
-
-	init(_ wrappedValue: @escaping WrappedValue) {
-		self.wrappedValue = wrappedValue
+	@MainActor
+	func callAsFunction(_ indicator: PresentedIndicator, action: (@Sendable () -> Void)? = nil) {
+		guard let target else {
+			assertionFailure("`presentIndicator` has been called, but none is attached! Indicator: \(indicator)")
+			return
+		}
+		target.presentIndicator(indicator, action: action)
 	}
 
-	func callAsFunction(_ indicator: PresentedIndicator, action: (@Sendable () -> Void)? = nil) {
-		wrappedValue(indicator, action)
+	static func == (lhs: Self, rhs: Self) -> Bool {
+		lhs.target === rhs.target
 	}
 }
