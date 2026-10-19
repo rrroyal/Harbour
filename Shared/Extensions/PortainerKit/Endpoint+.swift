@@ -22,6 +22,12 @@ extension Endpoint {
 
 extension [Endpoint] {
 	func sorted() -> Self {
-		sorted { ("\($0.id)", $0.name ?? "") < ("\($1.id)", $1.name ?? "") }
+		sorted {
+			switch ($0.name ?? "\($0.id)").localizedStandardCompare($1.name ?? "\($1.id)") {
+			case .orderedAscending: true
+			case .orderedDescending: false
+			case .orderedSame: $0.id < $1.id
+			}
+		}
 	}
 }

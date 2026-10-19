@@ -66,12 +66,7 @@ extension PortainerStore {
 		}
 
 		do {
-			let items: [Endpoint] = try modelActor.fetch()
-				.sorted {
-					let a = $0.name ?? "\($0.id)"
-					let b = $1.name ?? "\($1.id)"
-					return a.localizedCaseInsensitiveCompare(b) == .orderedAscending
-				}
+			let items: [Endpoint] = try modelActor.fetch().sorted()
 			logger.debug("Got \(items.count, privacy: .public) stored endpoints.")
 			return items
 		} catch {
@@ -113,12 +108,7 @@ extension PortainerStore {
 		}
 
 		do {
-			let items: [Container] = try modelActor.fetch()
-				.sorted {
-					let a = $0.displayName ?? $0.id
-					let b = $1.displayName ?? $1.id
-					return a.localizedCaseInsensitiveCompare(b) == .orderedAscending
-				}
+			let items: [Container] = try modelActor.fetch().sorted()
 			logger.debug("Got \(items.count, privacy: .public) stored containers.")
 			return items
 		} catch {
@@ -160,8 +150,7 @@ extension PortainerStore {
 		}
 
 		do {
-			let items: [Stack] = try modelActor.fetch()
-				.sorted(by: \.name)
+			let items: [Stack] = try modelActor.fetch().sorted()
 			logger.debug("Got \(items.count, privacy: .public) stored stacks.")
 			return items
 		} catch {
