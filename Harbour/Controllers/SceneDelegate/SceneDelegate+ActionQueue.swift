@@ -147,6 +147,17 @@ private extension SceneDelegate {
 }
 
 private extension SceneDelegate {
+	/// Whether the editor of a failed action can open on its own - in one scene only, without covering or replacing other sheets.
+	var canPresentActionEditorAutomatically: Bool {
+		let isPresentingSheet = queuedActionSheet != nil ||
+			stackSheet != nil ||
+			isSettingsSheetPresented ||
+			isContainerChangesSheetPresented ||
+			isActionQueueSheetPresented ||
+			isLandingSheetPresented
+		return scenePhase == .active && appState.lastActiveSceneID == id && !isPresentingSheet
+	}
+
 	func presentAction(_ snapshot: ActionQueue.Snapshot) {
 		switch snapshot.state {
 		case .queued, .running:
@@ -160,7 +171,8 @@ private extension SceneDelegate {
 				Task { @MainActor in self?.openCompletedAction(snapshot) }
 			})
 		case .failure:
-			if snapshot.descriptor.targetServerURL == nil || snapshot.descriptor.targetServerURL == portainerStore.serverURL {
+			let isOnTargetServer = snapshot.descriptor.targetServerURL == nil || snapshot.descriptor.targetServerURL == portainerStore.serverURL
+			if isOnTargetServer && canPresentActionEditorAutomatically {
 				// The editor presents the failure itself - dismiss the progress indicator, if it's visible
 				indicators.dismiss(with: PresentedIndicator.queuedAction(snapshot: snapshot).id)
 				presentActionEditor(snapshot)

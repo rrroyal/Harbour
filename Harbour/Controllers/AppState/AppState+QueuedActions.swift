@@ -9,10 +9,12 @@ import PortainerKit
 extension AppState {
 	enum QueuedActionError: LocalizedError {
 		case serverChanged
+		case retryUnavailable
 
 		var errorDescription: String? {
 			switch self {
 			case .serverChanged: String(localized: "ActionQueue.Error.ServerChanged")
+			case .retryUnavailable: String(localized: "ActionQueue.Error.RetryUnavailable")
 			}
 		}
 	}
@@ -31,12 +33,15 @@ extension AppState {
 	func retryAction(
 		id actionID: ActionQueue.Action.ID,
 		with action: QueuedAction
-	) async throws -> ActionQueue.Action.ID? {
+	) async throws -> ActionQueue.Action.ID {
 		let client = try client(for: action)
 		let descriptor = descriptor(for: action, client: client)
-		return await actionQueue.retry(actionID: actionID, descriptor: descriptor) { [weak self] context in
+		let retriedActionID = await actionQueue.retry(actionID: actionID, descriptor: descriptor) { [weak self] context in
 			try await Self.perform(action, client: client, context: context, appState: self)
 		}
+		// Already retried (e.g. from another window), or dropped from history
+		guard let retriedActionID else { throw QueuedActionError.retryUnavailable }
+		return retriedActionID
 	}
 }
 

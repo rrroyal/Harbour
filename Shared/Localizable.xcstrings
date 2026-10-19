@@ -231,6 +231,16 @@
         }
       }
     },
+    "ActionQueue.Error.RetryUnavailable" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This action is already being retried, or is no longer available."
+          }
+        }
+      }
+    },
     "ActionQueue.Error.ServerChanged" : {
       "localizations" : {
         "en" : {

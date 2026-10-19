@@ -54,6 +54,7 @@ extension AppState {
 
 	func sceneDidBecomeActive(_ sceneID: UUID) {
 		activeSceneIDs.insert(sceneID)
+		lastActiveSceneID = sceneID
 		notificationRevision += 1
 	}
 
