@@ -72,8 +72,7 @@ struct CreateStackManualView: View {
 			NormalizedSection {
 				TextField(
 					"CreateStackView.Name",
-					value: $viewModel.stackName.replacing(" ", with: "-"),
-					formatter: ReplacingCharactersFormatter(replacing: " ", with: "-")
+					text: $viewModel.stackName.replacing(" ", with: "-")
 				)
 				.fontDesign(.monospaced)
 				.autocorrectionDisabled()

@@ -21,8 +21,7 @@ extension CreateStackCreatorView.ServiceView {
 				NormalizedSection {
 					TextField(
 						String("my-service"),
-						value: $service.serviceName.replacing(" ", with: "-"),
-						formatter: ReplacingCharactersFormatter(replacing: " ", with: "-")
+						text: $service.serviceName.replacing(" ", with: "-")
 					)
 					.focused($focusedField, equals: .serviceName)
 					.modifier(CreateStackCreatorView.TextFieldViewModifier())
@@ -43,8 +42,7 @@ extension CreateStackCreatorView.ServiceView {
 				NormalizedSection {
 					TextField(
 						String("my-image:tag"),
-						value: $service.image.replacing(" ", with: "-"),
-						formatter: ReplacingCharactersFormatter(replacing: " ", with: "-")
+						text: $service.image.replacing(" ", with: "-")
 					)
 					.focused($focusedField, equals: .image)
 					.modifier(CreateStackCreatorView.TextFieldViewModifier())

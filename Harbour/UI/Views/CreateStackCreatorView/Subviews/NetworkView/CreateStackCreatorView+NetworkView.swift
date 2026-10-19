@@ -142,8 +142,7 @@ private extension CreateStackCreatorView.NetworkView {
 			NormalizedSection {
 				TextField(
 					String("my-network"),
-					value: $name.replacing(" ", with: "-"),
-					formatter: ReplacingCharactersFormatter(replacing: " ", with: "-")
+					text: $name.replacing(" ", with: "-")
 				)
 				.focused($focusedField, equals: .name)
 				.modifier(CreateStackCreatorView.TextFieldViewModifier())

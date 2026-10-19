@@ -241,8 +241,7 @@ private extension CreateStackCreatorView {
 			NormalizedSection {
 				TextField(
 					"CreateStackView.Name",
-					value: $viewModel.stackName.replacing(" ", with: "-"),
-					formatter: ReplacingCharactersFormatter(replacing: " ", with: "-")
+					text: $viewModel.stackName.replacing(" ", with: "-")
 				)
 				.modifier(CreateStackCreatorView.TextFieldViewModifier())
 				.modifier(CreateStackCreatorView.RequiredValueViewModifier(hasValue: !viewModel.stackName.isReallyEmpty))
