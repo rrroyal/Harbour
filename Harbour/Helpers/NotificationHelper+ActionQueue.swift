@@ -23,12 +23,12 @@ extension NotificationHelper {
 		content.threadIdentifier = NotificationIdentifier.actionCompleted
 		content.sound = .default
 		content.userInfo = [UserInfoKey.actionID: snapshot.id.uuidString]
-		content.title = snapshot.descriptor.title
 		switch snapshot.state {
 		case .success:
-			content.body = String(localized: "ActionQueue.Notification.Success Body:\(snapshot.descriptor.subtitle ?? snapshot.descriptor.title)")
+			content.title = snapshot.descriptor.successTitle
 		case .failure(let failure), .interrupted(let failure):
-			content.body = failure.description
+			content.title = snapshot.descriptor.failureTitle
+			content.body = String(localized: "ActionQueue.Notification.Failure Body:\(failure.description)")
 		case .queued, .running:
 			return
 		}

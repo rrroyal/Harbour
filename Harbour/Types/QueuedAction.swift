@@ -112,3 +112,25 @@ extension QueuedAction {
 enum QueuedActionOutput: Equatable, Sendable {
 	case stack(PortainerKit.Stack)
 }
+
+// MARK: - ActionQueue.Descriptor+Titles
+
+extension ActionQueue.Descriptor {
+	var successTitle: String {
+		let name = subtitle ?? title
+		return switch kind {
+		case QueuedAction.Stack.createKind: String(localized: "Indicators.Stack.Create.Success StackName:\(name)")
+		case QueuedAction.Stack.updateKind: String(localized: "Indicators.Stack.Update.Success StackName:\(name)")
+		default: title
+		}
+	}
+
+	var failureTitle: String {
+		let name = subtitle ?? title
+		return switch kind {
+		case QueuedAction.Stack.createKind: String(localized: "CreateStackView.Alert.CreateFailed \(name)")
+		case QueuedAction.Stack.updateKind: String(localized: "CreateStackView.Alert.UpdateFailed \(name)")
+		default: title
+		}
+	}
+}
