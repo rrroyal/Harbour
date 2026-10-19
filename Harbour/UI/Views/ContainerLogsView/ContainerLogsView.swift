@@ -74,7 +74,7 @@ struct ContainerLogsView: View {
 				WithSearchBarModifier(
 					searchText: $viewModel.searchText,
 					isSearchBarVisible: $viewModel.isSearchVisible,
-					isSearchFocused: _isSearchFocused,
+					isSearchFocused: $isSearchFocused,
 					occurenceCount: viewModel.searchOccurences
 				) {
 					Menu {

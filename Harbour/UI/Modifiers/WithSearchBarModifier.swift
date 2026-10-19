@@ -13,7 +13,7 @@ struct WithSearchBarModifier<LeadingIconContent: View>: ViewModifier {
 	@Environment(\.horizontalSizeClass) private var horizontalSizeClass
 	@Binding var searchText: String
 	@Binding var isSearchBarVisible: Bool
-	@FocusState var isSearchFocused: Bool
+	@FocusState.Binding var isSearchFocused: Bool
 	var occurenceCount: Int?
 	var leadingIcon: () -> LeadingIconContent
 	var doneAction: () -> Void
@@ -24,7 +24,7 @@ struct WithSearchBarModifier<LeadingIconContent: View>: ViewModifier {
 	init(
 		searchText: Binding<String>,
 		isSearchBarVisible: Binding<Bool>,
-		isSearchFocused: FocusState<Bool>,
+		isSearchFocused: FocusState<Bool>.Binding,
 		occurenceCount: Int? = nil,
 		@ViewBuilder leadingIcon: @escaping () -> LeadingIconContent = {
 			Image(systemName: SFSymbol.search)
@@ -41,24 +41,21 @@ struct WithSearchBarModifier<LeadingIconContent: View>: ViewModifier {
 	}
 
 	func body(content: Content) -> some View {
-		if horizontalSizeClass == .compact {
-			content
-				.safeAreaInset(edge: .bottom, alignment: .center) {
-					if isSearchBarVisible {
-						SearchBar(searchText: $searchText, isSearchFocused: $isSearchFocused, occurenceCount: occurenceCount, leadingIcon: leadingIcon, doneAction: doneAction)
-							.padding(.top, -outsidePaddingVertical)
-							.transition(.move(edge: .bottom).combined(with: .blurReplace))
-					}
+		// Both containers are always applied, so that a size class change doesn't recreate the wrapped content.
+		content
+			.safeAreaInset(edge: .bottom, alignment: .center) {
+				if horizontalSizeClass == .compact && isSearchBarVisible {
+					SearchBar(searchText: $searchText, isSearchFocused: $isSearchFocused, occurenceCount: occurenceCount, leadingIcon: leadingIcon, doneAction: doneAction)
+						.padding(.top, -outsidePaddingVertical)
+						.transition(.move(edge: .bottom).combined(with: .blurReplace))
 				}
-		} else {
-			content
-				.overlay(alignment: .topTrailing) {
-					if isSearchBarVisible {
-						SearchBar(searchText: $searchText, isSearchFocused: $isSearchFocused, occurenceCount: occurenceCount, leadingIcon: leadingIcon, doneAction: doneAction)
-							.transition(.move(edge: .top).combined(with: .blurReplace))
-					}
+			}
+			.overlay(alignment: .topTrailing) {
+				if horizontalSizeClass != .compact && isSearchBarVisible {
+					SearchBar(searchText: $searchText, isSearchFocused: $isSearchFocused, occurenceCount: occurenceCount, leadingIcon: leadingIcon, doneAction: doneAction)
+						.transition(.move(edge: .top).combined(with: .blurReplace))
 				}
-		}
+			}
 	}
 
 	private struct SearchBar: View {
@@ -91,7 +88,12 @@ struct WithSearchBarModifier<LeadingIconContent: View>: ViewModifier {
 
 				HStack(spacing: 0) {
 					HStack(spacing: 4) {
+						// Grows the clear button's tap target to 44pt on iOS; negative outer padding keeps the layout unchanged.
+						#if os(iOS)
+						let buttonPaddingInside: Double = 14
+						#else
 						let buttonPaddingInside: Double = 8
+						#endif
 
 						if let occurenceCount {
 							Text(verbatim: "\(occurenceCount)")
@@ -111,6 +113,7 @@ struct WithSearchBarModifier<LeadingIconContent: View>: ViewModifier {
 								Image(systemName: SFSymbol.xmark)
 									.symbolVariant(.circle.fill)
 									.padding(buttonPaddingInside)
+									.contentShape(.rect)
 									.accessibilityLabel(Text("Generic.Clear"))
 							}
 							.buttonStyle(.decreasesOnPress)
