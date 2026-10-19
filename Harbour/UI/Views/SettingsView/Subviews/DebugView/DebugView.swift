@@ -27,7 +27,9 @@ struct DebugView: View {
 			BackgroundSection()
 			PersistenceSection()
 			ActionQueueSection()
+			#if DEBUG
 			WidgetsSection()
+			#endif
 			OtherSection()
 		}
 		#if os(iOS)
@@ -53,11 +55,13 @@ private extension DebugView {
 					}
 				}
 
+				#if DEBUG
 				Button("DebugView.ActionQueueSection.MockRequest.Submit") {
 					Task {
 						await appState.actionQueue.submitDebugRequest()
 					}
 				}
+				#endif
 			}
 		}
 	}
@@ -192,8 +196,11 @@ private extension DebugView {
 
 private extension DebugView {
 	struct PersistenceSection: View {
+		#if DEBUG
+		@Environment(PortainerStore.self) private var portainerStore
 		@Environment(\.errorHandler) private var errorHandler
-		@Environment(\.modelContext) private var modelContext
+		@State private var isResetKeychainConfirmationPresented = false
+		#endif
 
 		var body: some View {
 			Section("DebugView.PersistenceSection.Title") {
@@ -203,6 +210,7 @@ private extension DebugView {
 					Text("DebugView.PersistenceSection.UserDefaults")
 				}
 
+				#if DEBUG
 				#if os(iOS)
 				Button("DebugView.PersistenceSection.DeleteUserActivities", role: .destructive) {
 					DebugView.logger.warning("Deleting saved user activities...")
@@ -216,19 +224,30 @@ private extension DebugView {
 				#endif
 
 				Button("DebugView.PersistenceSection.ResetKeychain", role: .destructive) {
-					DebugView.logger.warning("Resetting Keychain...")
-					Haptics.generateIfEnabled(.heavy)
-					do {
-						let urls = try Keychain.shared.getSavedURLs()
-						for url in urls {
-							try Keychain.shared.removeContent(for: url)
-						}
-						DebugView.logger.notice("Keychain has been reset!")
-					} catch {
-						errorHandler(error)
-					}
+					Haptics.generateIfEnabled(.warning)
+					isResetKeychainConfirmationPresented = true
 				}
 				.tint(.red)
+				.confirmationDialog(
+					"Generic.AreYouSure",
+					isPresented: $isResetKeychainConfirmationPresented,
+					titleVisibility: .visible
+				) {
+					Button("DebugView.PersistenceSection.ResetKeychain", role: .destructive) {
+						DebugView.logger.warning("Resetting Keychain...")
+						Haptics.generateIfEnabled(.heavy)
+						do {
+							let urls = try Keychain.shared.getSavedURLs()
+							for url in urls {
+								try Keychain.shared.removeContent(for: url)
+							}
+							DebugView.logger.notice("Keychain has been reset!")
+						} catch {
+							errorHandler(error)
+						}
+					}
+					.tint(.red)
+				}
 
 				Button("DebugView.PersistenceSection.ResetSpotlight", role: .destructive) {
 					DebugView.logger.warning("Resetting Spotlight...")
@@ -247,10 +266,15 @@ private extension DebugView {
 					DebugView.logger.warning("Resetting SwiftData...")
 					Haptics.generateIfEnabled(.heavy)
 
+					guard let modelContext = portainerStore.modelActor?.modelContext else {
+						DebugView.logger.error("Failed to reset SwiftData: no model container")
+						return
+					}
 					modelContext.container.deleteAllData()
 					DebugView.logger.notice("SwiftData has been reset!")
 				}
 				.tint(.red)
+				#endif
 			}
 		}
 	}
@@ -258,6 +282,7 @@ private extension DebugView {
 
 // MARK: - DebugView+WidgetsSection
 
+#if DEBUG
 private extension DebugView {
 	struct WidgetsSection: View {
 		var body: some View {
@@ -271,6 +296,7 @@ private extension DebugView {
 		}
 	}
 }
+#endif
 
 // MARK: - DebugView+OtherSection
 

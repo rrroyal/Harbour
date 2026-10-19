@@ -39,6 +39,7 @@ extension DebugView {
 					.textSelection(.enabled)
 					.font(.callout)
 					.fontDesign(.monospaced)
+					#if DEBUG
 					.swipeActions(edge: .trailing) {
 						Button(role: .destructive) {
 							Haptics.generateIfEnabled(.heavy)
@@ -48,6 +49,7 @@ extension DebugView {
 						}
 						.tint(.red)
 					}
+					#endif
 				}
 			}
 			.searchable(text: $searchText)
