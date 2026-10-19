@@ -48,6 +48,14 @@ extension CreateStackCreatorView {
 		@ObservationIgnored
 		private var hiddenNetworkNames: Set<String> = []
 
+		/// Whether ``baseStackFileContent`` has comments or anchors, which are lost when it's changed.
+		@ObservationIgnored
+		private var baseLosesFormatting = false
+
+		/// Pull image option of a submission waiting for confirming that comments and anchors will be lost.
+		var formattingLossConfirmationPullImage: Bool?
+		var isFormattingLossConfirmed = false
+
 		init(portainerStore: PortainerStore) {
 			self.portainerStore = portainerStore
 		}
@@ -171,7 +179,7 @@ extension CreateStackCreatorView {
 			// The generated stack file contains everything the creator doesn't support - use it as a base
 			baseStackFileContent = draft.stackFileContent
 			renames = .init()
-			setHiddenNames(from: try? ComposeDocument(yaml: draft.stackFileContent))
+			setBaseDocument(try? ComposeDocument(yaml: draft.stackFileContent))
 		}
 
 		/// Fetches the stack file of the edited stack, and loads its services and networks.
@@ -205,12 +213,18 @@ extension CreateStackCreatorView {
 			services = document.services
 			networks = document.networks
 			renames = .init()
-			setHiddenNames(from: document)
+			setBaseDocument(document)
 		}
 
-		private func setHiddenNames(from document: ComposeDocument?) {
+		private func setBaseDocument(_ document: ComposeDocument?) {
 			hiddenServiceNames = document.map { $0.serviceNames.subtracting($0.services.map(\.serviceName)) } ?? []
 			hiddenNetworkNames = document.map { $0.networkNames.subtracting($0.networks.map(\.name)) } ?? []
+			baseLosesFormatting = document?.losesFormatting ?? false
+		}
+
+		/// Whether saving `stackFileContent` loses comments or anchors of ``baseStackFileContent``.
+		func losesFormatting(saving stackFileContent: String) -> Bool {
+			baseLosesFormatting && stackFileContent != baseStackFileContent
 		}
 
 		/// Generates the stack file, applying changes to ``baseStackFileContent`` (if available).

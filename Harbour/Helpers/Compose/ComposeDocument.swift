@@ -14,8 +14,9 @@ import Yams
 /// A Docker Compose document, backed by a YAML node tree.
 ///
 /// Only a subset of the Compose specification is exposed as ``services`` and ``networks``.
-/// When serializing, the original node tree is patched in place - only the parts that were changed are rewritten,
-/// so everything the app doesn't support (and any formatting of unchanged values) is preserved.
+/// When serializing, the original node tree is patched - everything the app doesn't support is kept,
+/// but the whole document is rewritten: comments and anchors are removed, aliases are replaced with copies
+/// of the anchored values, and flow collections (`[a, b]`) become block collections. See ``losesFormatting``.
 struct ComposeDocument {
 	typealias Service = CreateStackCreatorView.ViewModel.Service
 	typealias Network = CreateStackCreatorView.ViewModel.Network
@@ -85,6 +86,22 @@ struct ComposeDocument {
 	private static func keys(of node: Node?) -> Set<String> {
 		guard case .mapping(let mapping) = node else { return [] }
 		return Set(mapping.compactMap(\.key.scalarString))
+	}
+}
+
+// MARK: - ComposeDocument+Formatting
+
+extension ComposeDocument {
+	/// Whether the original YAML likely has comments, anchors or aliases, which are lost when the document is changed.
+	///
+	/// shortcut: a line-based heuristic that doesn't parse quoted strings, so values like `"a #b"` or `"*x"` also count,
+	/// which only causes an unnecessary warning - use the parser's events if that gets annoying.
+	var losesFormatting: Bool {
+		originalYAML?.split(whereSeparator: \.isNewline).contains { line in
+			line.drop { $0 == " " || $0 == "\t" }.hasPrefix("#") ||
+			line.contains(" #") ||
+			line.contains(/(?:^|[\s:\[{,])[&*][A-Za-z0-9_]/)
+		} ?? false
 	}
 }
 

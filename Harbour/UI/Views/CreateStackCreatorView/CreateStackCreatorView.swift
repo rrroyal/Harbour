@@ -133,6 +133,27 @@ struct CreateStackCreatorView: View {
 		} message: { error in
 			Text(error.localizedDescription)
 		}
+		.alert(
+			"CreateStackCreatorView.Alert.FormattingLoss.Title",
+			isPresented: .init(
+				get: { viewModel.formattingLossConfirmationPullImage != nil },
+				set: { if !$0 { viewModel.formattingLossConfirmationPullImage = nil } }
+			),
+			presenting: viewModel.formattingLossConfirmationPullImage
+		) { pullImage in
+			Button("CreateStackCreatorView.Alert.FormattingLoss.SaveAnyway") {
+				viewModel.isFormattingLossConfirmed = true
+				submitStack(pullImage: pullImage)
+			}
+
+			if let onEditStackFile {
+				Button("CreateStackCreatorView.EditStackFile", action: onEditStackFile)
+			}
+
+			Button("Generic.Cancel", role: .cancel) { }
+		} message: { _ in
+			Text("CreateStackCreatorView.Alert.FormattingLoss.Message")
+		}
 		.environment(viewModel)
 		.navigationTitle(viewModel.shouldCreateNewStack ? "CreateStackView.Title.Create" : "CreateStackView.Title.Update")
 		.animation(.default, value: viewModel.isSubmitting)
@@ -430,12 +451,18 @@ private extension CreateStackCreatorView {
 			Haptics.generateIfEnabled(.light)
 
 			let draft: QueuedAction.Stack.Creator
+			let pullImage = pullImage ?? viewModel.pullImage
 			do {
-				guard let actionDraft = try viewModel.actionDraft(pullImage: pullImage ?? viewModel.pullImage) else { return }
+				guard let actionDraft = try viewModel.actionDraft(pullImage: pullImage) else { return }
 				draft = actionDraft
 			} catch {
 				Haptics.generateIfEnabled(.error)
 				viewModel.createStackError = error
+				return
+			}
+
+			if !viewModel.isFormattingLossConfirmed && viewModel.losesFormatting(saving: draft.stackFileContent) {
+				viewModel.formattingLossConfirmationPullImage = pullImage
 				return
 			}
 

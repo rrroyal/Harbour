@@ -410,6 +410,20 @@ struct ComposeDocumentTests {
 		#expect(environment.value(forKey: "PASSTHROUGH")?.scalarString == "set")
 	}
 
+	@Test(
+		"Detects formatting lost when saving",
+		arguments: [
+			("services:\n  app:\n    image: alpine", false),
+			("# Stack\nservices:\n  app:\n    image: alpine", true),
+			("services:\n  app:\n    image: alpine # pinned later", true),
+			("services:\n  app:\n    image: alpine\n    command: ls *.txt\n    environment:\n      URL: http://host/#a", false),
+			(ComposeFixtures.full, true)
+		] as [(String, Bool)]
+	)
+	func detectsFormattingLoss(yaml: String, expected: Bool) throws {
+		#expect(try ComposeDocument(yaml: yaml).losesFormatting == expected)
+	}
+
 	@Test("Lists names of hidden services and networks")
 	func listsHiddenNames() throws {
 		let document = try ComposeDocument(yaml: ComposeFixtures.full)
