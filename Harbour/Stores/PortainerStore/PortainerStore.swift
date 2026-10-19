@@ -218,6 +218,7 @@ extension PortainerStore {
 	}
 
 	func setEndpoints(_ endpoints: [Endpoint]?) {
+		let previousEndpointID = selectedEndpoint?.id
 		self.endpoints = endpoints ?? []
 
 		if let endpoints {
@@ -232,6 +233,10 @@ extension PortainerStore {
 		}
 
 		storeEndpoints(endpoints)
+
+		if let selectedEndpoint, selectedEndpoint.id != previousEndpointID {
+			refreshContainers()
+		}
 	}
 
 	func setContainers(_ containers: [Container]?) {

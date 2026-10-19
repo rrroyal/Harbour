@@ -86,9 +86,6 @@ extension SetupView {
 						portainerStore.preferences.selectedServer = url
 
 						portainerStore.setEndpoints(endpoints)
-						if portainerStore.selectedEndpoint != nil {
-							portainerStore.refreshContainers()
-						}
 					}
 
 					Haptics.generateIfEnabled(.success)
