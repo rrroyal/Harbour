@@ -30,18 +30,18 @@ extension ContainerStatusWidget {
 		var body: some View {
 			VStack(spacing: 0) {
 				HStack {
-					stateHeadline
+					StateHeadline(title: (container?.state ?? Container.State?.none).title, accentStyle: statusAccentStyle, isAccentable: isAccentable, minimumScaleFactor: minimumScaleFactor)
 					Spacer()
-					stateIcon
+					StateIcon(accentStyle: statusAccentStyle, isAccentable: isAccentable, size: circleSize)
 				}
 
-				dateLabel
+				DateLabel(date: entry.date)
 
 				Spacer()
 
 				Group {
-					nameLabel
-					statusLabel
+					NameLabel(displayName: container?.displayName ?? intentContainer.name)
+					StatusLabel(status: container?.status, placeholder: statusPlaceholder)
 				}
 				.multilineTextAlignment(.leading)
 				.minimumScaleFactor(minimumScaleFactor)
@@ -58,9 +58,14 @@ extension ContainerStatusWidget {
 // MARK: - Subviews
 
 private extension ContainerStatusWidget.ContainerView {
-	@ViewBuilder
-	var stateHeadline: some View {
-		Text(verbatim: (container?.state ?? Container.State?.none).title)
+	struct StateHeadline: View {
+		let title: String
+		let accentStyle: AnyShapeStyle
+		let isAccentable: Bool
+		let minimumScaleFactor: Double
+
+		var body: some View {
+			Text(verbatim: title)
 			#if os(macOS)
 			.font(.body)
 			.fontWeight(.medium)
@@ -69,46 +74,49 @@ private extension ContainerStatusWidget.ContainerView {
 			.fontWeight(.medium)
 			#endif
 			.minimumScaleFactor(minimumScaleFactor)
-			.foregroundStyle(statusAccentStyle)
+				.foregroundStyle(accentStyle)
 			.widgetAccentable(isAccentable)
 			.contentTransition(.numericText())
-	}
-
-	@ViewBuilder
-	var stateIcon: some View {
-		Circle()
-			.fill(statusAccentStyle)
-			.frame(width: circleSize, height: circleSize)
-			.widgetAccentable(isAccentable)
-	}
-
-	@ViewBuilder
-	var dateLabel: some View {
-		Group {
-//			if redactionReasons.isEmpty {
-//				Text(entry.date, style: .relative)
-//			} else {
-//				Text(entry.date.formatted(.relative(presentation: .numeric, unitsStyle: .narrow)))
-//			}
-			Text(.currentDate, format: .reference(to: entry.date, allowedFields: [.day, .hour, .minute], maxFieldCount: 1))
 		}
-		#if os(macOS)
-		.font(.subheadline)
-		.fontWeight(.regular)
-		#else
-		.font(.caption2)
-		.fontWeight(.medium)
-		#endif
-		.foregroundStyle(.tertiary)
-		.contentTransition(.numericText())
-		.transition(.blurReplace)
-		.id("DateLabel.\(entry.date.timeIntervalSince1970)")
 	}
 
-	@ViewBuilder
-	var nameLabel: some View {
-		let displayName = container?.displayName ?? intentContainer.name
-		Text(verbatim: displayName ?? String(localized: "Generic.Unknown"))
+	struct StateIcon: View {
+		let accentStyle: AnyShapeStyle
+		let isAccentable: Bool
+		let size: Double
+
+		var body: some View {
+			Circle()
+				.fill(accentStyle)
+				.frame(width: size, height: size)
+				.widgetAccentable(isAccentable)
+		}
+	}
+
+	struct DateLabel: View {
+		let date: Date
+
+		var body: some View {
+			Text(.currentDate, format: .reference(to: date, allowedFields: [.day, .hour, .minute], maxFieldCount: 1))
+				#if os(macOS)
+				.font(.subheadline)
+				.fontWeight(.regular)
+				#else
+				.font(.caption2)
+				.fontWeight(.medium)
+				#endif
+				.foregroundStyle(.tertiary)
+				.contentTransition(.numericText())
+				.transition(.blurReplace)
+				.id("DateLabel.\(date.timeIntervalSince1970)")
+		}
+	}
+
+	struct NameLabel: View {
+		let displayName: String?
+
+		var body: some View {
+			Text(verbatim: displayName ?? String(localized: "Generic.Unknown"))
 			#if os(macOS)
 			.font(.title2)
 			.fontWeight(.medium)
@@ -118,11 +126,15 @@ private extension ContainerStatusWidget.ContainerView {
 			#endif
 			.foregroundStyle(displayName != nil ? .primary : .secondary)
 			.lineLimit(2)
+		}
 	}
 
-	@ViewBuilder
-	var statusLabel: some View {
-		Text(verbatim: container?.status ?? statusPlaceholder)
+	struct StatusLabel: View {
+		let status: String?
+		let placeholder: String
+
+		var body: some View {
+			Text(verbatim: status ?? placeholder)
 			#if os(macOS)
 			.font(.body)
 			.fontWeight(.regular)
@@ -130,9 +142,10 @@ private extension ContainerStatusWidget.ContainerView {
 			.font(.subheadline)
 			.fontWeight(.medium)
 			#endif
-			.foregroundStyle(container?.status != nil ? .secondary : .tertiary)
+			.foregroundStyle(status != nil ? .secondary : .tertiary)
 			.lineLimit(2)
 			.contentTransition(.numericText())
+		}
 	}
 }
 
