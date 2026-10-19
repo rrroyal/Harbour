@@ -10,11 +10,11 @@ import CommonHaptics
 import SwiftUI
 
 extension Binding where Value: Sendable {
-	func withHaptics(_ haptic: Haptics.HapticStyle = .selectionChanged) -> Self {
+	func withHaptics() -> Self {
 		.init {
 			self.wrappedValue
 		} set: { newValue in
-			Haptics.generateIfEnabled(haptic)
+			Haptics.generateIfEnabled(.selectionChanged)
 			self.wrappedValue = newValue
 		}
 	}
@@ -32,16 +32,6 @@ extension Binding where Value: Sendable {
 	}
 }
 
-extension Binding<Bool> {
-	func and(_ condition: @escaping @autoclosure @Sendable () -> Bool) -> Self {
-		.init {
-			self.wrappedValue && condition()
-		} set: {
-			self.wrappedValue = $0
-		}
-	}
-}
-
 extension Binding<String> {
 	/// Returns a binding that replaces every occurrence of `character` with `replacement` as the user types.
 	func replacing(_ character: Character, with replacement: Character) -> Self {
@@ -49,15 +39,6 @@ extension Binding<String> {
 			self.wrappedValue
 		} set: {
 			self.wrappedValue = $0.replacingOccurrences(of: String(character), with: String(replacement))
-		}
-	}
-
-	/// Returns a binding that trims characters in the specified set from the beginning and end of the string as the user types.
-	func trimmingCharacters(in set: CharacterSet) -> Self {
-		.init {
-			self.wrappedValue
-		} set: {
-			self.wrappedValue = $0.trimmingCharacters(in: set)
 		}
 	}
 }
