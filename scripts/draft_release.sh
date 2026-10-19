@@ -93,19 +93,19 @@ REPO_NAME="$(gh repo view --json nameWithOwner -t '{{ .nameWithOwner }}')"
 cd "$PREVIOUS_WORKDIR"
 
 REPO_URL="https://github.com/${REPO_NAME}"
-PBXPROJ="$REPO_ROOT/Harbour.xcodeproj/project.pbxproj"
+XCPROJ="$REPO_ROOT/Harbour.xcodeproj/project.xcproj"
 
 # Resolve version and build number
 if [[ -n "$VERSION_FLAG" ]]; then
 	VERSION="$VERSION_FLAG"
 else
-	VERSION=$(grep -m1 'MARKETING_VERSION' "$PBXPROJ" | sed 's/.*= //;s/;//;s/ //')
+	VERSION=$(grep -m1 '"MARKETING_VERSION"' "$XCPROJ" | sed -E 's/.*"MARKETING_VERSION": *"([^"]*)".*/\1/')
 fi
 
 if [[ -n "$BUILD_FLAG" ]]; then
 	BUILD="$BUILD_FLAG"
 else
-	BUILD=$(grep -m1 'CURRENT_PROJECT_VERSION' "$PBXPROJ" | sed 's/.*= //;s/;//;s/ //')
+	BUILD=$(grep -m1 '"CURRENT_PROJECT_VERSION"' "$XCPROJ" | sed -E 's/.*"CURRENT_PROJECT_VERSION": *"([^"]*)".*/\1/')
 fi
 
 TAG="v${VERSION}"
