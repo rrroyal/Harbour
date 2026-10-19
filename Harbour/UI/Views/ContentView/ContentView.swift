@@ -194,6 +194,9 @@ private extension ContentView {
 	struct SceneEventsModifier: ViewModifier {
 		@Environment(AppState.self) private var appState
 		@Environment(\.scenePhase) private var scenePhase
+		#if os(macOS)
+		@Environment(\.openSettings) private var openSettings
+		#endif
 		let sceneDelegate: SceneDelegate
 
 		func body(content: Content) -> some View {
@@ -205,6 +208,14 @@ private extension ContentView {
 					sceneDelegate.onActionQueueSnapshotsChange(from: $0, to: $1)
 				}
 				.onChange(of: scenePhase, initial: true, sceneDelegate.onScenePhaseChange)
+				#if os(macOS)
+				// There's no settings sheet on macOS; open the Settings window instead.
+				.onChange(of: sceneDelegate.isSettingsSheetPresented) { _, isPresented in
+					guard isPresented else { return }
+					sceneDelegate.isSettingsSheetPresented = false
+					openSettings()
+				}
+				#endif
 		}
 	}
 }

@@ -55,6 +55,14 @@ extension SceneDelegate: DeeplinkHandlable {
 			return
 		}
 
+		#if os(macOS)
+		// Settings open in their own window (see `ContentView`), so this window's sheets can stay.
+		if destination.host == .settings {
+			isSettingsSheetPresented = true
+			return
+		}
+		#endif
+
 		resetSheets()
 
 		// swiftlint:disable force_cast
