@@ -10,47 +10,24 @@ import SwiftUI
 
 // MARK: - DelayedView
 
+/// Shows its content only after `isVisible` has stayed `true` for a second.
 struct DelayedView<Content: View>: View {
 	var isVisible: Bool
-	var delay: Duration = .seconds(1)
 	@ViewBuilder let content: Content
 
 	@State private var isVisibleAfterDelay = false
-	@State private var task: Task<Void, Never>?
 
 	var body: some View {
-		if isVisible && !isVisibleAfterDelay {
-			// swiftlint:disable:next redundant_discardable_let
-			let _ = setupTask()
-		}
-
-		if isVisible && isVisibleAfterDelay {
-			content
-				.onDisappear {
-					isVisibleAfterDelay = false
-					task?.cancel()
-				}
-		}
-	}
-}
-
-// MARK: - DelayedView+Private
-
-private extension DelayedView {
-	func setupTask() {
-		// I wonder when will it break
-		DispatchQueue.main.async {
-			self.isVisibleAfterDelay = false
-			self.task?.cancel()
-			self.task = Task {
-				try? await Task.sleep(for: delay)
-				guard isVisible && !Task.isCancelled else {
-					self.task = nil
-					return
-				}
-
-				self.isVisibleAfterDelay = true
+		ZStack {
+			if isVisible && isVisibleAfterDelay {
+				content
 			}
+		}
+		.task(id: isVisible) {
+			isVisibleAfterDelay = false
+			guard isVisible else { return }
+			try? await Task.sleep(for: .seconds(1))
+			isVisibleAfterDelay = !Task.isCancelled
 		}
 	}
 }
