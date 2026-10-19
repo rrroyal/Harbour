@@ -78,9 +78,12 @@ extension SettingsView {
 
 extension SettingsView.ViewModel: ErrorHandling {
 	func handleError(_ error: Error, showIndicator: Bool) {
-		if !error.isCancellationError {
-			Haptics.generateIfEnabled(.error)
+		guard !error.isCancellationError else {
+			logger.debug("Cancelled error: \(error.localizedDescription, privacy: .public)")
+			return
 		}
+
+		Haptics.generateIfEnabled(.error)
 		logger.error("\(error.localizedDescription, privacy: .public)")
 
 		if showIndicator {
