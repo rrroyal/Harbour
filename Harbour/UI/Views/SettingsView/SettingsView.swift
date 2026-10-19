@@ -15,17 +15,13 @@ import SwiftUI
 struct SettingsView: View {
 	static let id: String = "\(SettingsView.self)"
 
-	#if os(iOS)
-	@Environment(SceneDelegate.self) private var sceneDelegate
-	#elseif os(macOS)
+	#if os(macOS)
 	@State private var sceneDelegate = SceneDelegate()
-	#endif
-	@Environment(PortainerStore.self) private var portainerStore
 	@Environment(AppState.self) private var appState
 	@EnvironmentObject private var preferences: Preferences
 	@Environment(\.scenePhase) private var scenePhase
-	@Environment(\.dismiss) private var dismiss
-	@Environment(\.errorHandler) private var errorHandler
+	#endif
+	@Environment(PortainerStore.self) private var portainerStore
 	@State private var viewModel: ViewModel
 
 	init(portainerStore: PortainerStore, appState: AppState) {
@@ -105,6 +101,9 @@ struct SettingsView: View {
 			if let newURL {
 				viewModel.presentIndicator(.serverSwitched(newURL))
 			}
+		}
+		.task {
+			viewModel.refreshServers()
 		}
 		#if os(macOS)
 		.task {

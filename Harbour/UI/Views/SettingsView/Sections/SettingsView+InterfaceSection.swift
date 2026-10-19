@@ -12,9 +12,7 @@ import TipKit
 
 extension SettingsView {
 	struct InterfaceSection: View {
-		@Environment(SceneDelegate.self) private var sceneDelegate
 		@EnvironmentObject private var preferences: Preferences
-		@Environment(SettingsView.ViewModel.self) var viewModel
 
 		var body: some View {
 			#if os(iOS) || targetEnvironment(macCatalyst)

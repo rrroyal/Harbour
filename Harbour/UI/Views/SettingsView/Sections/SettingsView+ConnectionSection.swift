@@ -15,9 +15,6 @@ import SwiftUI
 
 extension SettingsView {
 	struct ConnectionSection: View {
-		@EnvironmentObject private var preferences: Preferences
-		@Environment(SettingsView.ViewModel.self) var viewModel
-
 		var body: some View {
 			NormalizedSection {
 				ConnectionMenu()
@@ -108,7 +105,6 @@ private extension SettingsView.ConnectionSection {
 	struct URLMenu: View {
 		@Environment(SettingsView.ViewModel.self) private var viewModel
 		@Environment(\.errorHandler) private var errorHandler
-		@Environment(\.presentIndicator) private var presentIndicator
 		var url: URL
 
 		private var isActive: Bool {

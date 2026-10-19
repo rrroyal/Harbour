@@ -72,7 +72,6 @@ private extension DebugView {
 private extension DebugView {
 	struct PortainerInfoSection: View {
 		@Environment(PortainerStore.self) private var portainerStore
-		@Environment(\.errorHandler) private var errorHandler
 		@State private var portainerSystemStatus: SystemStatus?
 		@State private var portainerSystemVersion: SystemVersion?
 
@@ -162,7 +161,6 @@ private extension DebugView {
 private extension DebugView {
 	struct BackgroundSection: View {
 		@Environment(AppState.self) private var appState
-		@Environment(\.errorHandler) private var errorHandler
 		@EnvironmentObject private var preferences: Preferences
 
 		private var lastBackgroundRefreshDateString: String? {

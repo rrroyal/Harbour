@@ -34,7 +34,7 @@ extension SettingsView {
 
 		var isSetupSheetPresented = false
 		var isNegraSheetPresented = false
-		var serverURLs: [URL]
+		var serverURLs: [URL] = []
 
 		var activeURL: URL?
 
@@ -44,7 +44,6 @@ extension SettingsView {
 		init(portainerStore: PortainerStore, appState: AppState) {
 			self.portainerStore = portainerStore
 			self.appState = appState
-			serverURLs = portainerStore.savedURLs
 			activeURL = portainerStore.serverURL
 		}
 
