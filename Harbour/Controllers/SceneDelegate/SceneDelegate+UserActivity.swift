@@ -151,8 +151,12 @@ extension SceneDelegate {
 			case NotificationHelper.NotificationIdentifier.actionCompleted:
 				let userInfo = response.notification.request.content.userInfo
 				guard let actionIDString = userInfo[NotificationHelper.UserInfoKey.actionID] as? String,
-					  let actionID = UUID(uuidString: actionIDString),
-					  let snapshot = appState.actionSnapshot(id: actionID) else { continue }
+					  let actionID = UUID(uuidString: actionIDString) else { continue }
+				// Actions are kept in memory only - they're gone after a relaunch
+				guard let snapshot = appState.actionSnapshot(id: actionID) else {
+					handleError(ActionRoutingError.actionUnavailable)
+					continue
+				}
 				switch snapshot.state {
 				case .success:
 					openCompletedAction(snapshot)

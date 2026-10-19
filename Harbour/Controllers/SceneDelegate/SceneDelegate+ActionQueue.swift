@@ -132,15 +132,17 @@ extension SceneDelegate {
 	}
 }
 
-private extension SceneDelegate {
+extension SceneDelegate {
 	enum ActionRoutingError: LocalizedError {
 		case missingRecoveryData
 		case missingResult
+		case actionUnavailable
 
 		var errorDescription: String? {
 			switch self {
 			case .missingRecoveryData: String(localized: "ActionQueue.Error.MissingRecoveryData")
 			case .missingResult: String(localized: "ActionQueue.Error.MissingResult")
+			case .actionUnavailable: String(localized: "ActionQueue.Error.ActionUnavailable")
 			}
 		}
 	}

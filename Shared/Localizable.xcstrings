@@ -189,6 +189,16 @@
         }
       }
     },
+    "ActionQueue.Error.ActionUnavailable" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This action is no longer available."
+          }
+        }
+      }
+    },
     "ActionQueue.Error.Cancelled" : {
       "localizations" : {
         "en" : {
