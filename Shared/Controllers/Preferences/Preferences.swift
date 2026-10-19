@@ -113,9 +113,8 @@ private extension Preferences {
 				}
 			}
 		} else {
-			// Remove background refreshes and pending notifications
+			// Notifications are delivered immediately, so there's nothing pending to remove
 			BGTaskScheduler.shared.cancel(taskRequestWithIdentifier: BackgroundHelper.TaskIdentifier.backgroundRefresh)
-			UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [NotificationHelper.NotificationIdentifier.containersChanged])
 		}
 	}
 	#endif
