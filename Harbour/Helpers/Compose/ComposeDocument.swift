@@ -1,0 +1,157 @@
+//
+//  ComposeDocument.swift
+//  Harbour
+//
+//  Created by royal on 19/10/2026.
+//  Copyright © 2026 shameful. All rights reserved.
+//
+
+import Foundation
+import Yams
+
+// MARK: - ComposeDocument
+
+/// A Docker Compose document, backed by a YAML node tree.
+///
+/// Only a subset of the Compose specification is exposed as ``services`` and ``networks``.
+/// When serializing, the original node tree is patched in place - only the parts that were changed are rewritten,
+/// so everything the app doesn't support (and any formatting of unchanged values) is preserved.
+struct ComposeDocument {
+	typealias Service = CreateStackCreatorView.ViewModel.Service
+	typealias Network = CreateStackCreatorView.ViewModel.Network
+
+	/// The original YAML string this document was created from.
+	let originalYAML: String?
+
+	/// Root mapping of the document.
+	private(set) var root: Node.Mapping
+
+	/// Top-level networks that can be represented by ``Network``.
+	let networks: [Network]
+
+	/// Services that can be represented by ``Service``.
+	let services: [Service]
+
+	/// Creates an empty document.
+	init() {
+		self.originalYAML = nil
+		self.root = Node.Mapping([])
+		self.networks = []
+		self.services = []
+	}
+
+	/// Creates a document by parsing the provided YAML string.
+	init(yaml: String) throws {
+		let root: Node.Mapping
+		do {
+			switch try Yams.compose(yaml: yaml) {
+			case .some(.mapping(let mapping)):
+				root = mapping
+			case .none:
+				root = Node.Mapping([])
+			case .some(let node) where node.isNullNode:
+				root = Node.Mapping([])
+			case .some:
+				throw Error.invalidDocument
+			}
+		} catch let error as Error {
+			throw error
+		} catch {
+			throw Error.invalidYAML(error)
+		}
+
+		if let servicesNode = root.value(forKey: Key.services), !servicesNode.isNullNode, servicesNode.mapping == nil {
+			throw Error.invalidServices
+		}
+
+		let networks = Self.parseNetworks(root.value(forKey: Key.networks))
+
+		self.originalYAML = yaml
+		self.root = root
+		self.networks = networks
+		self.services = Self.parseServices(root.value(forKey: Key.services), declaredNetworks: networks)
+	}
+}
+
+// MARK: - ComposeDocument+Serialization
+
+extension ComposeDocument {
+	/// Returns the YAML representation of this document, with the provided services and networks applied.
+	///
+	/// - Parameters:
+	///   - services: Services to apply.
+	///   - networks: Top-level networks to apply.
+	///   - renamedServices: Renamed services, keyed by their new name, with their original name as values.
+	func yaml(
+		services newServices: [Service],
+		networks newNetworks: [Network],
+		renamedServices: [String: String] = [:]
+	) throws -> String {
+		if let originalYAML, newServices == services, newNetworks == networks, renamedServices.isEmpty {
+			return originalYAML
+		}
+
+		var root = root
+		root.setValue(
+			patchedServices(newServices, renamedServices: renamedServices),
+			forKey: Key.services
+		)
+		root.setValue(
+			patchedNetworks(newNetworks),
+			forKey: Key.networks
+		)
+
+		return try Yams.serialize(
+			node: .mapping(root),
+			indent: 2,
+			width: -1,
+			allowUnicode: true
+		)
+	}
+}
+
+// MARK: - ComposeDocument+Error
+
+extension ComposeDocument {
+	enum Error: LocalizedError {
+		case invalidYAML(Swift.Error)
+		case invalidDocument
+		case invalidServices
+
+		var errorDescription: String? {
+			switch self {
+			case .invalidYAML(let error):
+				String(localized: "ComposeDocument.Error.InvalidYAML \(String(describing: error))")
+			case .invalidDocument:
+				String(localized: "ComposeDocument.Error.InvalidDocument")
+			case .invalidServices:
+				String(localized: "ComposeDocument.Error.InvalidServices")
+			}
+		}
+	}
+}
+
+// MARK: - ComposeDocument+Key
+
+extension ComposeDocument {
+	enum Key {
+		static let services = "services"
+		static let networks = "networks"
+
+		static let image = "image"
+		static let containerName = "container_name"
+		static let networkMode = "network_mode"
+		static let restart = "restart"
+		static let environment = "environment"
+		static let labels = "labels"
+		static let volumes = "volumes"
+		static let ports = "ports"
+
+		static let external = "external"
+
+		static let source = "source"
+		static let target = "target"
+		static let published = "published"
+		static let `protocol` = "protocol"
+	}
+}
