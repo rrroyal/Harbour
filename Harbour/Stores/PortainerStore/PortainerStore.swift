@@ -129,7 +129,6 @@ public extension PortainerStore {
 
 		let token = try? (token ?? keychain.getString(for: url))
 		portainer = portainer.configured(serverURL: url, token: token)
-		preferences.selectedServer = serverURL
 
 		if let token, saveToken {
 			do {
@@ -148,6 +147,7 @@ public extension PortainerStore {
 	func setupWithStored() {
 		if let (url, token) = getStoredCredentials() {
 			setup(url: url, token: token, saveToken: false)
+			preferences.selectedServer = url
 		}
 	}
 
@@ -157,8 +157,8 @@ public extension PortainerStore {
 		logger.notice("Switching to \"\(serverURL.absoluteString, privacy: .public)\"")
 
 		reset()
-		setup(url: serverURL, saveToken: false)
 
+		setup(url: serverURL, saveToken: false)
 		preferences.selectedServer = serverURL
 
 		logger.info("Switched successfully!")
