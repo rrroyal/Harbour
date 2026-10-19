@@ -11,8 +11,10 @@ import SwiftUI
 
 extension Indicator {
 	init(error: Error) {
-		let title = (error as? LocalizedError)?.failureReason ?? String(localized: "Indicators.Error")
-		let subtitle = error.localizedDescription
+		let title = String(localized: "Indicators.Error")
+		let subtitle = [error.localizedDescription, (error as? LocalizedError)?.failureReason]
+			.compactMap { $0?.isEmpty == false ? $0 : nil }
+			.joined(separator: "\n")
 
 		self.init(
 			id: "Error.\(title.hashValue).\(subtitle.hashValue)",

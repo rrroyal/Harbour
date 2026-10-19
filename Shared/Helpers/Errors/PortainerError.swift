@@ -36,8 +36,8 @@ extension PortainerError: LocalizedError {
 			String(localized: "Error.Portainer.NoServer.ErrorDescription")
 		case .noSelectedEndpoint:
 			String(localized: "Error.Portainer.NoSelectedEndpoint.ErrorDescription")
-		case .containerNotFound(let containerID):
-			String(localized: "Error.Portainer.ContainerNotFound ID:\(containerID)")
+		case .containerNotFound:
+			String(localized: "Error.Portainer.ContainerNotFound")
 		}
 	}
 
