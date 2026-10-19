@@ -36,10 +36,6 @@ extension ContainerDetailsView {
 			viewState.value
 		}
 
-		var isStatusProgressViewVisible: Bool {
-			!scrollViewIsRefreshing && viewState.showAdditionalLoadingView
-		}
-
 		init(navigationItem: ContainerDetailsView.NavigationItem, portainerStore: PortainerStore) {
 			self.navigationItem = navigationItem
 			self.portainerStore = portainerStore

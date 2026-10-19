@@ -17,14 +17,6 @@ extension SettingsView {
 
 		var body: some View {
 			NormalizedSection {
-//				ToggleOption(
-//					"SettingsView.Portainer.ContainerRemoveForce.Title",
-//					description: "SettingsView.Portainer.ContainerRemoveForce.Description",
-//					iconSymbolName: SFSymbol.remove,
-//					isOn: $preferences.containerRemoveForce
-//				)
-//				.id(SettingsView.ViewID.portainerContainerRemoveForce)
-
 				ToggleOption(
 					"SettingsView.Portainer.ContainerRemoveVolumes.Title",
 					description: "SettingsView.Portainer.ContainerRemoveVolumes.Description",

@@ -75,10 +75,6 @@ public final class Preferences: ObservableObject, @unchecked Sendable {
 	@AppStorage("ContainerLogsView.SeparateLines", store: Preferences.userDefaults)
 	public var clSeparateLines = true
 
-	/// When removing containers, should they be force-removed?
-	@AppStorage("ContainerRemove.Force", store: Preferences.userDefaults)
-	public var containerRemoveForce = false
-
 	/// When removing containers, should associated volumes be also removed?
 	@AppStorage("ContainerRemove.Volumes", store: Preferences.userDefaults)
 	public var containerRemoveVolumes = false

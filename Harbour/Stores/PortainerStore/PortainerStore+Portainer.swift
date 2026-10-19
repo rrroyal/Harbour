@@ -72,25 +72,6 @@ extension PortainerStore {
 		}
 	}
 
-	/// Fetches all of the containers belonging to specified stack name.
-	/// - Parameter stackName: Stack name
-	/// - Returns: Array of containers
-	func fetchContainers(for stackName: String) async throws -> [Container] {
-		logger.info("Getting containers for stack \"\(stackName, privacy: .sensitive(mask: .hash))\"...")
-		do {
-			guard let selectedEndpoint else {
-				throw PortainerError.noSelectedEndpoint
-			}
-
-			let containers = try await portainer.fetchContainers(endpointID: selectedEndpoint.id, stackName: stackName)
-			logger.info("Got \(containers.count, privacy: .public) container(s).")
-			return containers
-		} catch {
-			logger.error("Failed to get containers: \(error.localizedDescription, privacy: .public)")
-			throw error
-		}
-	}
-
 	/// Fetches the details for the provided container ID.
 	/// - Parameters:
 	///   - containerID: ID of the inspected container
@@ -186,10 +167,9 @@ extension PortainerStore {
 	func removeContainer(
 		containerID: Container.ID,
 		removeVolumes: Bool? = nil,
-		force: Bool? = nil
+		force: Bool = false
 	) async throws {
 		let removeVolumes = removeVolumes ?? preferences.containerRemoveVolumes
-		let force = force ?? preferences.containerRemoveForce
 
 		defer {
 			Task {

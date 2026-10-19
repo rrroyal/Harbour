@@ -16,12 +16,4 @@ extension ModelContainer {
 			StoredStack.self
 		)
 	}
-
-	static var allModelTypes: [any PersistentModel.Type] {
-		[
-			StoredContainer.self,
-			StoredEndpoint.self,
-			StoredStack.self
-		]
-	}
 }

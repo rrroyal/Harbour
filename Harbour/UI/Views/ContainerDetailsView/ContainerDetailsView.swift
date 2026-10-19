@@ -94,7 +94,6 @@ struct ContainerDetailsView: View {
 		.animation(.default, value: container)
 		.animation(.default, value: containerDetails)
 		.animation(.default, value: container?.state ?? containerDetails?.state.state)
-		.animation(.default, value: viewModel.isStatusProgressViewVisible)
 		.animation(.default, value: viewModel.viewState.isLoading)
 		.animation(nil, value: navigationItem)
 		.userActivity(HarbourUserActivityIdentifier.containerDetails, isActive: sceneDelegate.activeTab == .containers) { userActivity in
@@ -398,12 +397,6 @@ private extension ContainerDetailsView {
 				)
 			}
 		}
-
-		//		ToolbarItem(placement: .status) {
-		//			DelayedView(isVisible: viewModel.isStatusProgressViewVisible) {
-		//				ProgressView()
-		//			}
-		//		}
 	}
 }
 
