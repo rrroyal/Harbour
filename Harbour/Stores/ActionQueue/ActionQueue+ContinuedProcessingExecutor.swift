@@ -5,7 +5,9 @@
 
 #if os(iOS)
 import BackgroundTasks
+import CommonOSLog
 import Foundation
+import OSLog
 
 @available(iOS 26.0, *)
 extension ActionQueue {
@@ -22,6 +24,8 @@ extension ActionQueue {
 		}
 
 		private var pendingActions: [Action.ID: PendingAction] = [:]
+		private let fallbackExecutor = LegacyIOSExecutor()
+		private let logger = Logger(.custom(ContinuedProcessingExecutor.self))
 
 		func execute(
 			_ action: Action,
@@ -54,7 +58,7 @@ extension ActionQueue {
 					}
 
 					guard registered else {
-						failSubmission(attemptID: action.attemptID, error: ExecutorError.registrationFailed)
+						runInProcess(attemptID: action.attemptID, reason: ExecutorError.registrationFailed)
 						return
 					}
 
@@ -68,7 +72,8 @@ extension ActionQueue {
 					do {
 						try BGTaskScheduler.shared.submit(request)
 					} catch {
-						failSubmission(attemptID: action.attemptID, error: error)
+						// e.g. Background App Refresh is turned off - the app is in the foreground, so run it anyway
+						runInProcess(attemptID: action.attemptID, reason: error)
 					}
 				}
 			} onCancel: {
@@ -77,11 +82,12 @@ extension ActionQueue {
 			return try result.get()
 		}
 
-		func cancel(actionID: Action.ID, attemptID: UUID) {
+		func cancel(actionID: Action.ID, attemptID: UUID) async {
 			guard let pendingAction = pendingActions[attemptID] else { return }
 			BGTaskScheduler.shared.cancel(taskRequestWithIdentifier: Self.identifier(for: pendingAction.action))
 			if let task = pendingAction.task {
 				task.cancel()
+				await fallbackExecutor.cancel(actionID: actionID, attemptID: attemptID)
 			} else {
 				finish(attemptID: attemptID, result: .failure(CancellationError()))
 			}
@@ -153,9 +159,23 @@ private extension ActionQueue.ContinuedProcessingExecutor {
 		pendingActions[attemptID]?.task?.cancel()
 	}
 
-	func failSubmission(attemptID: UUID, error: Error) {
-		guard let pendingAction = pendingActions.removeValue(forKey: attemptID) else { return }
-		pendingAction.continuation.resume(returning: .failure(error))
+	/// Runs the action without continued processing, the same way as on older systems.
+	func runInProcess(attemptID: UUID, reason: Error) {
+		guard var pendingAction = pendingActions[attemptID] else { return }
+		logger.warning("Unable to schedule continued processing, running in-process: \(reason.localizedDescription, privacy: .public)")
+		let fallbackExecutor = fallbackExecutor
+		let action = pendingAction.action
+		let context = pendingAction.context
+		let operation = pendingAction.operation
+		pendingAction.task = Task {
+			do {
+				let result = try await fallbackExecutor.execute(action, context: context, operation: operation)
+				finish(attemptID: attemptID, result: .success(result))
+			} catch {
+				finish(attemptID: attemptID, result: .failure(error))
+			}
+		}
+		pendingActions[attemptID] = pendingAction
 	}
 
 	func finish(attemptID: UUID, result: Result<Data?, Error>) {
