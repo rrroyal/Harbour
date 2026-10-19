@@ -58,7 +58,7 @@ private struct ActionQueueRow: View {
 	var body: some View {
 		LabeledContent {
 			VStack(alignment: .trailing) {
-				stateView
+				StateView(snapshot: snapshot)
 				Text(snapshot.state.localizedTitle)
 					.font(.caption)
 					.foregroundStyle(.secondary)
@@ -76,23 +76,26 @@ private struct ActionQueueRow: View {
 			.accessibilityValue(snapshot.state.localizedTitle)
 	}
 
-	@ViewBuilder
-	private var stateView: some View {
-		switch snapshot.state {
-		case .queued, .running:
-			if let fraction = snapshot.progress.fractionCompleted {
-				ProgressView(value: fraction)
-					.progressViewStyle(.circular)
-					.accessibilityValue(fraction.formatted(.percent.precision(.fractionLength(0))))
-			} else {
-				ProgressView()
+	private struct StateView: View {
+		let snapshot: ActionQueue.Snapshot
+
+		var body: some View {
+			switch snapshot.state {
+			case .queued, .running:
+				if let fraction = snapshot.progress.fractionCompleted {
+					ProgressView(value: fraction)
+						.progressViewStyle(.circular)
+						.accessibilityValue(fraction.formatted(.percent.precision(.fractionLength(0))))
+				} else {
+					ProgressView()
+				}
+			case .success:
+				Image(systemName: SFSymbol.checkmark)
+					.foregroundStyle(.green)
+			case .failure, .interrupted:
+				Image(systemName: SFSymbol.error)
+					.foregroundStyle(.red)
 			}
-		case .success:
-			Image(systemName: SFSymbol.checkmark)
-				.foregroundStyle(.green)
-		case .failure, .interrupted:
-			Image(systemName: SFSymbol.error)
-				.foregroundStyle(.red)
 		}
 	}
 }
