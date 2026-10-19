@@ -1,6 +1,6 @@
 opt_in_rules:
-  # - accessibility_label_for_image # TODO: enable later
-  # - accessibility_trait_for_button # TODO: enable later
+  - accessibility_label_for_image
+  - accessibility_trait_for_button
   - closure_body_length
   - closure_end_indentation
   - closure_spacing

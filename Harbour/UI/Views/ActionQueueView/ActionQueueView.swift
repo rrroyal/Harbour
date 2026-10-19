@@ -73,7 +73,6 @@ private struct ActionQueueRow: View {
 			}
 		}
 			.accessibilityElement(children: .combine)
-			.accessibilityValue(snapshot.state.localizedTitle)
 	}
 
 	private struct StateView: View {
@@ -92,9 +91,11 @@ private struct ActionQueueRow: View {
 			case .success:
 				Image(systemName: SFSymbol.checkmark)
 					.foregroundStyle(.green)
+					.accessibilityHidden(true)
 			case .failure, .interrupted:
 				Image(systemName: SFSymbol.error)
 					.foregroundStyle(.red)
+					.accessibilityHidden(true)
 			}
 		}
 	}

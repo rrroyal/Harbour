@@ -104,6 +104,7 @@ extension StacksView {
 						.symbolVariant(isLoading ? .none : .fill)
 						.symbolVariant(isBeingRemoved ? .none : .fill)
 						.symbolVariant(stack.stack?._isStored ?? false ? .none : .fill)
+						.accessibilityHidden(true)
 
 					Group {
 						if isBeingRemoved {

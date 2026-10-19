@@ -76,6 +76,7 @@ private extension SettingsView.ConnectionSection {
 
 					Image(systemName: SFSymbol.chevronDown)
 						.fontWeight(.medium)
+						.accessibilityHidden(true)
 //						.foregroundStyle(.secondary)
 					#endif
 				}

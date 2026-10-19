@@ -36,6 +36,7 @@ extension ContainersView.GridView {
 			}
 			.padding(paddingSize)
 			.frame(maxWidth: .infinity, maxHeight: .infinity)
+			.accessibilityElement(children: .combine)
 			.aspectRatio(1, contentMode: .fit)
 			.tint(isBeingRemoved ? .gray : (container._isStored ? Container.State?.none.color : container.state.color))
 			#if os(iOS)
@@ -93,6 +94,7 @@ extension ContainersView.GridView {
 						.font(.system(size: circleSize))
 						.fontWeight(.black)
 						.foregroundStyle(.tint)
+						.accessibilityHidden(true)
 				}
 				.minimumScaleFactor(minimumScaleFactor)
 			}

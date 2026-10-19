@@ -39,6 +39,7 @@ struct CloseButton: View {
 						.imageScale(.medium)
 						.padding(6)
 						.background(.quinary, in: Circle())
+						.accessibilityLabel(Text("Generic.Close"))
 						.accessibilityRemoveTraits(.isImage)
 						.tint(.primary)
 				}

@@ -21,6 +21,7 @@ struct ActionErrorSection: View {
 			} icon: {
 				Image(systemName: SFSymbol.error)
 					.foregroundStyle(.red)
+					.accessibilityHidden(true)
 			}
 			.listRowBackground(Color.red.opacity(0.1))
 		} header: {

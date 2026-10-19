@@ -93,6 +93,7 @@ private extension LandingView {
 					.symbolVariant(.fill)
 					.symbolRenderingMode(.hierarchical)
 					.frame(width: imageWidth)
+					.accessibilityHidden(true)
 
 				VStack(alignment: .leading) {
 					Text(headline)

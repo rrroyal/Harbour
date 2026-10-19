@@ -47,12 +47,14 @@ extension ContainersView.ListView {
 					.font(.system(size: circleSize))
 					.fontWeight(.black)
 					.foregroundStyle(tintColor)
+					.accessibilityHidden(true)
 			}
 			.lineLimit(1)
 			.tint(isBeingRemoved ? .gray : (container._isStored ? Container.State?.none.color : container.state.color))
 			#if os(macOS)
 			.padding(4)
 			#endif
+			.accessibilityElement(children: .combine)
 //			#if os(iOS)
 //			.background(Color.secondaryGroupedBackground, in: background)
 //			#elseif os(macOS)

@@ -111,6 +111,7 @@ struct WithSearchBarModifier<LeadingIconContent: View>: ViewModifier {
 								Image(systemName: SFSymbol.xmark)
 									.symbolVariant(.circle.fill)
 									.padding(buttonPaddingInside)
+									.accessibilityLabel(Text("Generic.Clear"))
 							}
 							.buttonStyle(.decreasesOnPress)
 							.foregroundStyle(.tertiary)

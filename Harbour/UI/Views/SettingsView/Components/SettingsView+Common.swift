@@ -50,6 +50,7 @@ internal extension SettingsView {
 				.foregroundStyle(Color.accentColor)
 				.background(Color.accentColor.quaternary)
 				.clipShape(.rect(cornerRadius: 6))
+				.accessibilityHidden(true)
 		}
 	}
 }

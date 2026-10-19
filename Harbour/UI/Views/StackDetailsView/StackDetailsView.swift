@@ -139,6 +139,7 @@ private extension StackDetailsView {
 								//									.controlSize(.small)
 							} else {
 								Image(systemName: status.icon)
+									.accessibilityHidden(true)
 							}
 						}
 						.imageScale(.medium)
