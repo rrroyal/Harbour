@@ -55,10 +55,10 @@ extension QueuedAction {
 		}
 
 		var stackID: PortainerKit.Stack.ID? {
-			if case .manual(let action) = self {
-				return action.stackID
+			switch self {
+			case .manual(let action): action.stackID
+			case .creator(let action): action.stackID
 			}
-			return nil
 		}
 
 		var kind: String {
@@ -79,13 +79,29 @@ extension QueuedAction {
 		}
 
 		struct Creator: Codable, Sendable {
+			var stackID: PortainerKit.Stack.ID?
 			var endpointID: Endpoint.ID
 			var name: String
 			var environment: [KeyValueEntry]
 			var services: [CreateStackCreatorView.ViewModel.Service]
 			var networks: [CreateStackCreatorView.ViewModel.Network]
 			var stackFileContent: String
+			var pullImage: Bool = false
 		}
+	}
+}
+
+extension QueuedAction.Stack.Creator {
+	init(from decoder: any Decoder) throws {
+		let container = try decoder.container(keyedBy: CodingKeys.self)
+		self.stackID = try container.decodeIfPresent(PortainerKit.Stack.ID.self, forKey: .stackID)
+		self.endpointID = try container.decode(Endpoint.ID.self, forKey: .endpointID)
+		self.name = try container.decode(String.self, forKey: .name)
+		self.environment = try container.decode([KeyValueEntry].self, forKey: .environment)
+		self.services = try container.decode([CreateStackCreatorView.ViewModel.Service].self, forKey: .services)
+		self.networks = try container.decode([CreateStackCreatorView.ViewModel.Network].self, forKey: .networks)
+		self.stackFileContent = try container.decode(String.self, forKey: .stackFileContent)
+		self.pullImage = try container.decodeIfPresent(Bool.self, forKey: .pullImage) ?? false
 	}
 }
 

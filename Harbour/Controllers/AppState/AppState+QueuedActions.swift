@@ -114,16 +114,31 @@ private extension AppState {
 				)
 			}
 		case .creator(let creator):
-			let settings = StackDeployment.DeploymentSettings.StandaloneString(
-				env: creator.environment.map { .init(name: $0.key, value: $0.value) },
-				name: creator.name.replacingOccurrences(of: " ", with: "-"),
-				stackFileContent: creator.stackFileContent
-			)
-			stack = try await client.deployStack(
-				endpointID: creator.endpointID,
-				settings: settings,
-				progressHandler: progressHandler
-			)
+			if let stackID = creator.stackID {
+				let settings = StackUpdateSettings(
+					env: creator.environment.map { .init(name: $0.key, value: $0.value) },
+					prune: true,
+					pullImage: creator.pullImage,
+					stackFileContent: creator.stackFileContent
+				)
+				stack = try await client.updateStack(
+					stackID: stackID,
+					endpointID: creator.endpointID,
+					settings: settings,
+					progressHandler: progressHandler
+				)
+			} else {
+				let settings = StackDeployment.DeploymentSettings.StandaloneString(
+					env: creator.environment.map { .init(name: $0.key, value: $0.value) },
+					name: creator.name.replacingOccurrences(of: " ", with: "-"),
+					stackFileContent: creator.stackFileContent
+				)
+				stack = try await client.deployStack(
+					endpointID: creator.endpointID,
+					settings: settings,
+					progressHandler: progressHandler
+				)
+			}
 		}
 
 		context.report(.init(phase: .decodingResponse, fractionCompleted: 0.92))
