@@ -161,7 +161,7 @@ private extension SceneDelegate {
 			presentIndicator(.queuedAction(snapshot: snapshot) { [weak self] in
 				Task { @MainActor in self?.openCompletedAction(snapshot) }
 			})
-		case .failure, .interrupted:
+		case .failure:
 			if snapshot.descriptor.targetServerURL == nil || snapshot.descriptor.targetServerURL == portainerStore.serverURL {
 				// The editor presents the failure itself - dismiss the progress indicator, if it's visible
 				indicators.dismiss(with: PresentedIndicator.queuedAction(snapshot: snapshot).id)
@@ -171,6 +171,11 @@ private extension SceneDelegate {
 					Task { @MainActor in self?.openActionEditor(snapshot) }
 				})
 			}
+		case .interrupted:
+			// Cancelled on purpose - don't push the editor in front of the user
+			presentIndicator(.queuedAction(snapshot: snapshot) { [weak self] in
+				Task { @MainActor in self?.openActionEditor(snapshot) }
+			})
 		}
 	}
 }

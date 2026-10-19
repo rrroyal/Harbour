@@ -27,9 +27,10 @@ private struct ActionFailureAlertViewModifier: ViewModifier {
 			.alert(Text(title), isPresented: $isPresented, presenting: failure) { _ in
 				if let retryAction {
 					Button("Generic.TryAgain", action: retryAction)
-						.keyboardShortcut(.defaultAction)
 				}
+				// Not retrying by default - the action might have been cancelled on purpose
 				Button("Generic.Cancel", role: .cancel) { }
+					.keyboardShortcut(.defaultAction)
 			} message: { failure in
 				Text(failure.message)
 			}
