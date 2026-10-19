@@ -43,7 +43,9 @@ extension NotificationHelper {
 				body = String(localized: "Notification.ContainersChanged.Single.Created.Body Status:\(change.changeDescription)")
 			case .changed:
 				title = String(localized: "Notification.ContainersChanged.Single.Changed.Title Name:\(containerName)")
-				body = String(localized: "Notification.ContainersChanged.Single.Changed.Body Old:\((change.old?.state ?? Container.State?.none).title) New:\(change.new?.status ?? (change.new?.state ?? Container.State?.none).title)")
+				let oldState = (change.old?.state ?? Container.State?.none).title
+				let newStatus = change.new?.status ?? (change.new?.state ?? Container.State?.none).title
+				body = String(localized: "Notification.ContainersChanged.Single.Changed.Body Old:\(oldState) New:\(newStatus)")
 			case .recreated:
 				title = String(localized: "Notification.ContainersChanged.Single.Recreated.Title Name:\(containerName)")
 				body = String(localized: "Notification.ContainersChanged.Single.Recreated.Body New:\(change.changeDescription)")
