@@ -14,7 +14,7 @@ extension ActionQueue {
 			_ action: Action,
 			context: ExecutionContext,
 			operation: @escaping Operation
-		) async throws -> Data? {
+		) async throws -> QueuedActionOutput? {
 			try Task.checkCancellation()
 			try await context.start()
 			try Task.checkCancellation()

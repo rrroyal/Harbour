@@ -14,7 +14,7 @@ extension ActionQueue {
 			title: String(localized: "DebugView.ActionQueueSection.MockRequest.Title"),
 			subtitle: String(localized: "DebugView.ActionQueueSection.MockRequest.Subtitle"),
 			targetServerURL: nil,
-			recoveryData: nil,
+			action: nil,
 			successRoute: .none,
 			failureRoute: .editor
 		)

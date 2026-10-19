@@ -19,7 +19,7 @@ extension ActionQueue {
 			let action: Action
 			let context: ExecutionContext
 			let operation: Operation
-			let continuation: CheckedContinuation<Result<Data?, Error>, Never>
+			let continuation: CheckedContinuation<Result<QueuedActionOutput?, Error>, Never>
 			var task: Task<Void, Never>?
 		}
 
@@ -31,13 +31,13 @@ extension ActionQueue {
 			_ action: Action,
 			context: ExecutionContext,
 			operation: @escaping Operation
-		) async throws -> Data? {
+		) async throws -> QueuedActionOutput? {
 			try Task.checkCancellation()
 			let identifier = Self.identifier(for: action)
 			let result = await withTaskCancellationHandler {
 				await withCheckedContinuation { continuation in
 					guard !Task.isCancelled else {
-						continuation.resume(returning: Result<Data?, Error>.failure(CancellationError()))
+						continuation.resume(returning: Result<QueuedActionOutput?, Error>.failure(CancellationError()))
 						return
 					}
 					pendingActions[action.attemptID] = .init(
@@ -176,7 +176,7 @@ private extension ActionQueue.ContinuedProcessingExecutor {
 		pendingActions[attemptID] = pendingAction
 	}
 
-	func finish(attemptID: UUID, result: Result<Data?, Error>) {
+	func finish(attemptID: UUID, result: Result<QueuedActionOutput?, Error>) {
 		guard let pendingAction = pendingActions.removeValue(forKey: attemptID) else { return }
 		pendingAction.continuation.resume(returning: result)
 	}

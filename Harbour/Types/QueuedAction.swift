@@ -7,7 +7,7 @@ import Foundation
 import PortainerKit
 
 /// A recoverable app action submitted to ``ActionQueue``.
-enum QueuedAction: Codable, Sendable {
+enum QueuedAction: Equatable, Sendable {
 	case stack(Stack)
 
 	var kind: String {
@@ -46,7 +46,7 @@ enum QueuedAction: Codable, Sendable {
 }
 
 extension QueuedAction {
-	enum Stack: Codable, Sendable {
+	enum Stack: Equatable, Sendable {
 		case manual(Manual)
 		case creator(Creator)
 
@@ -82,7 +82,7 @@ extension QueuedAction {
 			}
 		}
 
-		struct Manual: Codable, Sendable {
+		struct Manual: Equatable, Sendable {
 			/// Server the editor was opened for - the endpoint and stack IDs only make sense there.
 			var serverURL: URL?
 			var stackID: PortainerKit.Stack.ID?
@@ -93,7 +93,7 @@ extension QueuedAction {
 			var pullImage: Bool
 		}
 
-		struct Creator: Codable, Sendable {
+		struct Creator: Equatable, Sendable {
 			/// Server the editor was opened for - the endpoint and stack IDs only make sense there.
 			var serverURL: URL?
 			var stackID: PortainerKit.Stack.ID?
@@ -108,22 +108,7 @@ extension QueuedAction {
 	}
 }
 
-extension QueuedAction.Stack.Creator {
-	init(from decoder: any Decoder) throws {
-		let container = try decoder.container(keyedBy: CodingKeys.self)
-		self.serverURL = try container.decodeIfPresent(URL.self, forKey: .serverURL)
-		self.stackID = try container.decodeIfPresent(PortainerKit.Stack.ID.self, forKey: .stackID)
-		self.endpointID = try container.decode(Endpoint.ID.self, forKey: .endpointID)
-		self.name = try container.decode(String.self, forKey: .name)
-		self.environment = try container.decode([KeyValueEntry].self, forKey: .environment)
-		self.services = try container.decode([CreateStackCreatorView.ViewModel.Service].self, forKey: .services)
-		self.networks = try container.decode([CreateStackCreatorView.ViewModel.Network].self, forKey: .networks)
-		self.stackFileContent = try container.decode(String.self, forKey: .stackFileContent)
-		self.pullImage = try container.decodeIfPresent(Bool.self, forKey: .pullImage) ?? false
-	}
-}
-
 /// A typed result returned by a queued app action.
-enum QueuedActionOutput: Codable, Sendable {
+enum QueuedActionOutput: Equatable, Sendable {
 	case stack(PortainerKit.Stack)
 }

@@ -7,8 +7,8 @@ import Foundation
 import Synchronization
 
 extension ActionQueue {
-	struct Descriptor: Codable, Equatable, Sendable {
-		enum Route: String, Codable, Equatable, Sendable {
+	struct Descriptor: Equatable, Sendable {
+		enum Route: Equatable, Sendable {
 			case none
 			case editor
 			case stackDetails
@@ -18,48 +18,10 @@ extension ActionQueue {
 		var title: String
 		var subtitle: String?
 		var targetServerURL: URL?
-		var recoveryData: Data?
+		/// Action to reopen in an editor when it fails.
+		var action: QueuedAction?
 		var successRoute: Route = .none
 		var failureRoute: Route = .none
-
-		private enum CodingKeys: String, CodingKey {
-			case kind
-			case title
-			case subtitle
-			case targetServerURL
-			case recoveryData
-			case successRoute
-			case failureRoute
-		}
-
-		init(
-			kind: String,
-			title: String,
-			subtitle: String?,
-			targetServerURL: URL?,
-			recoveryData: Data?,
-			successRoute: Route = .none,
-			failureRoute: Route = .none
-		) {
-			self.kind = kind
-			self.title = title
-			self.subtitle = subtitle
-			self.targetServerURL = targetServerURL
-			self.recoveryData = recoveryData
-			self.successRoute = successRoute
-			self.failureRoute = failureRoute
-		}
-
-		init(from decoder: Decoder) throws {
-			let container = try decoder.container(keyedBy: CodingKeys.self)
-			self.kind = try container.decode(String.self, forKey: .kind)
-			self.title = try container.decode(String.self, forKey: .title)
-			self.subtitle = try container.decodeIfPresent(String.self, forKey: .subtitle)
-			self.targetServerURL = try container.decodeIfPresent(URL.self, forKey: .targetServerURL)
-			self.recoveryData = try container.decodeIfPresent(Data.self, forKey: .recoveryData)
-			self.successRoute = try container.decodeIfPresent(Route.self, forKey: .successRoute) ?? .none
-			self.failureRoute = try container.decodeIfPresent(Route.self, forKey: .failureRoute) ?? .none
-		}
 	}
 
 	static let debugRequestKind = "debug.mock-request"
@@ -115,11 +77,11 @@ extension ActionQueue {
 			_ action: Action,
 			context: ExecutionContext,
 			operation: @escaping Operation
-		) async throws -> Data?
+		) async throws -> QueuedActionOutput?
 	}
 
-	struct Progress: Codable, Equatable, Sendable {
-		enum Phase: String, Codable, CaseIterable, Sendable {
+	struct Progress: Equatable, Sendable {
+		enum Phase: Sendable {
 			case queued
 			case preparing
 			case sendingRequest
@@ -136,13 +98,13 @@ extension ActionQueue {
 		var response: Transfer?
 	}
 
-	struct Transfer: Codable, Equatable, Sendable {
+	struct Transfer: Equatable, Sendable {
 		var completedByteCount: Int64
 		var expectedByteCount: Int64?
 		var fractionCompleted: Double?
 	}
 
-	struct Failure: Codable, Equatable, Sendable {
+	struct Failure: Equatable, Sendable {
 		var description: String
 		var failureReason: String?
 
@@ -157,7 +119,7 @@ extension ActionQueue {
 		}
 	}
 
-	enum State: Codable, Equatable, Sendable {
+	enum State: Equatable, Sendable {
 		case queued
 		case running
 		case success
@@ -172,44 +134,16 @@ extension ActionQueue {
 		}
 	}
 
-	struct Snapshot: Identifiable, Codable, Equatable, Sendable {
-		let id: UUID
-		let attemptID: UUID
-		let attempt: Int
-		let descriptor: Descriptor
-		let state: State
-		let progress: Progress
-		let result: Data?
-		let submittedAt: Date
-		let startedAt: Date?
-		let completedAt: Date?
-		let isVisible: Bool
-		let showsSystemProgress: Bool
+	typealias Snapshot = Record
 
-		init(_ record: Record) {
-			self.id = record.id
-			self.attemptID = record.attemptID
-			self.attempt = record.attempt
-			self.descriptor = record.descriptor
-			self.state = record.state
-			self.progress = record.progress
-			self.result = record.result
-			self.submittedAt = record.submittedAt
-			self.startedAt = record.startedAt
-			self.completedAt = record.completedAt
-			self.isVisible = record.isVisible
-			self.showsSystemProgress = record.showsSystemProgress
-		}
-	}
-
-	struct Record: Identifiable, Codable, Sendable {
+	struct Record: Identifiable, Equatable, Sendable {
 		let id: UUID
 		let attemptID: UUID
 		var attempt: Int
 		var descriptor: Descriptor
 		var state: State
 		var progress: Progress
-		var result: Data?
+		var output: QueuedActionOutput?
 		var submittedAt: Date
 		var startedAt: Date?
 		var completedAt: Date?
@@ -223,40 +157,12 @@ extension ActionQueue {
 			self.descriptor = action.descriptor
 			self.state = .queued
 			self.progress = .init()
-			self.result = nil
+			self.output = nil
 			self.submittedAt = .now
 			self.startedAt = nil
 			self.completedAt = nil
 			self.isVisible = true
 			self.showsSystemProgress = action.showsSystemProgress
-		}
-
-		init(
-			id: UUID,
-			attemptID: UUID,
-			attempt: Int,
-			descriptor: Descriptor,
-			state: State,
-			progress: Progress,
-			result: Data?,
-			submittedAt: Date,
-			startedAt: Date?,
-			completedAt: Date?,
-			isVisible: Bool,
-			showsSystemProgress: Bool
-		) {
-			self.id = id
-			self.attemptID = attemptID
-			self.attempt = attempt
-			self.descriptor = descriptor
-			self.state = state
-			self.progress = progress
-			self.result = result
-			self.submittedAt = submittedAt
-			self.startedAt = startedAt
-			self.completedAt = completedAt
-			self.isVisible = isVisible
-			self.showsSystemProgress = showsSystemProgress
 		}
 	}
 }

@@ -45,15 +45,8 @@ extension SceneDelegate {
 	}
 
 	private func presentActionEditor(_ snapshot: ActionQueue.Snapshot) {
-		guard let recoveryData = snapshot.descriptor.recoveryData else {
+		guard let action = snapshot.descriptor.action else {
 			handleError(ActionRoutingError.missingRecoveryData)
-			return
-		}
-		let action: QueuedAction
-		do {
-			action = try JSONDecoder().decode(QueuedAction.self, from: recoveryData)
-		} catch {
-			handleError(error)
 			return
 		}
 
@@ -85,15 +78,8 @@ extension SceneDelegate {
 	}
 
 	private func presentCompletedAction(_ snapshot: ActionQueue.Snapshot) {
-		guard case .success = snapshot.state, let data = snapshot.result else {
+		guard case .success = snapshot.state, let output = snapshot.output else {
 			handleError(ActionRoutingError.missingResult)
-			return
-		}
-		let output: QueuedActionOutput
-		do {
-			output = try JSONDecoder().decode(QueuedActionOutput.self, from: data)
-		} catch {
-			handleError(error)
 			return
 		}
 

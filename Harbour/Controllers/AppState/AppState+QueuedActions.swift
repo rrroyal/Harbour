@@ -58,7 +58,7 @@ private extension AppState {
 			title: action.title,
 			subtitle: action.subtitle,
 			targetServerURL: client.serverURL,
-			recoveryData: try? JSONEncoder().encode(action),
+			action: action,
 			successRoute: action.successRoute,
 			failureRoute: action.failureRoute
 		)
@@ -69,7 +69,7 @@ private extension AppState {
 		client: PortainerClient,
 		context: ActionQueue.ExecutionContext,
 		appState: AppState?
-	) async throws -> Data? {
+	) async throws -> QueuedActionOutput? {
 		switch action {
 		case .stack(let action):
 			return try await performStackAction(action, client: client, context: context, appState: appState)
@@ -81,7 +81,7 @@ private extension AppState {
 		client: PortainerClient,
 		context: ActionQueue.ExecutionContext,
 		appState: AppState?
-	) async throws -> Data? {
+	) async throws -> QueuedActionOutput? {
 		context.report(.init(phase: .preparing, fractionCompleted: 0.05))
 
 		let responseWait = ResponseWaitReporter(context: context)
@@ -148,7 +148,7 @@ private extension AppState {
 		context.report(.init(phase: .decodingResponse, fractionCompleted: 0.92))
 		context.report(.init(phase: .applyingResult, fractionCompleted: 0.97))
 		appState?.applyCompletedStack(stack, serverURL: client.serverURL)
-		return try JSONEncoder().encode(QueuedActionOutput.stack(stack))
+		return .stack(stack)
 	}
 
 	func applyCompletedStack(_ stack: PortainerKit.Stack, serverURL: URL?) {

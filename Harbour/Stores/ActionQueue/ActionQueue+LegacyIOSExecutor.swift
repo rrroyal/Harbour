@@ -10,14 +10,14 @@ import UIKit
 extension ActionQueue {
 	actor LegacyIOSExecutor: ActionExecuting {
 		nonisolated let showsSystemProgress = false
-		private var tasks: [UUID: Task<Data?, Error>] = [:]
+		private var tasks: [UUID: Task<QueuedActionOutput?, Error>] = [:]
 		private var backgroundTasks: [UUID: BackgroundTask] = [:]
 
 		func execute(
 			_ action: Action,
 			context: ExecutionContext,
 			operation: @escaping Operation
-		) async throws -> Data? {
+		) async throws -> QueuedActionOutput? {
 			try Task.checkCancellation()
 			let attemptID = action.attemptID
 			let backgroundTask = await MainActor.run {

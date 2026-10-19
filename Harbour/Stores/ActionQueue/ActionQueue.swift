@@ -7,7 +7,7 @@ import Foundation
 
 /// Executes and records user-initiated asynchronous actions for the lifetime of the process.
 actor ActionQueue {
-	typealias Operation = @Sendable (ExecutionContext) async throws -> Data?
+	typealias Operation = @Sendable (ExecutionContext) async throws -> QueuedActionOutput?
 	private static let historyLimit = 10
 
 	private let executor: any ActionExecuting
@@ -40,7 +40,7 @@ actor ActionQueue {
 
 	/// Returns the latest immutable queue snapshots.
 	func currentSnapshots() -> [Snapshot] {
-		snapshotValues()
+		records
 	}
 
 	/// Produces queue snapshots whenever an action changes.
@@ -51,7 +51,7 @@ actor ActionQueue {
 			bufferingPolicy: .bufferingNewest(1)
 		)
 		continuations[id] = continuation
-		continuation.yield(snapshotValues())
+		continuation.yield(records)
 		continuation.onTermination = { [weak self] _ in
 			Task { await self?.removeContinuation(id: id) }
 		}
@@ -145,8 +145,8 @@ private extension ActionQueue {
 				$0.state = .success
 				$0.progress.phase = .complete
 				$0.progress.fractionCompleted = 1
-				$0.result = result
-				$0.descriptor.recoveryData = nil
+				$0.output = result
+				$0.descriptor.action = nil
 				$0.completedAt = .now
 			}
 			Task { [weak self] in
@@ -211,9 +211,8 @@ private extension ActionQueue {
 	}
 
 	func publish() {
-		let snapshots = snapshotValues()
 		for continuation in continuations.values {
-			continuation.yield(snapshots)
+			continuation.yield(records)
 		}
 	}
 
@@ -228,9 +227,5 @@ private extension ActionQueue {
 		guard terminalRecords.count > Self.historyLimit else { return }
 		let retainedIDs = Set(terminalRecords.prefix(Self.historyLimit).map(\.id))
 		records.removeAll { !$0.state.isActive && !retainedIDs.contains($0.id) }
-	}
-
-	func snapshotValues() -> [Snapshot] {
-		records.map(Snapshot.init)
 	}
 }
