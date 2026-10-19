@@ -11,7 +11,7 @@ extension ActionQueue {
 	actor LegacyIOSExecutor: ActionExecuting {
 		nonisolated let showsSystemProgress = false
 		private var tasks: [UUID: Task<Data?, Error>] = [:]
-		private var backgroundTaskIDs: [UUID: UIBackgroundTaskIdentifier] = [:]
+		private var backgroundTasks: [UUID: BackgroundTask] = [:]
 
 		func execute(
 			_ action: Action,
@@ -20,12 +20,12 @@ extension ActionQueue {
 		) async throws -> Data? {
 			try Task.checkCancellation()
 			let attemptID = action.attemptID
-			let backgroundTaskID = await MainActor.run {
-				UIApplication.shared.beginBackgroundTask(withName: action.descriptor.title) { [weak self] in
+			let backgroundTask = await MainActor.run {
+				BackgroundTask(name: action.descriptor.title) { [weak self] in
 					Task { await self?.expire(attemptID: attemptID) }
 				}
 			}
-			backgroundTaskIDs[attemptID] = backgroundTaskID
+			backgroundTasks[attemptID] = backgroundTask
 
 			do {
 				try await context.start()
@@ -57,11 +57,30 @@ extension ActionQueue {
 		}
 
 		private func endBackgroundTask(attemptID: UUID) async {
-			guard let backgroundTaskID = backgroundTaskIDs.removeValue(forKey: attemptID), backgroundTaskID != .invalid else { return }
-			await MainActor.run {
-				UIApplication.shared.endBackgroundTask(backgroundTaskID)
-			}
+			guard let backgroundTask = backgroundTasks.removeValue(forKey: attemptID) else { return }
+			await backgroundTask.end()
 		}
+	}
+}
+
+// MARK: - BackgroundTask
+
+@MainActor
+private final class BackgroundTask {
+	private var identifier = UIBackgroundTaskIdentifier.invalid
+
+	init(name: String, expirationHandler: @escaping @Sendable () -> Void) {
+		identifier = UIApplication.shared.beginBackgroundTask(withName: name) { [weak self] in
+			// UIKit requires ending the task before the expiration handler returns
+			self?.end()
+			expirationHandler()
+		}
+	}
+
+	func end() {
+		guard identifier != .invalid else { return }
+		UIApplication.shared.endBackgroundTask(identifier)
+		identifier = .invalid
 	}
 }
 #endif
