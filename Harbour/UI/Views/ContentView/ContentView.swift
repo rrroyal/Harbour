@@ -23,7 +23,6 @@ struct ContentView: View {
 	#endif
 	@Environment(PortainerStore.self) private var portainerStore
 	@EnvironmentObject private var preferences: Preferences
-	@Environment(\.scenePhase) private var scenePhase
 
 	var body: some View {
 		@Bindable var sceneDelegate = sceneDelegate
@@ -173,13 +172,7 @@ struct ContentView: View {
 		.onContinueUserActivity(CSSearchableItemActionType) {
 			sceneDelegate.onSpotlightUserActivity($0)
 		}
-		.onChange(of: appState.notificationRevision, initial: true) {
-			sceneDelegate.handleNextNotificationIfAvailable()
-		}
-		.onChange(of: appState.actionQueueSnapshots, initial: true) {
-			sceneDelegate.onActionQueueSnapshotsChange(from: $0, to: $1)
-		}
-		.onChange(of: scenePhase, initial: true, sceneDelegate.onScenePhaseChange)
+		.modifier(SceneEventsModifier(sceneDelegate: sceneDelegate))
 		.task(id: ObjectIdentifier(portainerStore)) {
 			sceneDelegate.configure(
 				portainerStore: portainerStore,
@@ -191,6 +184,28 @@ struct ContentView: View {
 		.environment(\.errorHandler, .init(target: sceneDelegate))
 		.environment(\.presentIndicator, .init(target: sceneDelegate))
 		.withNavigation(handler: sceneDelegate)
+	}
+}
+
+// MARK: - ContentView+SceneEventsModifier
+
+private extension ContentView {
+	/// Observes values that only trigger side effects, so that their changes don't invalidate `ContentView`'s body.
+	struct SceneEventsModifier: ViewModifier {
+		@Environment(AppState.self) private var appState
+		@Environment(\.scenePhase) private var scenePhase
+		let sceneDelegate: SceneDelegate
+
+		func body(content: Content) -> some View {
+			content
+				.onChange(of: appState.notificationRevision, initial: true) {
+					sceneDelegate.handleNextNotificationIfAvailable()
+				}
+				.onChange(of: appState.actionQueueSnapshots, initial: true) {
+					sceneDelegate.onActionQueueSnapshotsChange(from: $0, to: $1)
+				}
+				.onChange(of: scenePhase, initial: true, sceneDelegate.onScenePhaseChange)
+		}
 	}
 }
 
