@@ -17,8 +17,8 @@ struct CreateStackCreatorView: View {
 	@Environment(AppState.self) private var appState
 	@Environment(\.dismiss) private var dismiss
 	@Environment(\.presentIndicator) private var presentIndicator
-		@State private var viewModel: ViewModel
-		private let failure: ActionQueue.Failure?
+	@State private var viewModel: ViewModel
+	private let failure: ActionQueue.Failure?
 
 	var onStackCreation: ((Stack) -> Void)?
 
@@ -34,9 +34,9 @@ struct CreateStackCreatorView: View {
 			viewModel.stackName = draft.name
 			viewModel.stackEnvironment = draft.environment
 			viewModel.services = draft.services
-				viewModel.networks = draft.networks
-				viewModel.actionID = actionID
-				viewModel.stackEndpointID = draft.endpointID
+			viewModel.networks = draft.networks
+			viewModel.actionID = actionID
+			viewModel.stackEndpointID = draft.endpointID
 		}
 		self._viewModel = .init(initialValue: viewModel)
 		self.failure = failure
@@ -170,21 +170,21 @@ private extension CreateStackCreatorView {
 							.fontDesign(.monospaced)
 							.fullWidth(alignment: .leading)
 					}
-//					.contextMenu {
-//						Button {
-//							viewModel.serviceEditorMode = .edit(service)
-//						} label: {
-//							Label("Generic.Edit", systemImage: SFSymbol.edit)
-//						}
-//						.labelStyle(.titleAndIcon)
-//
-//						Button(role: .destructive) {
-//							viewModel.removeService(service)
-//						} label: {
-//							Label("Generic.Remove", systemImage: SFSymbol.remove)
-//						}
-//						.labelStyle(.titleAndIcon)
-//					}
+					//					.contextMenu {
+					//						Button {
+					//							viewModel.serviceEditorMode = .edit(service)
+					//						} label: {
+					//							Label("Generic.Edit", systemImage: SFSymbol.edit)
+					//						}
+					//						.labelStyle(.titleAndIcon)
+					//
+					//						Button(role: .destructive) {
+					//							viewModel.removeService(service)
+					//						} label: {
+					//							Label("Generic.Remove", systemImage: SFSymbol.remove)
+					//						}
+					//						.labelStyle(.titleAndIcon)
+					//					}
 					.swipeActions(edge: .trailing) {
 						Button(role: .destructive) {
 							viewModel.removeService(service)
@@ -234,16 +234,16 @@ private extension CreateStackCreatorView {
 						.fullWidth(alignment: .leading)
 					}
 					.fontDesign(.monospaced)
-//					.contextMenu {
-//						Button(role: .destructive) {
-//							Haptics.generateIfEnabled(.light)
-//							viewModel.editEnvironmentEntry(old: entry, new: nil)
-//						} label: {
-//							Label("Generic.Remove", systemImage: SFSymbol.remove)
-//						}
-//						.labelStyle(.titleAndIcon)
-//						.tint(.red)
-//					}
+					//					.contextMenu {
+					//						Button(role: .destructive) {
+					//							Haptics.generateIfEnabled(.light)
+					//							viewModel.editEnvironmentEntry(old: entry, new: nil)
+					//						} label: {
+					//							Label("Generic.Remove", systemImage: SFSymbol.remove)
+					//						}
+					//						.labelStyle(.titleAndIcon)
+					//						.tint(.red)
+					//					}
 					.swipeActions(edge: .trailing) {
 						Button(role: .destructive) {
 							Haptics.generateIfEnabled(.light)
@@ -294,21 +294,21 @@ private extension CreateStackCreatorView {
 							.fontDesign(.monospaced)
 							.fullWidth(alignment: .leading)
 					}
-//					.contextMenu {
-//						Button {
-//							viewModel.networkEditorMode = .edit(network)
-//						} label: {
-//							Label("Generic.Edit", systemImage: SFSymbol.edit)
-//						}
-//						.labelStyle(.titleAndIcon)
-//
-//						Button(role: .destructive) {
-//							viewModel.removeNetwork(network)
-//						} label: {
-//							Label("Generic.Remove", systemImage: SFSymbol.remove)
-//						}
-//						.labelStyle(.titleAndIcon)
-//					}
+					//					.contextMenu {
+					//						Button {
+					//							viewModel.networkEditorMode = .edit(network)
+					//						} label: {
+					//							Label("Generic.Edit", systemImage: SFSymbol.edit)
+					//						}
+					//						.labelStyle(.titleAndIcon)
+					//
+					//						Button(role: .destructive) {
+					//							viewModel.removeNetwork(network)
+					//						} label: {
+					//							Label("Generic.Remove", systemImage: SFSymbol.remove)
+					//						}
+					//						.labelStyle(.titleAndIcon)
+					//					}
 					.swipeActions(edge: .trailing) {
 						Button(role: .destructive) {
 							viewModel.removeNetwork(network)
@@ -338,22 +338,22 @@ private extension CreateStackCreatorView {
 
 private extension CreateStackCreatorView {
 	@MainActor
-		func submitStack() {
-			guard !viewModel.isSubmitting else { return }
-			viewModel.isSubmitting = true
-			Task {
-				defer { viewModel.isSubmitting = false }
-				guard viewModel.canCreateStack else { return }
-				Haptics.generateIfEnabled(.light)
-				guard let draft = viewModel.actionDraft() else { return }
-				let action = QueuedAction.stack(.creator(draft))
-				if let actionID = viewModel.actionID {
-					_ = await appState.retryAction(id: actionID, with: action)
-				} else {
-					_ = await appState.submitAction(action)
-				}
-				dismiss()
+	func submitStack() {
+		guard !viewModel.isSubmitting else { return }
+		viewModel.isSubmitting = true
+		Task {
+			defer { viewModel.isSubmitting = false }
+			guard viewModel.canCreateStack else { return }
+			Haptics.generateIfEnabled(.light)
+			guard let draft = viewModel.actionDraft() else { return }
+			let action = QueuedAction.stack(.creator(draft))
+			if let actionID = viewModel.actionID {
+				_ = await appState.retryAction(id: actionID, with: action)
+			} else {
+				_ = await appState.submitAction(action)
 			}
+			dismiss()
+		}
 	}
 }
 
@@ -368,3 +368,4 @@ private extension CreateStackCreatorView {
 			.environment(SceneDelegate())
 	}
 }
+

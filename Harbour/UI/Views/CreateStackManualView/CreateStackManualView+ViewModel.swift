@@ -15,10 +15,10 @@ import PortainerKit
 
 extension CreateStackManualView {
 	@Observable @MainActor
-		final class ViewModel {
-			private let portainerStore: PortainerStore
+	final class ViewModel {
+		private let portainerStore: PortainerStore
 
-			private(set) var createStackTask: Task<Stack, Swift.Error>?
+		private(set) var createStackTask: Task<Stack, Swift.Error>?
 		private(set) var createStackError: Swift.Error?
 
 		private(set) var fetchStackFileTask: Task<Void, Swift.Error>?
@@ -36,28 +36,28 @@ extension CreateStackManualView {
 		var stackID: Stack.ID?
 		var stackEndpointID: Endpoint.ID?
 		var stackName = ""
-			var stackFileContent: String?
-				var stackEnvironment: [KeyValueEntry] = []
-				var actionID: ActionQueue.Action.ID?
-			var pullImage = false
-			var isSubmitting = false
+		var stackFileContent: String?
+		var stackEnvironment: [KeyValueEntry] = []
+		var actionID: ActionQueue.Action.ID?
+		var pullImage = false
+		var isSubmitting = false
 
-			init(portainerStore: PortainerStore) {
-				self.portainerStore = portainerStore
-			}
+		init(portainerStore: PortainerStore) {
+			self.portainerStore = portainerStore
+		}
 
 		var shouldCreateNewStack: Bool {
 			stackID == nil
 		}
 
-			var canCreateStack: Bool {
-				!stackName.isReallyEmpty &&
-				!(stackFileContent?.isReallyEmpty ?? true) &&
-				(stackEndpointID ?? portainerStore.selectedEndpoint?.id) != nil
+		var canCreateStack: Bool {
+			!stackName.isReallyEmpty &&
+			!(stackFileContent?.isReallyEmpty ?? true) &&
+			(stackEndpointID ?? portainerStore.selectedEndpoint?.id) != nil
 		}
 
-			var isLoading: Bool {
-				isSubmitting || !(createStackTask?.isCancelled ?? true)
+		var isLoading: Bool {
+			isSubmitting || !(createStackTask?.isCancelled ?? true)
 		}
 
 		var isFetchingStackFile: Bool {
@@ -206,3 +206,4 @@ extension CreateStackManualView.ViewModel {
 		}
 	}
 }
+

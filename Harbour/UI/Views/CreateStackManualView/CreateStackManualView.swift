@@ -144,8 +144,7 @@ struct CreateStackManualView: View {
 		.toolbar {
 			ToolbarItem(placement: .primaryAction) {
 				CreateButton(
-					submitAction: { submitStack() },
-					submitPullAction: { submitStack(pullImage: true) }
+					submitAction: submitStack
 				)
 			}
 		}
@@ -174,13 +173,11 @@ struct CreateStackManualView: View {
 extension CreateStackManualView {
 	struct CreateButton: View {
 		@Environment(ViewModel.self) private var viewModel
-
-		let submitAction: () -> Void
-		let submitPullAction: () -> Void
+		let submitAction: (Bool?) -> Void
 
 		var body: some View {
 			Button {
-				submitAction()
+				submitAction(nil)
 			} label: {
 				if viewModel.isLoading {
 					ProgressView()
@@ -199,15 +196,13 @@ extension CreateStackManualView {
 			.keyboardShortcut(.defaultAction)
 			.buttonStyle(.borderedProminent)
 			.contextMenu {
-				if !viewModel.shouldCreateNewStack {
-					Button {
-						submitPullAction()
-					} label: {
-						Label(
-							"CreateStackView.Update.PullingImage",
-							systemImage: "square.and.arrow.up.on.square"
-						)
-					}
+				Button {
+					submitAction(true)
+				} label: {
+					Label(
+						"CreateStackView.Update.PullingImage",
+						systemImage: "square.and.arrow.up.on.square"
+					)
 				}
 			}
 			.disabled(!viewModel.canCreateStack)
