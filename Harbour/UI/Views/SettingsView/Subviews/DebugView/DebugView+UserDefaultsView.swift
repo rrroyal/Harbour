@@ -14,13 +14,13 @@ import SwiftUI
 extension DebugView {
 	struct UserDefaultsView: View {
 		@State private var searchText = ""
+		@State private var allValues: [String: Any] = [:]
 
 		private var values: [String: Any] {
-			let allItems = (Preferences.userDefaults?.dictionaryRepresentation() ?? [:])
 			if searchText.isReallyEmpty {
-				return allItems
+				return allValues
 			} else {
-				return allItems
+				return allValues
 					.filter {
 						$0.key.localizedCaseInsensitiveContains(searchText) || String(describing: $0.value).localizedCaseInsensitiveContains(searchText)
 					}
@@ -28,6 +28,8 @@ extension DebugView {
 		}
 
 		var body: some View {
+			let values = values
+
 			Form {
 				ForEach(values.localizedSorted(by: \.key), id: \.key) { key, value in
 					LabeledContent {
@@ -44,6 +46,7 @@ extension DebugView {
 						Button(role: .destructive) {
 							Haptics.generateIfEnabled(.heavy)
 							Preferences.userDefaults?.removeObject(forKey: key)
+							loadValues()
 						} label: {
 							Label("Generic.Remove", systemImage: SFSymbol.remove)
 						}
@@ -60,6 +63,13 @@ extension DebugView {
 			}
 			.navigationTitle("DebugView.UserDefaultsView.Title")
 			.animation(.default, value: values.count)
+			.task {
+				loadValues()
+			}
+		}
+
+		private func loadValues() {
+			allValues = Preferences.userDefaults?.dictionaryRepresentation() ?? [:]
 		}
 	}
 }

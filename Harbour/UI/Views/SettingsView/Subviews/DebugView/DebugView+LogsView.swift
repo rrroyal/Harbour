@@ -19,6 +19,8 @@ extension DebugView {
 		@State private var isLoading = false
 		@State private var logsTask: Task<Void, Never>?
 		@State private var logs: [LogEntry] = []
+		/// Exported logs, built once per fetch rather than on every render.
+		@State private var logsText = ""
 		@State private var filter: String = ""
 		@State private var includePortainerKitLogs = false
 		@State private var scrollViewIsRefreshing = false
@@ -49,17 +51,13 @@ extension DebugView {
 
 				Divider()
 
-				Group {
-					let logsShareable = logs.map(\.message).joined(separator: "\n")
-					CopyButton(content: logsShareable)
-					ShareLink(item: logsShareable, preview: .init(.init(verbatim: logsShareable)))
-				}
-
+				CopyButton(content: logsText)
+				ShareLink(item: logsText, preview: SharePreview("DebugView.LogsView.Title"))
 		}
 
 		var body: some View {
 			Form {
-				ForEach(filteredLogs, id: \.self) { entry in
+				ForEach(filteredLogs) { entry in
 					Section {
 						Text(entry.message)
 							.font(.footnote)
@@ -146,13 +144,16 @@ extension DebugView {
 					let logs = entries
 						.compactMap { $0 as? OSLogEntryLog }
 						.map { LogEntry(message: $0.composedMessage, level: $0.level, date: $0.date, category: $0.category) }
+					let logsText = logs.map(\.debugDescription).joined(separator: "\n")
 					await MainActor.run {
 						self.logs = logs
+						self.logsText = logsText
 					}
 				} catch {
 					let logs = [LogEntry(message: error.localizedDescription, level: nil, date: nil, category: nil)]
 					await MainActor.run {
 						self.logs = logs
+						self.logsText = logs.map(\.debugDescription).joined(separator: "\n")
 					}
 				}
 			}
@@ -165,7 +166,9 @@ extension DebugView {
 // MARK: - DebugView.LogsView+LogEntry
 
 private extension DebugView.LogsView {
-	struct LogEntry: Hashable, CustomDebugStringConvertible {
+	struct LogEntry: Identifiable, Hashable, CustomDebugStringConvertible {
+		/// Unique per fetched entry, as identical messages may be logged more than once.
+		let id = UUID()
 		let message: String
 		let level: OSLogEntryLog.Level?
 		let date: Date?
