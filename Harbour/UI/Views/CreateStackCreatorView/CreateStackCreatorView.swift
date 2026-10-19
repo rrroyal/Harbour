@@ -367,15 +367,15 @@ private extension CreateStackCreatorView {
 			} header: {
 				Text("CreateStackCreatorView.EnvironmentSection.Header")
 			} footer: {
-				let randomKey = viewModel.stackEnvironment.randomElement()?.key
-				let loc: LocalizedStringResource = if let randomKey {
-					"CreateStackCreatorView.EnvironmentSection.FooterWithKey \(randomKey)"
+				let exampleKey = environmentSorted.first?.key
+				let loc: LocalizedStringResource = if let exampleKey {
+					"CreateStackCreatorView.EnvironmentSection.FooterWithKey \(exampleKey)"
 				} else {
 					"CreateStackCreatorView.EnvironmentSection.Footer"
 				}
 				Text(loc)
 					.contentTransition(.opacity)
-					.animation(.default, value: randomKey)
+					.animation(.default, value: exampleKey)
 			}
 			.animation(.default, value: environmentSorted)
 		}

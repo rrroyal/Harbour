@@ -151,7 +151,7 @@ private extension StackDetailsView {
 				}
 
 				if let deploymentStatus = stack?.deploymentStatus {
-					ForEach(deploymentStatus.sorted(by: \.time), id: \.time) { status in
+					ForEach(Array(deploymentStatus.sorted(by: \.time).enumerated()), id: \.offset) { _, status in
 						if let message = status.message {
 							VStack(alignment: .leading) {
 								Text(message)

@@ -20,10 +20,11 @@ extension StacksView {
 
 		var body: some View {
 			@Bindable var sceneDelegate = sceneDelegate
+			let containersByStack = Dictionary(grouping: portainerStore.containers, by: \.stack)
 
 			List(selection: $sceneDelegate.navigationState.stacks.selection) {
 				ForEach(stacks) { stackItem in
-					let containers = portainerStore.containers.filter { $0.stack == stackItem.name }
+					let containers = containersByStack[stackItem.name] ?? []
 
 					Group {
 						if let stack = stackItem.stack {

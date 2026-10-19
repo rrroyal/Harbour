@@ -35,7 +35,7 @@ struct StacksView: View {
 		let stacks = viewModel.stacks
 
 		StacksList(
-			stacks: viewModel.stacks,
+			stacks: stacks,
 			filterByStackNameAction: filterByStackName,
 			setStackStateAction: setStackState
 		)
