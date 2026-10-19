@@ -167,7 +167,7 @@ private extension ContainerDetailsView.ViewModel {
 						// Try to find the container
 						guard let persistentContainer = await self.portainerStore.containers.first(where: { $0._persistentID == persistentID }) else {
 							self.logger.warning("Didn't find container for persistentID: \"\(persistentID)\"!")
-							throw LoadingError.noContainerForPersistentID
+							throw PortainerError.containerNotFound(navigationItem.id)
 						}
 
 						// Check if we still have to search
@@ -220,11 +220,5 @@ private extension ContainerDetailsView.ViewModel {
 		}
 
 		return result
-	}
-}
-
-extension ContainerDetailsView.ViewModel {
-	enum LoadingError: Error {
-		case noContainerForPersistentID
 	}
 }
