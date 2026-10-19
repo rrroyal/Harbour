@@ -105,60 +105,37 @@ private extension AppState {
 			}
 		}
 
+		let (endpointID, environment, stackFileContent, pullImage) = switch action {
+		case .manual(let draft): (draft.endpointID, draft.environment, draft.stackFileContent, draft.pullImage)
+		case .creator(let draft): (draft.endpointID, draft.environment, draft.stackFileContent, draft.pullImage)
+		}
+		let env: [PortainerKit.Stack.EnvironmentEntry] = environment.map { .init(name: $0.key, value: $0.value) }
+
 		let stack: PortainerKit.Stack
-		switch action {
-		case .manual(let manual):
-			if let stackID = manual.stackID {
-				let settings = StackUpdateSettings(
-					env: manual.environment.map { .init(name: $0.key, value: $0.value) },
-					prune: true,
-					pullImage: manual.pullImage,
-					stackFileContent: manual.stackFileContent
-				)
-				stack = try await client.updateStack(
-					stackID: stackID,
-					endpointID: manual.endpointID,
-					settings: settings,
-					progressHandler: progressHandler
-				)
-			} else {
-				let settings = StackDeployment.DeploymentSettings.StandaloneString(
-					env: manual.environment.map { .init(name: $0.key, value: $0.value) },
-					name: manual.name.replacingOccurrences(of: " ", with: "-"),
-					stackFileContent: manual.stackFileContent
-				)
-				stack = try await client.deployStack(
-					endpointID: manual.endpointID,
-					settings: settings,
-					progressHandler: progressHandler
-				)
-			}
-		case .creator(let creator):
-			if let stackID = creator.stackID {
-				let settings = StackUpdateSettings(
-					env: creator.environment.map { .init(name: $0.key, value: $0.value) },
-					prune: true,
-					pullImage: creator.pullImage,
-					stackFileContent: creator.stackFileContent
-				)
-				stack = try await client.updateStack(
-					stackID: stackID,
-					endpointID: creator.endpointID,
-					settings: settings,
-					progressHandler: progressHandler
-				)
-			} else {
-				let settings = StackDeployment.DeploymentSettings.StandaloneString(
-					env: creator.environment.map { .init(name: $0.key, value: $0.value) },
-					name: creator.name.replacingOccurrences(of: " ", with: "-"),
-					stackFileContent: creator.stackFileContent
-				)
-				stack = try await client.deployStack(
-					endpointID: creator.endpointID,
-					settings: settings,
-					progressHandler: progressHandler
-				)
-			}
+		if let stackID = action.stackID {
+			let settings = StackUpdateSettings(
+				env: env,
+				prune: true,
+				pullImage: pullImage,
+				stackFileContent: stackFileContent
+			)
+			stack = try await client.updateStack(
+				stackID: stackID,
+				endpointID: endpointID,
+				settings: settings,
+				progressHandler: progressHandler
+			)
+		} else {
+			let settings = StackDeployment.DeploymentSettings.StandaloneString(
+				env: env,
+				name: action.name.replacingOccurrences(of: " ", with: "-"),
+				stackFileContent: stackFileContent
+			)
+			stack = try await client.deployStack(
+				endpointID: endpointID,
+				settings: settings,
+				progressHandler: progressHandler
+			)
 		}
 
 		context.report(.init(phase: .decodingResponse, fractionCompleted: 0.92))
