@@ -69,10 +69,6 @@ extension StacksView {
 			return stacks.localizedSorted(by: \.name)
 		}
 
-		var isStatusProgressViewVisible: Bool {
-			!scrollViewIsRefreshing && viewState.showAdditionalLoadingView && fetchTask != nil
-		}
-
 		@discardableResult
 		func fetch() -> Task<Void, Error> {
 			fetchTask?.cancel()

@@ -67,8 +67,6 @@ struct StacksView: View {
 		.navigationTitle("StacksView.Title")
 		.environment(viewModel)
 		.animation(.default, value: viewModel.viewState)
-		//		.animation(.default, value: viewModel.stacks)
-		.animation(.default, value: viewModel.isStatusProgressViewVisible)
 		.animation(.default, value: appState.actionQueueToolbarSnapshot)
 		.sheet(item: $sceneDelegate.stackSheet) { sheet in
 			switch sheet {
@@ -93,7 +91,6 @@ struct StacksView: View {
 		}
 		.onKeyPress(action: onKeyPress)
 		.onContinueUserActivity(CSQueryContinuationActionType) { userActivity in
-			//			guard sceneDelegate.activeTab == .stacks else { return }
 			viewModel.handleSpotlightSearchContinuation(userActivity)
 		}
 		.task {
@@ -215,7 +212,6 @@ private extension StacksView {
 			Divider()
 
 			Button {
-				//					Haptics.generateIfEnabled(.sheetPresentation)
 				sceneDelegate.isSettingsSheetPresented = true
 			} label: {
 				Label("SettingsView.Title", systemImage: SFSymbol.settings)
@@ -223,12 +219,6 @@ private extension StacksView {
 			.keyboardShortcut(",", modifiers: .command)
 #endif
 		}
-
-		//		ToolbarItem(placement: .status) {
-		//			DelayedView(isVisible: viewModel.isStatusProgressViewVisible) {
-		//				ProgressView()
-		//			}
-		//		}
 	}
 
 	struct BackgroundPlaceholder: View {
