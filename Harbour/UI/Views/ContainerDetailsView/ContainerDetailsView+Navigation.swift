@@ -65,14 +65,15 @@ extension ContainerDetailsView: Deeplinkable {
 		)
 	}
 
-	static func handleNavigation(_ navigationPath: inout NavigationPath, with deeplink: DeeplinkDestination) {
-		let navigationItem = NavigationItem(from: deeplink)
-		navigationPath.append(navigationItem)
+	static func navigationItem(for deeplink: DeeplinkDestination) -> NavigationItem {
+		NavigationItem(from: deeplink)
+	}
 
-		if let subdestination = deeplink.subdestination, !subdestination.isEmpty {
-			subdestination
-				.compactMap { Subdestination(rawValue: $0.lowercased()) }
-				.forEach { navigationPath.append($0) }
-		}
+	static func appendSubdestinations(of deeplink: DeeplinkDestination, to navigationPath: inout NavigationPath) {
+		guard let subdestination = deeplink.subdestination, !subdestination.isEmpty else { return }
+
+		subdestination
+			.compactMap { Subdestination(rawValue: $0.lowercased()) }
+			.forEach { navigationPath.append($0) }
 	}
 }

@@ -129,7 +129,7 @@ private extension ContainerChangeView {
 						endpointID: change.endpointID
 					)
 					sceneDelegate.resetSheets()
-					sceneDelegate.navigate(to: .containers, with: navigationItem)
+					sceneDelegate.navigate(to: navigationItem)
 				} label: {
 					Text(change.containerName)
 						.fontDesign(.monospaced)

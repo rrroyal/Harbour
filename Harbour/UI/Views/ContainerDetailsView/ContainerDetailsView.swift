@@ -327,7 +327,7 @@ private extension ContainerDetailsView {
 					Button {
 						if let storedStackID = storedStack?.id {
 							let navigationItem = StackDetailsView.NavigationItem(stackID: storedStackID.description, stackName: stackName)
-							sceneDelegate.navigate(to: .stacks, with: navigationItem)
+							sceneDelegate.navigate(to: navigationItem)
 						} else {
 							sceneDelegate.navigate(to: .stacks)
 							sceneDelegate.selectedStackNameForStacksView = stackName

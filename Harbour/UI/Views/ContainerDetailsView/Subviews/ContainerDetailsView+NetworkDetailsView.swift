@@ -186,7 +186,7 @@ private extension ContainerDetailsView.NetworkDetailsView {
 										id: foundContainer.id,
 										displayName: foundContainer.displayName ?? link.key
 									)
-									sceneDelegate.navigate(to: .containers, with: navigationItem, removingPrevious: true) // bugged :(
+									sceneDelegate.navigate(to: navigationItem)
 								}
 								#if os(macOS)
 								.buttonStyle(.plain)

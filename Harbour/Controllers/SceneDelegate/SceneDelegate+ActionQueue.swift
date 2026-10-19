@@ -111,7 +111,7 @@ extension SceneDelegate {
 			#else
 			resetSheets()
 			let item = StackDetailsView.NavigationItem(stackID: stack.id.description, stackName: stack.name)
-			navigate(to: .stacks, with: item)
+			navigate(to: item)
 			#endif
 		}
 	}

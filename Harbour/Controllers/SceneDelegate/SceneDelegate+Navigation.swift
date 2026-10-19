@@ -23,29 +23,27 @@ extension SceneDelegate: DeeplinkHandlable {
 	}
 
 	@MainActor
-	func navigate<each Destination: NavigableItem>(to tab: ViewTab, with navigationItems: repeat each Destination, removingPrevious removePreviousItems: Bool = true) {
+	func navigate(to tab: ViewTab) {
 		activeTab = tab
 
 		switch tab {
 		case .containers:
-			if removePreviousItems {
-				navigationState.containersNavigationPath = .init()
-				navigationState.containerNavigationItem = nil
-			}
-
-			for navigationItem in repeat each navigationItems {
-				navigationState.containersNavigationPath.append(navigationItem)
-			}
+			navigationState.containers.reset()
 		case .stacks:
-			if removePreviousItems {
-				navigationState.stacksNavigationPath = .init()
-				navigationState.stackNavigationItem = nil
-			}
-
-			for navigationItem in repeat each navigationItems {
-				navigationState.stacksNavigationPath.append(navigationItem)
-			}
+			navigationState.stacks.reset()
 		}
+	}
+
+	@MainActor
+	func navigate(to navigationItem: ContainerDetailsView.NavigationItem) {
+		activeTab = .containers
+		navigationState.containers = .init(selection: navigationItem)
+	}
+
+	@MainActor
+	func navigate(to navigationItem: StackDetailsView.NavigationItem) {
+		activeTab = .stacks
+		navigationState.stacks = .init(selection: navigationItem)
 	}
 
 	@MainActor
@@ -67,20 +65,16 @@ extension SceneDelegate: DeeplinkHandlable {
 			typealias DestinationView = ContainerDetailsView
 			let destination = destination as! DestinationView.DeeplinkDestination
 
-			navigate(to: .containers)
-
-			DestinationView.handleNavigation(&navigationState.containersNavigationPath, with: destination)
-			navigationState.containerNavigationItem = DestinationView.NavigationItem(from: destination)
+			navigate(to: DestinationView.navigationItem(for: destination))
+			DestinationView.appendSubdestinations(of: destination, to: &navigationState.containers.path)
 		case .stacks:
 			navigate(to: .stacks)
 		case .stackDetails:
 			typealias DestinationView = StackDetailsView
 			let destination = destination as! DestinationView.DeeplinkDestination
 
-			navigate(to: .stacks)
-
-			DestinationView.handleNavigation(&navigationState.stacksNavigationPath, with: destination)
-			navigationState.stackNavigationItem = DestinationView.NavigationItem(stackID: destination.stackID, stackName: destination.stackName)
+			navigate(to: DestinationView.navigationItem(for: destination))
+			DestinationView.appendSubdestinations(of: destination, to: &navigationState.stacks.path)
 		case .settings:
 			isSettingsSheetPresented = true
 		}
@@ -92,10 +86,38 @@ extension SceneDelegate: DeeplinkHandlable {
 
 extension SceneDelegate {
 	struct NavigationState {
-		var containersNavigationPath = NavigationPath()
-		var containerNavigationItem: ContainerDetailsView.NavigationItem?
+		var containers = TabNavigationState<ContainerDetailsView.NavigationItem>()
+		var stacks = TabNavigationState<StackDetailsView.NavigationItem>()
+	}
 
-		var stacksNavigationPath = NavigationPath()
-		var stackNavigationItem: StackDetailsView.NavigationItem?
+	/// Navigation state of a single tab, displayed as a two-column `NavigationSplitView`.
+	struct TabNavigationState<Item: NavigableItem> {
+		/// Item displayed as the root of the detail column.
+		var selection: Item?
+
+		/// Subdestinations pushed onto the detail column, on top of the ``selection``.
+		var path = NavigationPath()
+
+		/// Column displayed on top when the split view is collapsed into a single column.
+		var preferredCompactColumn: NavigationSplitViewColumn {
+			get {
+				selection != nil ? .detail : .sidebar
+			}
+			set {
+				// The split view pops back to the sidebar; clear the detail column with it.
+				if newValue == .sidebar {
+					reset()
+				}
+			}
+		}
+
+		init(selection: Item? = nil) {
+			self.selection = selection
+		}
+
+		mutating func reset() {
+			selection = nil
+			path = NavigationPath()
+		}
 	}
 }

@@ -28,7 +28,7 @@ extension SceneDelegate {
 			}
 
 			resetSheets()
-			navigate(to: .containers, with: navigationItem)
+			navigate(to: navigationItem)
 		case HarbourUserActivityIdentifier.stackDetails:
 			guard let navigationItem = try? userActivity.typedPayload(StackDetailsView.NavigationItem.self) else {
 				logger.warning("Invalid payload in UserActivity!")
@@ -36,7 +36,7 @@ extension SceneDelegate {
 			}
 
 			resetSheets()
-			navigate(to: .stacks, with: navigationItem)
+			navigate(to: navigationItem)
 		default:
 			break
 		}
@@ -68,11 +68,11 @@ extension SceneDelegate {
 		case SpotlightHelper.DomainIdentifier.container:
 			let container = portainerStore.containers.first { $0.id == itemIdentifier }
 			let navigationItem = ContainerDetailsView.NavigationItem(id: itemIdentifier, displayName: container?.displayName, endpointID: nil)
-			navigate(to: .containers, with: navigationItem)
+			navigate(to: navigationItem)
 		case SpotlightHelper.DomainIdentifier.stack:
 			let stack = portainerStore.stacks.first { $0.id.description == itemIdentifier }
 			let navigationItem = StackDetailsView.NavigationItem(stackID: itemIdentifier, stackName: stack?.name)
-			navigate(to: .stacks, with: navigationItem)
+			navigate(to: navigationItem)
 		default:
 			logger.warning("Invalid type identifier: \(typeIdentifier, privacy: .public)")
 		}
