@@ -43,8 +43,10 @@ extension CreateStackCreatorView {
 					focusedField: $focusedField
 				)
 
-				EnvironmentSection(
-					environment: $editedService.environment,
+				KeyValueSection(
+					entries: editedService.environment,
+					header: "CreateStackCreatorView.ServiceView.EnvironmentSection.Header",
+					addLabel: "CreateStackView.AddEnvironmentValue",
 					onAdd: { presentedSheet = .editEnvironment(nil) },
 					onEdit: { presentedSheet = .editEnvironment($0) },
 					onRemove: { entry in
@@ -52,8 +54,10 @@ extension CreateStackCreatorView {
 					}
 				)
 
-				LabelsSection(
-					labels: $editedService.labels,
+				KeyValueSection(
+					entries: editedService.labels,
+					header: "CreateStackCreatorView.ServiceView.LabelsSection.Header",
+					addLabel: "CreateStackCreatorView.ServiceView.Labels.Add.Title",
 					onAdd: { presentedSheet = .editLabel(nil) },
 					onEdit: { presentedSheet = .editLabel($0) },
 					onRemove: { entry in
@@ -189,8 +193,6 @@ extension CreateStackCreatorView.ServiceView {
 private extension CreateStackCreatorView.ServiceView {
 	@ViewBuilder
 	func sheetContent(for sheet: Sheet) -> some View {
-		@Bindable var viewModel = viewModel
-
 		Group {
 			switch sheet {
 			case .editEnvironment(let entry):
@@ -208,10 +210,7 @@ private extension CreateStackCreatorView.ServiceView {
 			case .editPort(let port):
 				EditPortSheetContentView(port: port, ports: $editedService.ports)
 			case .editNetwork(let network):
-				EditNetworkSheetContentView(
-					network: network,
-					networks: $viewModel.networks
-				) { newNetwork in
+				EditNetworkSheetContentView(network: network) { newNetwork in
 					if let network {
 						// Renamed - replace the network if it's selected
 						if let index = editedService.networks.firstIndex(where: { $0.id == network.id }) {

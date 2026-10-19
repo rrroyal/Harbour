@@ -18,9 +18,6 @@ extension CreateStackManualView {
 	final class ViewModel {
 		private let portainerStore: PortainerStore
 
-		private(set) var createStackTask: Task<Stack, Swift.Error>?
-		private(set) var createStackError: Swift.Error?
-
 		private(set) var fetchStackFileTask: Task<Void, Swift.Error>?
 		private(set) var fetchStackFileError: Swift.Error?
 
@@ -72,62 +69,8 @@ extension CreateStackManualView {
 			(stackEndpointID ?? portainerStore.selectedEndpoint?.id) != nil
 		}
 
-		var isLoading: Bool {
-			isSubmitting || !(createStackTask?.isCancelled ?? true)
-		}
-
 		var isFetchingStackFile: Bool {
 			!(fetchStackFileTask?.isCancelled ?? true)
-		}
-
-		func createOrUpdateStack(pullImage: Bool) -> Task<Stack, Swift.Error> {
-			createStackTask?.cancel()
-			let task = Task<Stack, Swift.Error> {
-				defer { self.createStackTask = nil }
-
-				createStackError = nil
-
-				do {
-					guard let stackFileContent else {
-						throw Error.invalidDeploymentSettings
-					}
-
-					if let stackID {
-						let stackSettings = StackUpdateSettings(
-							env: stackEnvironment.map { .init(name: $0.key, value: $0.value) },
-							prune: true,
-							pullImage: pullImage,
-							stackFileContent: stackFileContent
-						)
-						let updatedStack = try await portainerStore.updateStack(
-							stackID: stackID,
-							settings: stackSettings,
-							endpointID: stackEndpointID
-						)
-						return updatedStack
-					} else {
-						let stackSettings = StackDeployment.DeploymentSettings.StandaloneString(
-							env: stackEnvironment.map { .init(name: $0.key, value: $0.value) },
-							fromAppTemplate: nil,
-							name: stackName.replacingOccurrences(of: " ", with: "-"),
-							stackFileContent: stackFileContent
-						)
-						let createdStack = try await portainerStore.createStack(stackSettings: stackSettings)
-						return createdStack
-					}
-				} catch {
-					Task {
-						createStackError = error
-						try? await Task.sleep(for: .seconds(Constants.errorDismissTimeout))
-						createStackError = nil
-					}
-
-					throw error
-				}
-			}
-
-			self.createStackTask = task
-			return task
 		}
 
 		func actionDraft(pullImage: Bool) -> QueuedAction.Stack.Manual? {
@@ -228,16 +171,12 @@ extension CreateStackManualView.ViewModel {
 		case unableToAccessFile
 		case unableToReadFile
 
-		case invalidDeploymentSettings
-
 		var errorDescription: String? {
 			switch self {
 			case .unableToAccessFile:
 				String(localized: "CreateStackView.ViewModel.Error.UnableToAccessFile")
 			case .unableToReadFile:
 				String(localized: "CreateStackView.ViewModel.Error.UnableToReadFile")
-			case .invalidDeploymentSettings:
-				String(localized: "CreateStackView.ViewModel.Error.InvalidDeploymentSettings")
 			}
 		}
 	}

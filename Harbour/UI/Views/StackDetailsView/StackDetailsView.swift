@@ -15,7 +15,6 @@ import SwiftUI
 struct StackDetailsView: View {
 	@Environment(PortainerStore.self) private var portainerStore
 	@Environment(SceneDelegate.self) private var sceneDelegate
-	@Environment(\.dismiss) private var dismiss
 	@Environment(\.errorHandler) private var errorHandler
 	@Environment(\.presentIndicator) private var presentIndicator
 	@State private var viewModel: ViewModel
@@ -64,12 +63,6 @@ struct StackDetailsView: View {
 #elseif os(macOS)
 		.viewStateBackground(viewModel.viewState, backgroundColor: .clear)
 #endif
-		.overlay {
-			RemovingStackOverlay(
-				stackName: viewModel.stack?.name ?? viewModel.navigationItem.stackName ?? viewModel.navigationItem.stackID,
-				isRemoving: viewModel.isRemovingStack
-			)
-		}
 		.environment(viewModel)
 		.navigationTitle(navigationTitle)
 		.navigationDestination(for: Subdestination.self) { subdestination in
@@ -81,7 +74,6 @@ struct StackDetailsView: View {
 		.animation(.default, value: viewModel.viewState)
 		.animation(.default, value: viewModel.stackFileViewState)
 		.animation(.default, value: viewModel.stack)
-		.animation(.default, value: viewModel.isRemovingStack)
 		.animation(nil, value: navigationItem)
 		.userActivity(HarbourUserActivityIdentifier.stackDetails, isActive: sceneDelegate.activeTab == .stacks) { userActivity in
 			viewModel.createUserActivity(userActivity)
@@ -328,29 +320,6 @@ private extension StackDetailsView {
 		}
 	}
 
-	struct RemovingStackOverlay: View {
-		let stackName: String
-		let isRemoving: Bool
-
-		var body: some View {
-			if isRemoving {
-				VStack {
-					ProgressView()
-						.controlSize(.large)
-
-					Text("StackDetailsView.RemovingStack StackName:\(stackName)")
-						.font(.title2)
-						.fontWeight(.medium)
-						.foregroundStyle(.secondary)
-						.padding(.top)
-				}
-				.padding()
-				.frame(maxWidth: .infinity, maxHeight: .infinity)
-				.background(Material.regular, ignoresSafeAreaEdges: .all)
-			}
-		}
-	}
-
 	@ContentBuilder
 	private var toolbarContent: some ToolbarContent {
 		_ToolbarOverflowMenu {
@@ -359,7 +328,7 @@ private extension StackDetailsView {
 				Divider()
 			}
 
-			if !viewModel.isRemovingStack, let stack = viewModel.stack {
+			if let stack = viewModel.stack {
 				StackContextMenu(
 					stack: stack,
 					setStackStateAction: { setStackState(stack, started: $0) }

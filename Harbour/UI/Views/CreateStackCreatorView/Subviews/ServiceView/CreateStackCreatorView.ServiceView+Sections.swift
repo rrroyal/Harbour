@@ -105,65 +105,20 @@ extension CreateStackCreatorView.ServiceView {
 		}
 	}
 
-	// MARK: - EnvironmentSection
+	// MARK: - KeyValueSection
 
-	struct EnvironmentSection: View {
-		@Binding var environment: [KeyValueEntry]
+	/// Section listing environment variables or labels.
+	struct KeyValueSection: View {
+		let entries: [KeyValueEntry]
+		let header: LocalizedStringKey
+		let addLabel: LocalizedStringKey
 		var onAdd: () -> Void
 		var onEdit: (KeyValueEntry) -> Void
 		var onRemove: (KeyValueEntry) -> Void
 
 		var body: some View {
 			NormalizedSection {
-				ForEach(environment) { entry in
-					Button {
-						onEdit(entry)
-					} label: {
-						LabeledContent {
-							Text(entry.value)
-								.multilineTextAlignment(.trailing)
-						} label: {
-							Text(entry.key)
-						}
-					}
-					.fontDesign(.monospaced)
-//					.contextMenu {
-//						Button(role: .destructive) {
-//							onRemove(entry)
-//						} label: {
-//							Label("Generic.Remove", systemImage: SFSymbol.remove)
-//						}
-//						.tint(.red)
-//					}
-					.swipeActions(edge: .trailing) {
-						Button(role: .destructive) {
-							onRemove(entry)
-						} label: {
-							Label("Generic.Remove", systemImage: SFSymbol.remove)
-						}
-					}
-				}
-
-				Button(action: onAdd) {
-					Label("CreateStackView.AddEnvironmentValue", systemImage: SFSymbol.plus)
-				}
-			} header: {
-				Text("CreateStackCreatorView.ServiceView.EnvironmentSection.Header")
-			}
-		}
-	}
-
-	// MARK: - LabelsSection
-
-	struct LabelsSection: View {
-		@Binding var labels: [KeyValueEntry]
-		var onAdd: () -> Void
-		var onEdit: (KeyValueEntry) -> Void
-		var onRemove: (KeyValueEntry) -> Void
-
-		var body: some View {
-			NormalizedSection {
-				ForEach(labels) { entry in
+				ForEach(entries) { entry in
 					Button {
 						onEdit(entry)
 					} label: {
@@ -185,10 +140,10 @@ extension CreateStackCreatorView.ServiceView {
 				}
 
 				Button(action: onAdd) {
-					Label("CreateStackCreatorView.ServiceView.Labels.Add.Title", systemImage: SFSymbol.plus)
+					Label(addLabel, systemImage: SFSymbol.plus)
 				}
 			} header: {
-				Text("CreateStackCreatorView.ServiceView.LabelsSection.Header")
+				Text(header)
 			}
 		}
 	}

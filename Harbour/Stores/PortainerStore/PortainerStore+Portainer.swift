@@ -331,44 +331,6 @@ public extension PortainerStore {
 		}
 	}
 
-	func createStack(stackSettings: some StackDeploymentSettings) async throws -> Stack {
-		logger.info("Creating a new stack...")
-		do {
-			guard let selectedEndpoint else {
-				throw PortainerError.noSelectedEndpoint
-			}
-			let stack = try await portainer.deployStack(endpointID: selectedEndpoint.id, settings: stackSettings)
-		logger.info("Created a new stack, stackID: \(stack.id)")
-
-		stacks.append(stack)
-		setStacks(stacks)
-
-			return stack
-		} catch {
-			logger.error("Failed to create a new stack: \(error.localizedDescription, privacy: .public)")
-			throw error
-		}
-	}
-
-	func updateStack(stackID: Stack.ID, settings: StackUpdateSettings, endpointID: Endpoint.ID? = nil) async throws -> Stack {
-		logger.info("Updating stack with ID \(stackID)...")
-		do {
-			let endpointID = try resolveStackEndpointID(for: stackID, override: endpointID)
-			let stack = try await portainer.updateStack(stackID: stackID, endpointID: endpointID, settings: settings)
-		logger.info("Updated stack with ID: \(stackID)!")
-
-		if let index = stacks.firstIndex(where: { $0.id == stack.id }) {
-			stacks[index] = stack
-			storeStacks(stacks)
-		}
-
-			return stack
-		} catch {
-			logger.error("Failed to update stack with ID: \(stackID): \(error.localizedDescription, privacy: .public)")
-			throw error
-		}
-	}
-
 	func removeStack(stackID: Stack.ID, endpointID: Endpoint.ID? = nil) async throws {
 		defer {
 			Task {

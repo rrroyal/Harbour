@@ -153,22 +153,6 @@ extension CreateStackCreatorView {
 			renames.networks.removeValue(forKey: network.id)
 		}
 
-		func editEnvironmentEntry(old oldEntry: KeyValueEntry?, new newEntry: KeyValueEntry?) {
-			if let oldEntry, let newEntry {
-				if let oldIndex = stackEnvironment.firstIndex(of: oldEntry) {
-					stackEnvironment[oldIndex] = newEntry
-				} else {
-					stackEnvironment.append(newEntry)
-				}
-			} else if let oldEntry, newEntry == nil {
-				if let oldIndex = stackEnvironment.firstIndex(of: oldEntry) {
-					stackEnvironment.remove(at: oldIndex)
-				}
-			} else if oldEntry == nil, let newEntry {
-				stackEnvironment.append(newEntry)
-			}
-		}
-
 		/// Configures the view model for editing an existing stack - its stack file needs to be fetched with ``fetchStackFile()``.
 		func configure(existingStack stack: Stack) {
 			stackID = stack.id

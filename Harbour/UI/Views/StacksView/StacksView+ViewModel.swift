@@ -102,11 +102,6 @@ extension StacksView {
 			try await portainerStore.setStackState(stackID: stack.id, started: started, endpointID: stack.endpointID)
 			portainerStore.refreshContainers()
 		}
-
-		func removeStack(_ stack: Stack) async throws {
-			try await portainerStore.removeStack(stackID: stack.id, endpointID: stack.endpointID)
-			portainerStore.refreshStacks()
-		}
 	}
 }
 

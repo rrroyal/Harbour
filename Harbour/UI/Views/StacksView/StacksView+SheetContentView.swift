@@ -22,11 +22,7 @@ extension StacksView {
 			NavigationStack {
 				CreateStackManualView(
 					portainerStore: portainerStore,
-					existingStack: stack,
-					onStackCreation: { _ in
-						portainerStore.refreshStacks()
-						portainerStore.refreshContainers()
-					}
+					existingStack: stack
 				)
 				#if os(iOS)
 				.navigationBarTitleDisplayMode(.inline)

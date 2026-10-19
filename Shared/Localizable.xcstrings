@@ -2292,16 +2292,6 @@
         }
       }
     },
-    "CreateStackView.ViewModel.Error.InvalidDeploymentSettings" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Invalid deployment settings"
-          }
-        }
-      }
-    },
     "CreateStackView.ViewModel.Error.UnableToAccessFile" : {
       "localizations" : {
         "en" : {
@@ -4251,16 +4241,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Environment"
-          }
-        }
-      }
-    },
-    "StackDetailsView.RemovingStack StackName:%@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Removing \"%@\"…"
           }
         }
       }

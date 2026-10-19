@@ -172,20 +172,11 @@ extension CreateStackCreatorView.ServiceView {
 		typealias Network = CreateStackCreatorView.ViewModel.Network
 
 		var network: Network?
-		@Binding var networks: [Network]
 		let onDidSave: ((Network) -> Void)?
 
 		var body: some View {
 			NavigationStack {
-				CreateStackCreatorView.NetworkView(
-					network: network,
-					onDidSave: { newNetwork in
-						if !networks.contains(newNetwork) {
-							networks.append(newNetwork)
-						}
-						onDidSave?(newNetwork)
-					}
-				)
+				CreateStackCreatorView.NetworkView(network: network, onDidSave: onDidSave)
 				#if os(iOS)
 				.navigationBarTitleDisplayMode(.inline)
 				#endif

@@ -15,7 +15,6 @@ extension CreateStackManualView {
 		@Environment(CreateStackManualView.ViewModel.self) private var viewModel
 		@Environment(\.errorHandler) private var errorHandler
 		var allowedContentTypes: [UTType]
-		var onStackFileSelection: ((String?) -> Void)?
 
 		var body: some View {
 			@Bindable var viewModel = viewModel

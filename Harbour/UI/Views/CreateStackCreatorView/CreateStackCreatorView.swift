@@ -13,10 +13,8 @@ import SwiftUI
 // TODO: (UI) Haptics
 
 struct CreateStackCreatorView: View {
-	@Environment(SceneDelegate.self) private var sceneDelegate
 	@Environment(AppState.self) private var appState
 	@Environment(\.dismiss) private var dismiss
-	@Environment(\.presentIndicator) private var presentIndicator
 	@State private var viewModel: ViewModel
 	private let failure: ActionQueue.Failure?
 
@@ -70,7 +68,6 @@ struct CreateStackCreatorView: View {
 		.sheet(item: $viewModel.networkEditorMode) { mode in
 			ServiceView.EditNetworkSheetContentView(
 				network: mode.unwrapped,
-				networks: $viewModel.networks,
 				onDidSave: nil
 			)
 			.modifier(StyledSheetViewModifier())
@@ -341,7 +338,7 @@ private extension CreateStackCreatorView {
 					//					.contextMenu {
 					//						Button(role: .destructive) {
 					//							Haptics.generateIfEnabled(.light)
-					//							viewModel.editEnvironmentEntry(old: entry, new: nil)
+					//							viewModel.stackEnvironment.removeAll { $0 == entry }
 					//						} label: {
 					//							Label("Generic.Remove", systemImage: SFSymbol.remove)
 					//						}
@@ -351,7 +348,7 @@ private extension CreateStackCreatorView {
 					.swipeActions(edge: .trailing) {
 						Button(role: .destructive) {
 							Haptics.generateIfEnabled(.light)
-							viewModel.editEnvironmentEntry(old: entry, new: nil)
+							viewModel.stackEnvironment.removeAll { $0 == entry }
 						} label: {
 							Label("Generic.Remove", systemImage: SFSymbol.remove)
 						}

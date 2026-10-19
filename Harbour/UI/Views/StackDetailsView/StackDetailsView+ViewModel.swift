@@ -46,7 +46,6 @@ extension StackDetailsView {
 			return .loading
 		}
 
-		var isRemovingStack = false
 		var scrollViewIsRefreshing = false
 
 		var stack: Stack? {
@@ -59,10 +58,6 @@ extension StackDetailsView {
 
 		var isFetchingStackFileContent: Bool {
 			stackFileViewState?.isLoading ?? false
-		}
-
-		var isStatusProgressViewVisible: Bool {
-			!scrollViewIsRefreshing && viewState.showAdditionalLoadingView
 		}
 
 		init(navigationItem: StackDetailsView.NavigationItem, portainerStore: PortainerStore) {
@@ -116,11 +111,6 @@ extension StackDetailsView {
 		func setStackState(_ stack: Stack, started: Bool) async throws {
 			_ = try await portainerStore.setStackState(stackID: stack.id, started: started, endpointID: stack.endpointID)
 			portainerStore.refreshContainers()
-		}
-
-		func removeStack(_ stack: Stack) async throws {
-			try await portainerStore.removeStack(stackID: stack.id, endpointID: stack.endpointID)
-			portainerStore.refreshStacks()
 		}
 
 		func createUserActivity(_ userActivity: NSUserActivity) {

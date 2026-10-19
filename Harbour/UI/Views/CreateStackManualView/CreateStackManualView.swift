@@ -14,38 +14,29 @@ import UniformTypeIdentifiers
 // MARK: - CreateStackManualView
 
 struct CreateStackManualView: View {
-	@Environment(SceneDelegate.self) private var sceneDelegate
 	@Environment(AppState.self) private var appState
 	@Environment(\.dismiss) private var dismiss
 	@Environment(\.errorHandler) private var errorHandler
-	@Environment(\.presentIndicator) private var presentIndicator
-		@State private var viewModel: ViewModel
-		private let failure: ActionQueue.Failure?
+	@State private var viewModel: ViewModel
+	private let failure: ActionQueue.Failure?
 	@FocusState private var focusedField: FocusedField?
-
-	var onEnvironmentEdit: (([KeyValueEntry]) -> Void)?
-	var onStackFileSelection: ((String?) -> Void)?
-	var onStackCreation: ((Stack) -> Void)?
 
 	init(
 		portainerStore: PortainerStore,
 		existingStack: Stack? = nil,
 		draft: QueuedAction.Stack.Manual? = nil,
 		actionID: ActionQueue.Action.ID? = nil,
-		failure: ActionQueue.Failure? = nil,
-		onEnvironmentEdit: (([KeyValueEntry]) -> Void)? = nil,
-		onStackFileSelection: ((String?) -> Void)? = nil,
-		onStackCreation: ((Stack) -> Void)? = nil
+		failure: ActionQueue.Failure? = nil
 	) {
 		let viewModel = ViewModel(portainerStore: portainerStore)
 		if let draft {
 			viewModel.stackID = draft.stackID
 			viewModel.stackEndpointID = draft.endpointID
 			viewModel.stackName = draft.name
-				viewModel.stackFileContent = draft.stackFileContent
-				viewModel.stackEnvironment = draft.environment
-				viewModel.actionID = actionID
-				viewModel.pullImage = draft.pullImage
+			viewModel.stackFileContent = draft.stackFileContent
+			viewModel.stackEnvironment = draft.environment
+			viewModel.actionID = actionID
+			viewModel.pullImage = draft.pullImage
 		} else if let existingStack {
 			viewModel.stackID = existingStack.id
 			viewModel.stackEndpointID = existingStack.endpointID
@@ -55,10 +46,6 @@ struct CreateStackManualView: View {
 		viewModel.resetChanges()
 		self._viewModel = .init(initialValue: viewModel)
 		self.failure = failure
-
-		self.onEnvironmentEdit = onEnvironmentEdit
-		self.onStackFileSelection = onStackFileSelection
-		self.onStackCreation = onStackCreation
 	}
 
 	private let allowedContentTypes: [UTType] = [
@@ -88,19 +75,14 @@ struct CreateStackManualView: View {
 				Text("CreateStackView.Name")
 			}
 
-			StackFileSection(
-				allowedContentTypes: allowedContentTypes,
-				onStackFileSelection: onStackFileSelection
-			)
-			.onChange(of: viewModel.stackFileContent) { _, newStackFileContent in
-				focusedField = nil
-				onStackFileSelection?(newStackFileContent)
-			}
+			StackFileSection(allowedContentTypes: allowedContentTypes)
+				.onChange(of: viewModel.stackFileContent) {
+					focusedField = nil
+				}
 
 			StackEnvironmentSection()
-				.onChange(of: viewModel.stackEnvironment) { _, newEntries in
+				.onChange(of: viewModel.stackEnvironment) {
 					focusedField = nil
-					onEnvironmentEdit?(newEntries)
 				}
 		}
 		.formStyle(.grouped)
@@ -162,14 +144,13 @@ struct CreateStackManualView: View {
 		.environment(viewModel)
 		.navigationTitle(viewModel.shouldCreateNewStack ? "CreateStackView.Title.Create" : "CreateStackView.Title.Update")
 		.addingCloseButton(hasChanges: viewModel.hasChanges)
-		.animation(.default, value: viewModel.isLoading)
+		.animation(.default, value: viewModel.isSubmitting)
 		.animation(.default, value: viewModel.isFetchingStackFile)
 		.animation(.default, value: viewModel.fetchStackFileError?.localizedDescription)
 		.animation(.default, value: viewModel.stackFileContent)
 		.animation(.default, value: viewModel.stackEnvironment)
-		.animation(.default, value: viewModel.createStackError != nil)
 		.task(id: viewModel.stackID) {
-				if let stackID = viewModel.stackID, viewModel.actionID == nil {
+			if let stackID = viewModel.stackID, viewModel.actionID == nil {
 				do {
 					try await viewModel.fetchStackFile(for: stackID).value
 				} catch {
@@ -191,13 +172,11 @@ extension CreateStackManualView {
 			Button {
 				submitAction(nil)
 			} label: {
-				if viewModel.isLoading {
+				if viewModel.isSubmitting {
 					ProgressView()
 						#if os(macOS)
 						.controlSize(.small)
 						#endif
-				} else if let error = viewModel.createStackError {
-					Text(error.localizedDescription)
 				} else {
 					Label(
 						viewModel.shouldCreateNewStack ? "Generic.Create" : "Generic.Update",
@@ -220,7 +199,7 @@ extension CreateStackManualView {
 				}
 			}
 			.disabled(!viewModel.canCreateStack)
-			.disabled(viewModel.isLoading)
+			.disabled(viewModel.isSubmitting)
 			.animation(.default, value: viewModel.canCreateStack)
 		}
 	}
@@ -259,9 +238,8 @@ private extension CreateStackManualView {
 	func handleStackFileResult(_ result: Result<URL, Error>) {
 		do {
 			let url = try result.get()
-			let stackFileContent = try viewModel.loadStackFile(at: url, securityScopedResource: true)
+			try viewModel.loadStackFile(at: url, securityScopedResource: true)
 			Haptics.generateIfEnabled(.selectionChanged)
-			onStackFileSelection?(stackFileContent)
 		} catch {
 			errorHandler(error)
 		}
