@@ -27,13 +27,46 @@ struct BackgroundHelper: Sendable {
 	///   - oldContainers: Old (pre-update) containers
 	///   - newContainers: New (post-update) containers
 	///   - endpoint: Endpoint associated with this refresh
-	// swiftlint:disable:next cyclomatic_complexity
 	nonisolated static func handleContainersUpdate(
 		from oldContainers: [Container],
 		to newContainers: [Container],
 		endpoint: Endpoint,
 		onChanges: (@Sendable ([ContainerChange]) async -> Void)? = nil
 	) async throws {
+		let changes = containerChanges(from: oldContainers, to: newContainers, endpointID: endpoint.id)
+
+		loggerBackground.info("Changes (\(changes.count, privacy: .public)): \(changes, privacy: .sensitive)")
+
+		if changes.isEmpty {
+			return
+		}
+
+		#if TARGET_APP
+		Task { @MainActor [changes] in
+			await onChanges?(changes)
+		}
+		#endif
+
+		if let notificationContent = NotificationHelper.notificationContent(for: changes) {
+			let notificationIdentifier = "\(NotificationHelper.NotificationIdentifier.containersChanged).\(changes.map(\.id).sorted().joined(separator: ","))"
+			let notificationRequest = UNNotificationRequest(identifier: notificationIdentifier, content: notificationContent, trigger: nil)
+			try await UNUserNotificationCenter.current().add(notificationRequest)
+		} else {
+			loggerBackground.warning("notificationContent(for:) didn't return anything!")
+		}
+	}
+
+	/// Finds the changes between two container lists, matching containers by their persistent ID.
+	/// - Parameters:
+	///   - oldContainers: Old (pre-update) containers
+	///   - newContainers: New (post-update) containers
+	///   - endpointID: Endpoint ID associated with the containers
+	/// - Returns: Changes sorted by container name
+	nonisolated static func containerChanges(
+		from oldContainers: [Container],
+		to newContainers: [Container],
+		endpointID: Endpoint.ID
+	) -> [ContainerChange] {
 		let oldMapping: [String: Container] = oldContainers.reduce(into: [:]) {
 			guard let persistentID = $1._persistentID else { return }
 			$0[persistentID] = $1
@@ -62,7 +95,7 @@ struct BackgroundHelper: Sendable {
 					change = ContainerChange(
 						oldContainer: oldContainer,
 						newContainer: newContainer,
-						endpointID: endpoint.id,
+						endpointID: endpointID,
 						changeType: changeType
 					)
 				} else {
@@ -70,7 +103,7 @@ struct BackgroundHelper: Sendable {
 					change = ContainerChange(
 						oldContainer: nil,
 						newContainer: newContainer,
-						endpointID: endpoint.id,
+						endpointID: endpointID,
 						changeType: .created
 					)
 				}
@@ -91,7 +124,7 @@ struct BackgroundHelper: Sendable {
 			guard let change = ContainerChange(
 				oldContainer: oldContainer,
 				newContainer: nil,
-				endpointID: endpoint.id,
+				endpointID: endpointID,
 				changeType: .removed
 			) else {
 				loggerBackground.warning("Unable to create ContainerChange for id: \(oldIdentifier, privacy: .sensitive(mask: .hash))!")
@@ -100,29 +133,9 @@ struct BackgroundHelper: Sendable {
 			return change
 		}
 
-		changes = changes
+		return changes
 //			.filter { $0.changeType == .recreated ? $0.oldState != $0.newState : true }
 			.localizedSorted(by: \.containerName)
-
-		loggerBackground.info("Changes (\(changes.count, privacy: .public)): \(changes, privacy: .sensitive)")
-
-		if changes.isEmpty {
-			return
-		}
-
-		#if TARGET_APP
-		Task { @MainActor [changes] in
-			await onChanges?(changes)
-		}
-		#endif
-
-		if let notificationContent = NotificationHelper.notificationContent(for: changes) {
-			let notificationIdentifier = "\(NotificationHelper.NotificationIdentifier.containersChanged).\(changes.map(\.id).sorted().joined(separator: ","))"
-			let notificationRequest = UNNotificationRequest(identifier: notificationIdentifier, content: notificationContent, trigger: nil)
-			try await UNUserNotificationCenter.current().add(notificationRequest)
-		} else {
-			loggerBackground.warning("notificationContent(for:) didn't return anything!")
-		}
 	}
 }
 
