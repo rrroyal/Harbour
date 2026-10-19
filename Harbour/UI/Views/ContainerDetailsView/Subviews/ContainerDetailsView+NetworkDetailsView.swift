@@ -239,15 +239,6 @@ private extension ContainerDetailsView.NetworkDetailsView {
 				return entry
 			} ?? []
 
-			let exposedPorts: [Entry] = self.exposedPorts?
-				.compactMap {
-					guard let entry = Entry(exposedPort: $0.key) else { return nil }
-					guard !mappedPorts.contains(entry.containerPort) else { return nil }
-
-					mappedPorts.insert(entry.containerPort)
-					return entry
-				} ?? []
-
 			let portBindings: [Entry] = self.portBindings?
 				.compactMap { portBinding in
 					portBinding.value.compactMap {
@@ -259,6 +250,16 @@ private extension ContainerDetailsView.NetworkDetailsView {
 					}
 				}
 				.flatMap { $0 } ?? []
+
+			// Exposed-only ports go last, so they don't hide the published ones
+			let exposedPorts: [Entry] = self.exposedPorts?
+				.compactMap {
+					guard let entry = Entry(exposedPort: $0.key) else { return nil }
+					guard !mappedPorts.contains(entry.containerPort) else { return nil }
+
+					mappedPorts.insert(entry.containerPort)
+					return entry
+				} ?? []
 
 			return (ports + exposedPorts + portBindings)
 				.sorted { ($0.containerPort, $0.hostPort ?? 0, $0.portType ?? "") < ($1.containerPort, $1.hostPort ?? 0, $1.portType ?? "") }
@@ -385,7 +386,8 @@ private extension ContainerDetailsView.NetworkDetailsView.PortsSection {
 			self.containerPort = port
 
 			self.hostIP = nil
-			self.hostPort = port
+			// Exposed ports aren't published on the host
+			self.hostPort = nil
 
 			if let portType {
 				self.portType = String(portType)
@@ -393,7 +395,7 @@ private extension ContainerDetailsView.NetworkDetailsView.PortsSection {
 				self.portType = nil
 			}
 
-			self.publicPort = port
+			self.publicPort = nil
 		}
 
 		init?(portBinding: ContainerDetails.HostConfig.PortBinding, portBindingString: String) {
