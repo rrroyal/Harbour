@@ -11,30 +11,30 @@ import SwiftUI
 // MARK: - NormalizedSection
 
 struct NormalizedSection<Content: View, Header: View, Footer: View>: View {
-	@ViewBuilder var content: () -> Content
-	@ViewBuilder var header: () -> Header
-	@ViewBuilder var footer: () -> Footer
+	let content: Content
+	let header: Header
+	let footer: Footer
 
 	init(
-		@ViewBuilder content: @escaping () -> Content,
-		@ViewBuilder header: @escaping () -> Header = { EmptyView() },
-		@ViewBuilder footer: @escaping () -> Footer = { EmptyView() }
+		@ViewBuilder content: () -> Content,
+		@ViewBuilder header: () -> Header = { EmptyView() },
+		@ViewBuilder footer: () -> Footer = { EmptyView() }
 	) {
-		self.content = content
-		self.header = header
-		self.footer = footer
+		self.content = content()
+		self.header = header()
+		self.footer = footer()
 	}
 
 	var body: some View {
 		Section {
-			content()
+			content
 				.font(.callout)
 		} header: {
-			header()
+			header
 				.font(.footnote)
 				.textCase(.uppercase)
 		} footer: {
-			footer()
+			footer
 				.font(.footnote)
 				.foregroundStyle(.secondary)
 		}

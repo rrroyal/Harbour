@@ -15,7 +15,7 @@ struct WithSearchBarModifier<LeadingIconContent: View>: ViewModifier {
 	@Binding var isSearchBarVisible: Bool
 	@FocusState.Binding var isSearchFocused: Bool
 	var occurenceCount: Int?
-	var leadingIcon: () -> LeadingIconContent
+	let leadingIcon: LeadingIconContent
 	var doneAction: () -> Void
 
 	private let outsidePaddingVertical: Double = 8
@@ -26,7 +26,7 @@ struct WithSearchBarModifier<LeadingIconContent: View>: ViewModifier {
 		isSearchBarVisible: Binding<Bool>,
 		isSearchFocused: FocusState<Bool>.Binding,
 		occurenceCount: Int? = nil,
-		@ViewBuilder leadingIcon: @escaping () -> LeadingIconContent = {
+		@ViewBuilder leadingIcon: () -> LeadingIconContent = {
 			Image(systemName: SFSymbol.search)
 				.foregroundStyle(.tertiary)
 		},
@@ -36,7 +36,7 @@ struct WithSearchBarModifier<LeadingIconContent: View>: ViewModifier {
 		self._isSearchBarVisible = isSearchBarVisible
 		self._isSearchFocused = isSearchFocused
 		self.occurenceCount = occurenceCount
-		self.leadingIcon = leadingIcon
+		self.leadingIcon = leadingIcon()
 		self.doneAction = doneAction
 	}
 
@@ -62,7 +62,7 @@ struct WithSearchBarModifier<LeadingIconContent: View>: ViewModifier {
 		@Binding var searchText: String
 		@FocusState.Binding var isSearchFocused: Bool
 		let occurenceCount: Int?
-		let leadingIcon: () -> LeadingIconContent
+		let leadingIcon: LeadingIconContent
 		let doneAction: () -> Void
 
 		private let outsidePaddingVertical: Double = 8
@@ -71,7 +71,7 @@ struct WithSearchBarModifier<LeadingIconContent: View>: ViewModifier {
 		var body: some View {
 			HStack(spacing: 0) {
 				HStack {
-					leadingIcon()
+					leadingIcon
 
 					TextField("Generic.Search", text: $searchText)
 						.textFieldStyle(.plain)

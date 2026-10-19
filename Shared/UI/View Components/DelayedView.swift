@@ -13,7 +13,7 @@ import SwiftUI
 struct DelayedView<Content: View>: View {
 	var isVisible: Bool
 	var delay: Duration = .seconds(1)
-	@ViewBuilder var content: () -> Content
+	@ViewBuilder let content: Content
 
 	@State private var isVisibleAfterDelay = false
 	@State private var task: Task<Void, Never>?
@@ -25,7 +25,7 @@ struct DelayedView<Content: View>: View {
 		}
 
 		if isVisible && isVisibleAfterDelay {
-			content()
+			content
 				.onDisappear {
 					isVisibleAfterDelay = false
 					task?.cancel()

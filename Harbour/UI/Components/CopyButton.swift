@@ -12,14 +12,14 @@ import SwiftUI
 struct CopyButton<LabelContent: View>: View {
 	@Environment(\.presentIndicator) private var presentIndicator
 	var content: String?
-	@ViewBuilder var labelContent: () -> LabelContent
+	let labelContent: LabelContent
 
 	init(
 		content: String?,
-		@ViewBuilder label labelContent: @escaping () -> LabelContent
+		@ViewBuilder label labelContent: () -> LabelContent
 	) {
 		self.content = content
-		self.labelContent = labelContent
+		self.labelContent = labelContent()
 	}
 
 	var body: some View {
@@ -35,7 +35,7 @@ struct CopyButton<LabelContent: View>: View {
 			UIPasteboard.general.string = content
 			#endif
 		} label: {
-			labelContent()
+			labelContent
 				.disabled(content == nil)
 		}
 		.keyboardShortcut("c", modifiers: .command)
@@ -49,8 +49,6 @@ extension CopyButton where LabelContent == Label<Text, Image> {
 		content: String?
 	) {
 		self.content = content
-		self.labelContent = {
-			Label(title, systemImage: icon)
-		}
+		self.labelContent = Label(title, systemImage: icon)
 	}
 }
