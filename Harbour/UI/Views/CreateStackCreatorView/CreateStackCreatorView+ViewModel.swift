@@ -17,10 +17,10 @@ extension CreateStackCreatorView {
 	final class ViewModel {
 		private let portainerStore: PortainerStore
 
-		private(set) var createStackError: Swift.Error?
+		var createStackError: Swift.Error?
 
 		private(set) var fetchStackFileTask: Task<Void, Never>?
-		private(set) var fetchStackFileError: Swift.Error?
+		var fetchStackFileError: Swift.Error?
 
 		var stackID: Stack.ID?
 		var stackName = ""
@@ -209,14 +209,6 @@ extension CreateStackCreatorView {
 				stackFileContent: try generateStackFileContent(),
 				pullImage: pullImage
 			)
-		}
-
-		func handleCreateStackError(_ error: Swift.Error) {
-			Task {
-				createStackError = error
-				try? await Task.sleep(for: .seconds(Constants.errorDismissTimeout))
-				createStackError = nil
-			}
 		}
 	}
 }

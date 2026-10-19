@@ -68,9 +68,6 @@ struct CreateStackManualView: View {
 
 	var body: some View {
 		Form {
-			if let failure {
-				ActionErrorSection(failure: failure)
-			}
 			NormalizedSection {
 				TextField(
 					"CreateStackView.Name",
@@ -148,6 +145,13 @@ struct CreateStackManualView: View {
 				)
 			}
 		}
+		.actionFailureAlert(
+			viewModel.shouldCreateNewStack
+				? "CreateStackView.Alert.CreateFailed \(viewModel.stackName)"
+				: "CreateStackView.Alert.UpdateFailed \(viewModel.stackName)",
+			failure: failure,
+			retryAction: viewModel.canCreateStack ? { submitStack() } : nil
+		)
 		.environment(viewModel)
 		.navigationTitle(viewModel.shouldCreateNewStack ? "CreateStackView.Title.Create" : "CreateStackView.Title.Update")
 		.animation(.default, value: viewModel.isLoading)

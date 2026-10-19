@@ -163,11 +163,14 @@ private extension SceneDelegate {
 			})
 		case .failure, .interrupted:
 			if snapshot.descriptor.targetServerURL == nil || snapshot.descriptor.targetServerURL == portainerStore.serverURL {
+				// The editor presents the failure itself - dismiss the progress indicator, if it's visible
+				indicators.dismiss(with: PresentedIndicator.queuedAction(snapshot: snapshot).id)
 				presentActionEditor(snapshot)
+			} else {
+				presentIndicator(.queuedAction(snapshot: snapshot) { [weak self] in
+					Task { @MainActor in self?.openActionEditor(snapshot) }
+				})
 			}
-			presentIndicator(.queuedAction(snapshot: snapshot) { [weak self] in
-				Task { @MainActor in self?.openActionEditor(snapshot) }
-			})
 		}
 	}
 }

@@ -47,12 +47,6 @@ struct CreateStackCreatorView: View {
 
 	var body: some View {
 		Form {
-			if let failure {
-				ActionErrorSection(failure: failure)
-			}
-			if let fetchStackFileError = viewModel.fetchStackFileError {
-				StackFileErrorSection(error: fetchStackFileError, onEditStackFile: onEditStackFile)
-			}
 			NameSection()
 			if viewModel.isStackFileLoaded {
 				ServicesSection()
@@ -97,18 +91,69 @@ struct CreateStackCreatorView: View {
 				CreateButton(submitAction: submitStack)
 			}
 		}
+		.actionFailureAlert(
+			submissionFailedAlertTitle,
+			failure: failure,
+			retryAction: viewModel.canCreateStack ? { submitStack() } : nil
+		)
+		.alert(
+			Text(submissionFailedAlertTitle),
+			isPresented: .init(
+				get: { viewModel.createStackError != nil },
+				set: { if !$0 { viewModel.createStackError = nil } }
+			),
+			presenting: viewModel.createStackError
+		) { _ in
+			// System-provided "OK" button
+		} message: { error in
+			Text(error.localizedDescription)
+		}
+		.alert(
+			"CreateStackCreatorView.Alert.LoadStackFileFailed",
+			isPresented: .init(
+				get: { viewModel.fetchStackFileError != nil },
+				set: { if !$0 { viewModel.fetchStackFileError = nil } }
+			),
+			presenting: viewModel.fetchStackFileError
+		) { _ in
+			Button("Generic.TryAgain") {
+				viewModel.fetchStackFile()
+			}
+			.keyboardShortcut(.defaultAction)
+
+			if let onEditStackFile {
+				Button("CreateStackCreatorView.EditStackFile", action: onEditStackFile)
+			}
+
+			Button("Generic.Cancel", role: .cancel) {
+				// The stack can't be edited without its stack file
+				dismiss()
+			}
+		} message: { error in
+			Text(error.localizedDescription)
+		}
 		.environment(viewModel)
 		.navigationTitle(viewModel.shouldCreateNewStack ? "CreateStackView.Title.Create" : "CreateStackView.Title.Update")
 		.animation(.default, value: viewModel.isLoading)
 		.animation(.default, value: viewModel.isFetchingStackFile)
 		.animation(.default, value: viewModel.isStackFileLoaded)
-		.animation(.default, value: viewModel.fetchStackFileError != nil)
 		.animation(.default, value: viewModel.stackEnvironment)
-		.animation(.default, value: viewModel.createStackError != nil)
 		.task {
 			if !viewModel.isStackFileLoaded && !viewModel.isFetchingStackFile {
 				await viewModel.fetchStackFile()?.value
 			}
+		}
+	}
+}
+
+// MARK: - CreateStackCreatorView+Helpers
+
+private extension CreateStackCreatorView {
+	var submissionFailedAlertTitle: LocalizedStringResource {
+		if viewModel.shouldCreateNewStack {
+			"CreateStackView.Alert.CreateFailed \(viewModel.stackName)"
+		} else {
+			"CreateStackView.Alert.UpdateFailed \(viewModel.stackName)"
 		}
 	}
 }
@@ -127,8 +172,6 @@ extension CreateStackCreatorView {
 			} label: {
 				if viewModel.isLoading {
 					ProgressView()
-				} else if let error = viewModel.createStackError {
-					Text(error.localizedDescription)
 				} else {
 					Label(
 						viewModel.shouldCreateNewStack ? "Generic.Create" : "Generic.Update",
@@ -153,51 +196,6 @@ extension CreateStackCreatorView {
 			.disabled(!viewModel.canCreateStack)
 			.disabled(viewModel.isLoading)
 			.animation(.default, value: viewModel.canCreateStack)
-		}
-	}
-}
-
-// MARK: - StackFileErrorSection
-
-private extension CreateStackCreatorView {
-	struct StackFileErrorSection: View {
-		@Environment(CreateStackCreatorView.ViewModel.self) private var viewModel
-
-		let error: Error
-		let onEditStackFile: (() -> Void)?
-
-		var body: some View {
-			NormalizedSection {
-				Label {
-					Text(error.localizedDescription)
-				} icon: {
-					Image(systemName: SFSymbol.error)
-						.foregroundStyle(.red)
-				}
-				.listRowBackground(Color.red.opacity(0.1))
-
-				Button {
-					Haptics.generateIfEnabled(.light)
-					viewModel.fetchStackFile()
-				} label: {
-					Label("ActionQueue.Action.Retry", systemImage: SFSymbol.reload)
-						.fullWidth(alignment: .leading)
-				}
-				.disabled(viewModel.isFetchingStackFile)
-
-				if let onEditStackFile {
-					Button {
-						onEditStackFile()
-					} label: {
-						Label("CreateStackCreatorView.EditStackFile", systemImage: "doc.text")
-							.fullWidth(alignment: .leading)
-					}
-				}
-			} header: {
-				Text("CreateStackCreatorView.StackFileErrorSection.Header")
-			} footer: {
-				Text("CreateStackCreatorView.StackFileErrorSection.Footer")
-			}
 		}
 	}
 }
@@ -431,7 +429,7 @@ private extension CreateStackCreatorView {
 				draft = actionDraft
 			} catch {
 				Haptics.generateIfEnabled(.error)
-				viewModel.handleCreateStackError(error)
+				viewModel.createStackError = error
 				return
 			}
 
