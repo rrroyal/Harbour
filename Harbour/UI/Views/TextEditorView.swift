@@ -126,6 +126,7 @@ private extension TextEditorView {
 		}
 	}
 
+	#if os(iOS)
 	@ContentBuilder
 	var keyboardToolbarContent: some ToolbarContent {
 		if #available(iOS 26.0, *) {
@@ -167,6 +168,7 @@ private extension TextEditorView {
 			}
 		}
 	}
+	#endif
 
 	@ContentBuilder
 	var toolbarContent: some ToolbarContent {
