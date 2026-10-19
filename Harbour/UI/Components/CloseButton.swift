@@ -20,34 +20,36 @@ struct CloseButton: View {
 	}
 
 	var body: some View {
-		if #available(iOS 26.0, macOS 26.0, *) {
-			Button(role: .close) {
-				dismissAction?() ?? _dismiss()
-			}
-		} else {
-			Button {
-				dismissAction?() ?? _dismiss()
-			} label: {
-				switch style {
-				case .text:
-					Text("Generic.Close")
-				case .circleButton:
-					Image(systemName: "xmark")
-						.font(.caption)
-						.fontWeight(.bold)
-						.foregroundStyle(.secondary)
-						.imageScale(.medium)
-						.padding(6)
-						.background(.quinary, in: Circle())
-						.accessibilityLabel(Text("Generic.Close"))
-						.accessibilityRemoveTraits(.isImage)
-						.tint(.primary)
+		Group {
+			if #available(iOS 26.0, macOS 26.0, *) {
+				Button(role: .close) {
+					dismissAction?() ?? _dismiss()
 				}
+			} else {
+				Button {
+					dismissAction?() ?? _dismiss()
+				} label: {
+					switch style {
+					case .text:
+						Text("Generic.Close")
+					case .circleButton:
+						Image(systemName: "xmark")
+							.font(.caption)
+							.fontWeight(.bold)
+							.foregroundStyle(.secondary)
+							.imageScale(.medium)
+							.padding(6)
+							.background(.quinary, in: Circle())
+							.accessibilityLabel(Text("Generic.Close"))
+							.accessibilityRemoveTraits(.isImage)
+							.tint(.primary)
+					}
+				}
+				.accessibilityLabel(Text("Generic.Close"))
+				.accessibilityAddTraits(.isButton)
 			}
-			.keyboardShortcut(.cancelAction)
-			.accessibilityLabel(Text("Generic.Close"))
-			.accessibilityAddTraits(.isButton)
 		}
+		.keyboardShortcut(.cancelAction)
 	}
 }
 

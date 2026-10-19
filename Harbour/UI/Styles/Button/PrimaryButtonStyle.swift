@@ -37,6 +37,7 @@ struct PrimaryButtonStyle: ButtonStyle {
 			} else {
 				base
 					.background(isEnabled ? backgroundColor : Color.primaryGray.opacity(0.2), in: .buttonBorder)
+					.modifier(ButtonScalesDownOnPressModifier(configuration: configuration))
 			}
 		}
 		.contentShape(.buttonBorder)
@@ -45,7 +46,6 @@ struct PrimaryButtonStyle: ButtonStyle {
 //		#endif
 //		.contentShape(.interaction, .buttonBorder)
 		._glassEffectInteractive(tint: isEnabled ? backgroundColor : Color.primaryGray.opacity(0.2), enabled: isEnabled)
-//		.modifier(ButtonScalesDownOnPressModifier(configuration: configuration))
 		.animation(.default, value: isEnabled)
 		.animation(.spring, value: configuration.isPressed)
 	}
