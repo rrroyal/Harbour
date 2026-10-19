@@ -224,7 +224,7 @@ private extension KeyValueEditView {
 		@Binding var value: String
 
 		var body: some View {
-			TextField("KeyValueEditView.Value", text: $value)
+			TextField(label, text: $value)
 				.autocorrectionDisabled()
 			#if os(iOS)
 			.textInputAutocapitalization(.never)

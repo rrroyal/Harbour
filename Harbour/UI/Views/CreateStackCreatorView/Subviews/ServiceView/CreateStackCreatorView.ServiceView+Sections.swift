@@ -145,7 +145,7 @@ extension CreateStackCreatorView.ServiceView {
 				}
 
 				Button(action: onAdd) {
-					Label("Generic.Add", systemImage: SFSymbol.plus)
+					Label("CreateStackView.AddEnvironmentValue", systemImage: SFSymbol.plus)
 				}
 			} header: {
 				Text("CreateStackCreatorView.ServiceView.EnvironmentSection.Header")
@@ -185,7 +185,7 @@ extension CreateStackCreatorView.ServiceView {
 				}
 
 				Button(action: onAdd) {
-					Label("Generic.Add", systemImage: SFSymbol.plus)
+					Label("CreateStackCreatorView.ServiceView.Labels.Add.Title", systemImage: SFSymbol.plus)
 				}
 			} header: {
 				Text("CreateStackCreatorView.ServiceView.LabelsSection.Header")
@@ -232,7 +232,7 @@ extension CreateStackCreatorView.ServiceView {
 				}
 
 				Button(action: onAdd) {
-					Label("Generic.Add", systemImage: SFSymbol.plus)
+					Label("CreateStackCreatorView.ServiceView.Volume.Add.Title", systemImage: SFSymbol.plus)
 				}
 			} header: {
 				Text("CreateStackCreatorView.ServiceView.VolumesSection.Header")
@@ -281,7 +281,7 @@ extension CreateStackCreatorView.ServiceView {
 				}
 
 				Button(action: onAdd) {
-					Label("Generic.Add", systemImage: SFSymbol.plus)
+					Label("CreateStackCreatorView.ServiceView.PortEntry.Add.Title", systemImage: SFSymbol.plus)
 				}
 			} header: {
 				Text("CreateStackCreatorView.ServiceView.PortsSection.Header")
@@ -345,7 +345,7 @@ extension CreateStackCreatorView.ServiceView {
 				}
 
 				Button(action: onAdd) {
-					Label("Generic.Add", systemImage: SFSymbol.plus)
+					Label("CreateStackCreatorView.ServiceView.Network.Add.Title", systemImage: SFSymbol.plus)
 				}
 			} header: {
 				Text("CreateStackCreatorView.ServiceView.NetworksSection.Header")

@@ -301,7 +301,7 @@ private extension CreateStackCreatorView {
 				Button {
 					viewModel.serviceEditorMode = .add
 				} label: {
-					Label("Generic.Add", systemImage: SFSymbol.plus)
+					Label("CreateStackCreatorView.ServiceView.Title.Add", systemImage: SFSymbol.plus)
 						.fullWidth(alignment: .leading)
 				}
 				.modifier(CreateStackCreatorView.RequiredValueViewModifier(hasValue: !viewModel.services.isEmpty))
@@ -361,7 +361,7 @@ private extension CreateStackCreatorView {
 				Button {
 					viewModel.environmentEditorMode = .add
 				} label: {
-					Label("Generic.Add", systemImage: SFSymbol.plus)
+					Label("CreateStackView.AddEnvironmentValue", systemImage: SFSymbol.plus)
 						.fullWidth(alignment: .leading)
 				}
 			} header: {
@@ -425,7 +425,7 @@ private extension CreateStackCreatorView {
 				Button {
 					viewModel.networkEditorMode = .add
 				} label: {
-					Label("Generic.Add", systemImage: SFSymbol.plus)
+					Label("CreateStackCreatorView.NetworkView.Title.Add", systemImage: SFSymbol.plus)
 						.fullWidth(alignment: .leading)
 				}
 			} header: {

@@ -78,7 +78,7 @@ private extension CreateStackManualView.StackEnvironmentSection {
 			Button {
 				action()
 			} label: {
-				Label("Generic.Add", systemImage: SFSymbol.plus)
+				Label("CreateStackView.AddEnvironmentValue", systemImage: SFSymbol.plus)
 			}
 		}
 	}
