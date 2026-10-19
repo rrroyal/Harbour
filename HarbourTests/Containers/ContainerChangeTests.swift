@@ -62,10 +62,10 @@ struct ContainerChangeTests {
 
 		let single = try #require(changes(1).first)
 		let singleTitle = try #require(NotificationHelper.notificationContent(for: [single])?.title)
-		#expect(singleTitle == "\(single.changeEmoji) " + String(localized: "Notification.ContainersChanged.Single.Created.Title Name:\("\"c1\"")"))
+		#expect(singleTitle == "\(single.changeEmoji) " + String(localized: "Notification.ContainersChanged.Single.Created.Title Name:\("c1")"))
 
 		let three = changes(3)
-		let namesJoined = three.map { "\"\($0.containerName)\"" }.formatted(.list(type: .and))
+		let namesJoined = three.map { String(localized: "Notification.ContainersChanged.QuotedName Name:\($0.containerName)") }.formatted(.list(type: .and))
 		let threeTitle = try #require(NotificationHelper.notificationContent(for: three)?.title)
 		#expect(threeTitle == "📫 " + String(localized: "Notification.ContainersChanged.MultipleReadable.Title Names:\(namesJoined)"))
 
