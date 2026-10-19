@@ -82,6 +82,8 @@ struct CreateStackManualView: View {
 				.onSubmit {
 					submitStack()
 				}
+				.disabled(!viewModel.shouldCreateNewStack)
+				.foregroundStyle(viewModel.shouldCreateNewStack ? .primary : .secondary)
 			} header: {
 				Text("CreateStackView.Name")
 			}
@@ -206,13 +208,15 @@ extension CreateStackManualView {
 			.keyboardShortcut(.defaultAction)
 			.buttonStyle(.borderedProminent)
 			.contextMenu {
-				Button {
-					submitAction(true)
-				} label: {
-					Label(
-						"CreateStackView.Update.PullingImage",
-						systemImage: "square.and.arrow.up.on.square"
-					)
+				if !viewModel.shouldCreateNewStack {
+					Button {
+						submitAction(true)
+					} label: {
+						Label(
+							"CreateStackView.Update.PullingImage",
+							systemImage: "square.and.arrow.up.on.square"
+						)
+					}
 				}
 			}
 			.disabled(!viewModel.canCreateStack)
