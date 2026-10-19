@@ -56,6 +56,7 @@ extension CreateStackCreatorView {
 								.fontWeight(.semibold)
 								.fontDesign(.monospaced)
 								.foregroundStyle(.tertiary)
+								.accessibilityHidden(true)
 //								.transition(.opacity)
 						}
 					}
@@ -63,6 +64,7 @@ extension CreateStackCreatorView {
 					.allowsHitTesting(false)
 //					.animation(.default, value: hasValue)
 				}
+				.accessibilityValue(Text("CreateStackCreatorView.RequiredField"), isEnabled: !hasValue)
 		}
 	}
 }

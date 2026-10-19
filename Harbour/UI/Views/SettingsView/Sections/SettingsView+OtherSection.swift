@@ -54,6 +54,7 @@ private extension SettingsView.OtherSection {
 						viewModel.isNegraSheetPresented = true
 					}
 					.buttonStyle(.plain)
+					.accessibilityLabel("SettingsView.Other.Footer.NegraButton.AccessibilityLabel")
 				}
 			}
 			.font(.callout)

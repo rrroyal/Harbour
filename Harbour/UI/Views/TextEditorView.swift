@@ -137,6 +137,7 @@ private extension TextEditorView {
 					insertAtCursor("\t")
 				} label: {
 					Label(String("⇥"), systemImage: "arrow.right.to.line")
+						.accessibilityLabel("TextEditorView.InsertTab")
 				}
 
 				Spacer()
@@ -154,6 +155,7 @@ private extension TextEditorView {
 						insertAtCursor("\t")
 					} label: {
 						Label(String("⇥"), systemImage: "arrow.right.to.line")
+						.accessibilityLabel("TextEditorView.InsertTab")
 					}
 
 					Spacer()

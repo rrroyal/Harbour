@@ -621,7 +621,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The stack file isn't a valid Compose file."
+            "value" : "The stack file isn’t a valid Compose file."
           }
         }
       }
@@ -633,7 +633,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The stack file's \"services\" section is invalid."
+            "value" : "The stack file’s “services” section is invalid."
           }
         }
       }
@@ -645,7 +645,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The stack file couldn't be read: %@"
+            "value" : "The stack file couldn’t be read: %@"
           }
         }
       }
@@ -891,7 +891,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mac Address"
+            "value" : "MAC Address"
           }
         }
       }
@@ -1235,7 +1235,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Scroll To Bottom"
+            "value" : "Scroll to Bottom"
           }
         }
       }
@@ -1247,7 +1247,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Scroll To Top"
+            "value" : "Scroll to Top"
           }
         }
       }
@@ -1365,7 +1365,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Status of \"%1$@\" is \"%2$@\"."
+            "value" : "Status of “%1$@” is “%2$@”."
           }
         }
       }
@@ -1388,7 +1388,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "See the status of selected container(s) right on your Home Screen :)"
+            "value" : "See your containers’ status at a glance."
           }
         }
       }
@@ -1746,7 +1746,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "**If enabled, this network must already exist** - it will not be created with this stack."
+            "value" : "When on, the network must already exist. It won’t be created with this stack."
           }
         }
       }
@@ -1788,6 +1788,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Edit Network"
+          }
+        }
+      }
+    },
+    "CreateStackCreatorView.RequiredField" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Required"
           }
         }
       }
@@ -2931,7 +2941,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Control In Your Pocket"
+            "value" : "Control in Your Pocket"
           }
         }
       }
@@ -2951,7 +2961,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stacks Management"
+            "value" : "Stack Management"
           }
         }
       }
@@ -2971,7 +2981,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Always Up-To-Date"
+            "value" : "Always Up to Date"
           }
         }
       }
@@ -4574,7 +4584,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You can tone them down if you don't like them as much as I do :]"
+            "value" : "You can tone them down if you don’t like them as much as I do :]"
           }
         }
       }
@@ -4625,6 +4635,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "🐕"
+          }
+        }
+      }
+    },
+    "SettingsView.Other.Footer.NegraButton.AccessibilityLabel" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meet Negra"
           }
         }
       }
@@ -4694,7 +4714,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "How to login?"
+            "value" : "How Do I Log In?"
           }
         }
       }
@@ -4704,7 +4724,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Login"
+            "value" : "Log In"
           }
         }
       }
@@ -4734,7 +4754,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Token"
+            "value" : "Access Token"
           }
         }
       }
@@ -4744,7 +4764,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "URL"
+            "value" : "Server URL"
           }
         }
       }
@@ -4754,7 +4774,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This server's certificate isn't trusted by the system. Only trust it if its SHA-256 fingerprint matches:\n\n%@"
+            "value" : "This server’s certificate isn’t trusted by the system. Only trust it if its SHA-256 fingerprint matches:\n\n%@"
           }
         }
       }
@@ -4764,7 +4784,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Trust this server's certificate?"
+            "value" : "Trust this server’s certificate?"
           }
         }
       }
@@ -5153,7 +5173,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Container not found 😔"
+            "value" : "Container not found. Edit the widget to choose another one."
           }
         }
       }
@@ -5163,7 +5183,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Please select a container 🙈"
+            "value" : "Edit the widget to choose a container."
           }
         }
       }
@@ -5174,6 +5194,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Select a container"
+          }
+        }
+      }
+    },
+    "TextEditorView.InsertTab" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insert Tab"
           }
         }
       }
