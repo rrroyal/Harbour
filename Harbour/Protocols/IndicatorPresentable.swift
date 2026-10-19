@@ -15,18 +15,14 @@ import IndicatorsKit
 protocol IndicatorPresentable: AnyObject {
 	var indicators: Indicators { get }
 
-	func presentIndicator(_ presentedIndicator: PresentedIndicator, action: (@Sendable () -> Void)?)
+	func presentIndicator(_ presentedIndicator: PresentedIndicator)
 }
 
 // MARK: - IndicatorPresentable+Default
 
 extension IndicatorPresentable {
-	func presentIndicator(_ presentedIndicator: PresentedIndicator, action: (@Sendable () -> Void)? = nil) {
-		var indicator = presentedIndicator.indicator
-		if let action {
-			indicator.action = .execute(action)
-		}
-		indicators.display(indicator)
+	func presentIndicator(_ presentedIndicator: PresentedIndicator) {
+		indicators.display(presentedIndicator.indicator)
 	}
 }
 
@@ -37,12 +33,12 @@ struct PresentIndicatorAction: Equatable {
 	weak var target: (any IndicatorPresentable)?
 
 	@MainActor
-	func callAsFunction(_ indicator: PresentedIndicator, action: (@Sendable () -> Void)? = nil) {
+	func callAsFunction(_ indicator: PresentedIndicator) {
 		guard let target else {
 			assertionFailure("`presentIndicator` has been called, but none is attached! Indicator: \(indicator)")
 			return
 		}
-		target.presentIndicator(indicator, action: action)
+		target.presentIndicator(indicator)
 	}
 
 	static func == (lhs: Self, rhs: Self) -> Bool {

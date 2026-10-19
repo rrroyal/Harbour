@@ -3575,17 +3575,6 @@
         }
       }
     },
-    "Indicators.Stack.Create.Loading StackName:%@" : {
-      "comment" : "Indicator title while a stack is being created. The argument is the stack name.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Creating “%@”…"
-          }
-        }
-      }
-    },
     "Indicators.Stack.Create.Success StackName:%@" : {
       "comment" : "Indicator and notification title after a stack was created. The argument is the stack name.",
       "localizations" : {
@@ -3703,17 +3692,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Update Stack"
-          }
-        }
-      }
-    },
-    "Indicators.Stack.Update.Loading StackName:%@" : {
-      "comment" : "Indicator title while a stack is being updated. The argument is the stack name.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Updating “%@”…"
           }
         }
       }

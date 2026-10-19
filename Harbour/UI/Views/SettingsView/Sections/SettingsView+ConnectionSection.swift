@@ -168,7 +168,7 @@ private extension SettingsView.ConnectionSection {
 					options: [.localOnly: true, .expirationDate: Date.now.addingTimeInterval(120)]
 				)
 				#endif
-				presentIndicator(.copied(nil))
+				presentIndicator(.copied)
 			} catch {
 				errorHandler(error)
 			}

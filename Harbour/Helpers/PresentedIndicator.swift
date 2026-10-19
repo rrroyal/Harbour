@@ -17,14 +17,12 @@ enum PresentedIndicator {
 	typealias Action = @Sendable () -> Void
 
 	case error(Error)
-	case copied(String?)
+	case copied
 	case serverSwitched(URL)
-	case containerActionExecute(containerName: String, containerAction: ContainerAction, state: State, action: Action? = nil)
-	case containerRemove(containerName: String, state: State, action: Action? = nil)
-	case stackStartOrStop(stackName: String, started: Bool, state: State, action: Action? = nil)
-	case stackCreate(stackName: String, state: State, action: Action? = nil)
-	case stackUpdate(stackName: String, state: State, action: Action? = nil)
-	case stackRemove(stackName: String, state: State, action: Action? = nil)
+	case containerActionExecute(containerName: String, containerAction: ContainerAction, state: State)
+	case containerRemove(containerName: String, state: State)
+	case stackStartOrStop(stackName: String, started: Bool, state: State)
+	case stackRemove(stackName: String, state: State)
 	case queuedAction(snapshot: ActionQueue.Snapshot, action: Action? = nil)
 }
 
@@ -58,21 +56,17 @@ extension PresentedIndicator: Identifiable {
 		switch self {
 		case .error(let error):
 			"Error.\(String(describing: error).hashValue)"
-		case .copied(let content):
-			"Copied.\(content?.hashValue ?? UUID().hashValue)"
+		case .copied:
+			"Copied.\(UUID().hashValue)"
 		case .serverSwitched:
 			"ServerSwitched"
-		case .containerActionExecute(let containerName, _, _, _):
+		case .containerActionExecute(let containerName, _, _):
 			"ContainerActionExecute.\(containerName)"
-		case .containerRemove(let containerName, _, _):
+		case .containerRemove(let containerName, _):
 			"ContainerRemove.\(containerName)"
-		case .stackStartOrStop(let stackName, _, _, _):
+		case .stackStartOrStop(let stackName, _, _):
 			"StackStartOrStop.\(stackName)"
-		case .stackCreate(let stackName, _, _):
-			"StackCreate.\(stackName)"
-		case .stackUpdate(let stackName, _, _):
-			"StackUpdate.\(stackName)"
-		case .stackRemove(let stackName, _, _):
+		case .stackRemove(let stackName, _):
 			"StackRemove.\(stackName)"
 		case .queuedAction(let snapshot, _):
 			"ActionQueue.\(snapshot.id.uuidString)"
@@ -87,12 +81,11 @@ extension PresentedIndicator {
 		switch self {
 		case .error(let error):
 			return .init(error: error)
-		case .copied(let content):
+		case .copied:
 			return .init(
 				id: self.id,
 				icon: .systemImage(SFSymbol.copy),
-				title: String(localized: "Indicators.Copied"),
-				subtitle: content
+				title: String(localized: "Indicators.Copied")
 			)
 		case .serverSwitched(let serverURL):
 			let serverURLString = if let scheme = serverURL.scheme {
@@ -105,7 +98,7 @@ extension PresentedIndicator {
 				title: String(localized: "Indicators.ServerSwitched"),
 				subtitle: serverURLString
 			)
-		case .containerActionExecute(let containerName, let containerAction, let state, let action):
+		case .containerActionExecute(let containerName, let containerAction, let state):
 			let (icon, title, tintColor) = switch state {
 			case .loading:
 				(Indicator.Icon.progressIndicator, containerAction.indicatorLoadingTitle(containerName: containerName), containerAction.color)
@@ -114,31 +107,8 @@ extension PresentedIndicator {
 			case .failure:
 				(Indicator.Icon.systemImage(SFSymbol.error), containerAction.indicatorFailureTitle(containerName: containerName), Color.red)
 			}
-
-			// let expandedText: String? = if case let .failure(error) = state {
-			// 	error.localizedDescription.localizedCapitalized
-			// } else { nil }
-
-			let indicatorAction: Indicator.ActionType? = if let action {
-				.execute(action)
-			} else {
-				.none
-			}
-
-			return .init(
-				id: self.id,
-				icon: icon,
-				title: title,
-				subtitle: state.errorDescription,
-				expandedText: nil,
-				dismissType: state != .loading ? .automatic : .manual,
-				style: .init(
-					iconStyle: state != .loading ? .primary : .secondary,
-					tintColor: state != .loading ? tintColor : .gray
-				),
-				action: indicatorAction
-			)
-		case .containerRemove(let containerName, let state, let action):
+			return actionIndicator(icon: icon, title: title, tintColor: tintColor, state: state)
+		case .containerRemove(let containerName, let state):
 			let (icon, title) = switch state {
 			case .loading:
 				(Indicator.Icon.progressIndicator, String(localized: "Indicators.Container.Remove.Loading ContainerName:\(containerName)"))
@@ -147,31 +117,8 @@ extension PresentedIndicator {
 			case .failure:
 				(Indicator.Icon.systemImage(SFSymbol.error), String(localized: "Indicators.Container.Remove.Failure ContainerName:\(containerName)"))
 			}
-
-			// let expandedText: String? = if case let .failure(error) = state {
-			// 	error.localizedDescription.localizedCapitalized
-			// } else { nil }
-
-			let indicatorAction: Indicator.ActionType? = if let action {
-				.execute(action)
-			} else {
-				.none
-			}
-
-			return .init(
-				id: self.id,
-				icon: icon,
-				title: title,
-				subtitle: state.errorDescription,
-				expandedText: nil,
-				dismissType: state != .loading ? .automatic : .manual,
-				style: .init(
-					iconStyle: state != .loading ? .primary : .secondary,
-					tintColor: state != .loading ? .red : .gray
-				),
-				action: indicatorAction
-			)
-		case .stackStartOrStop(let stackName, let started, let state, let action):
+			return actionIndicator(icon: icon, title: title, tintColor: .red, state: state)
+		case .stackStartOrStop(let stackName, let started, let state):
 			let (icon, title, tintColor) = switch state {
 			case .loading:
 				(
@@ -198,97 +145,8 @@ extension PresentedIndicator {
 					Color.red
 				)
 			}
-
-			// let expandedText: String? = if case let .failure(error) = state {
-			// 	error.localizedDescription.localizedCapitalized
-			// } else { nil }
-
-			let indicatorAction: Indicator.ActionType? = if let action {
-				.execute(action)
-			} else {
-				.none
-			}
-
-			return .init(
-				id: self.id,
-				icon: icon,
-				title: title,
-				subtitle: state.errorDescription,
-				expandedText: nil,
-				dismissType: state != .loading ? .automatic : .manual,
-				style: .init(
-					iconStyle: state != .loading ? .primary : .secondary,
-					tintColor: state != .loading ? tintColor : .gray
-				),
-				action: indicatorAction
-			)
-		case .stackCreate(let stackName, let state, let action):
-			let (icon, title, tintColor) = switch state {
-			case .loading:
-				(Indicator.Icon.progressIndicator, String(localized: "Indicators.Stack.Create.Loading StackName:\(stackName)"), Color.blue)
-			case .success:
-				(Indicator.Icon.systemImage("sparkles"), String(localized: "Indicators.Stack.Create.Success StackName:\(stackName)"), Color.blue)
-			case .failure:
-				(Indicator.Icon.systemImage(SFSymbol.error), String(localized: "CreateStackView.Alert.CreateFailed \(stackName)"), Color.red)
-			}
-
-			// let expandedText: String? = if case let .failure(error) = state {
-			// 	error.localizedDescription.localizedCapitalized
-			// } else { nil }
-
-			let indicatorAction: Indicator.ActionType? = if let action {
-				.execute(action)
-			} else {
-				.none
-			}
-
-			return .init(
-				id: self.id,
-				icon: icon,
-				title: title,
-				subtitle: state.errorDescription,
-				expandedText: nil,
-				dismissType: state != .loading ? .automatic : .manual,
-				style: .init(
-					iconStyle: state != .loading ? .primary : .secondary,
-					tintColor: state != .loading ? tintColor : .gray
-				),
-				action: indicatorAction
-			)
-		case .stackUpdate(let stackName, let state, let action):
-			let (icon, title, tintColor) = switch state {
-			case .loading:
-				(Indicator.Icon.progressIndicator, String(localized: "Indicators.Stack.Update.Loading StackName:\(stackName)"), Color.blue)
-			case .success:
-				(Indicator.Icon.systemImage("sparkles"), String(localized: "Indicators.Stack.Update.Success StackName:\(stackName)"), Color.blue)
-			case .failure:
-				(Indicator.Icon.systemImage(SFSymbol.error), String(localized: "CreateStackView.Alert.UpdateFailed \(stackName)"), Color.red)
-			}
-
-			// let expandedText: String? = if case let .failure(error) = state {
-			// 	error.localizedDescription.localizedCapitalized
-			// } else { nil }
-
-			let indicatorAction: Indicator.ActionType? = if let action {
-				.execute(action)
-			} else {
-				.none
-			}
-
-			return .init(
-				id: self.id,
-				icon: icon,
-				title: title,
-				subtitle: state.errorDescription,
-				expandedText: nil,
-				dismissType: state != .loading ? .automatic : .manual,
-				style: .init(
-					iconStyle: state != .loading ? .primary : .secondary,
-					tintColor: state != .loading ? tintColor : .gray
-				),
-				action: indicatorAction
-			)
-		case .stackRemove(let stackName, let state, let action):
+			return actionIndicator(icon: icon, title: title, tintColor: tintColor, state: state)
+		case .stackRemove(let stackName, let state):
 			let (icon, title) = switch state {
 			case .loading:
 				(Indicator.Icon.progressIndicator, String(localized: "Indicators.Stack.Remove.Loading StackName:\(stackName)"))
@@ -297,30 +155,7 @@ extension PresentedIndicator {
 			case .failure:
 				(Indicator.Icon.systemImage(SFSymbol.error), String(localized: "Indicators.Stack.Remove.Failure StackName:\(stackName)"))
 			}
-
-			// let expandedText: String? = if case let .failure(error) = state {
-			// 	error.localizedDescription.localizedCapitalized
-			// } else { nil }
-
-			let indicatorAction: Indicator.ActionType? = if let action {
-				.execute(action)
-			} else {
-				.none
-			}
-
-			return .init(
-				id: self.id,
-				icon: icon,
-				title: title,
-				subtitle: state.errorDescription,
-				expandedText: nil,
-				dismissType: state != .loading ? .automatic : .manual,
-				style: .init(
-					iconStyle: state != .loading ? .primary : .secondary,
-					tintColor: state != .loading ? .red : .gray
-				),
-					action: indicatorAction
-				)
+			return actionIndicator(icon: icon, title: title, tintColor: .red, state: state)
 		case .queuedAction(let snapshot, let action):
 			let icon: Indicator.Icon
 			let title: String
@@ -358,6 +193,20 @@ extension PresentedIndicator {
 				action: action.map(Indicator.ActionType.execute)
 			)
 		}
+	}
+
+	private func actionIndicator(icon: Indicator.Icon, title: String, tintColor: Color, state: State) -> Indicator {
+		.init(
+			id: self.id,
+			icon: icon,
+			title: title,
+			subtitle: state.errorDescription,
+			dismissType: state != .loading ? .automatic : .manual,
+			style: .init(
+				iconStyle: state != .loading ? .primary : .secondary,
+				tintColor: state != .loading ? tintColor : .gray
+			)
+		)
 	}
 }
 
