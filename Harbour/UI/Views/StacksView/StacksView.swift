@@ -70,9 +70,7 @@ struct StacksView: View {
 		//		.animation(.default, value: viewModel.stacks)
 		.animation(.default, value: viewModel.isStatusProgressViewVisible)
 		.animation(.default, value: appState.actionQueueToolbarSnapshot)
-		.sheet(item: $sceneDelegate.stackSheet) {
-			onSheetDismiss()
-		} content: { sheet in
+		.sheet(item: $sceneDelegate.stackSheet) { sheet in
 			switch sheet {
 			case .editStack(let stack):
 				CreatorSheetContentView(stack: stack)
@@ -152,10 +150,6 @@ private extension StacksView {
 		default:
 			return .ignored
 		}
-	}
-
-	func onSheetDismiss() {
-		sceneDelegate.stackSheet = nil
 	}
 }
 
