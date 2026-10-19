@@ -13,21 +13,15 @@ import SwiftUI
 
 extension ContainersView.ListView {
 	struct ContainerCell: View {
-		@Environment(PortainerStore.self) private var portainerStore
 		@ScaledMetric(relativeTo: .body) private var circleSize = 12
 		private let minimumScaleFactor: Double = 0.8
 		private let background = RoundedRectangle(cornerRadius: 18, style: .circular)
 
 		let container: Container
+		var isBeingRemoved = false
 
-		@MainActor
 		private var tintColor: Color {
 			isBeingRemoved ? .gray : (container._isStored ? Container.State?.none.color : container.state.color)
-		}
-
-		@MainActor
-		private var isBeingRemoved: Bool {
-			portainerStore.removedContainerIDs.contains(container.id)
 		}
 
 		var body: some View {
@@ -50,7 +44,7 @@ extension ContainersView.ListView {
 					.accessibilityHidden(true)
 			}
 			.lineLimit(1)
-			.tint(isBeingRemoved ? .gray : (container._isStored ? Container.State?.none.color : container.state.color))
+			.tint(tintColor)
 			#if os(macOS)
 			.padding(4)
 			#endif
@@ -61,11 +55,7 @@ extension ContainersView.ListView {
 //			.background(.thickMaterial, in: background)
 //			#endif
 			.animation(.default, value: container)
-			.animation(.default, value: container.state)
-			.animation(.default, value: container.status)
-			.animation(.default, value: container._isStored)
 			.animation(.default, value: isBeingRemoved)
-				.id(self.id)
 		}
 
 		private struct HeadlineLabel: View {
@@ -125,7 +115,8 @@ extension ContainersView.ListView.ContainerCell: @MainActor Equatable {
 		lhs.container.state == rhs.container.state &&
 		lhs.container.status == rhs.container.status &&
 		lhs.container.displayName == rhs.container.displayName &&
-		lhs.container.id == rhs.container.id
+		lhs.container.id == rhs.container.id &&
+		lhs.isBeingRemoved == rhs.isBeingRemoved
 	}
 }
 
@@ -141,7 +132,7 @@ extension ContainersView.ListView.ContainerCell: @MainActor Equatable {
 
 #Preview("Cell (Removed)") {
 	Button(action: {}) {
-		ContainersView.ListView.ContainerCell(container: .preview())
+		ContainersView.ListView.ContainerCell(container: .preview(), isBeingRemoved: true)
 	}
 	.padding()
 	.background(Color.groupedBackground)

@@ -62,7 +62,7 @@ extension ContentView {
 	let appState = AppState(portainerStore: portainerStore)
 
 	ContentView.TabContentView(tab: .containers, navigationState: $navigationState) {
-		ContainersView(portainerStore: portainerStore, preferences: preferences)
+		ContainersView(portainerStore: portainerStore)
 	} detail: { navigationItem in
 		ContainerDetailsView(navigationItem: navigationItem, portainerStore: portainerStore)
 	}

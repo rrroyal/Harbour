@@ -13,8 +13,6 @@ extension ContainersView {
 	struct ContainerNavigationCell<Content: View>: View {
 		@Environment(SceneDelegate.self) private var sceneDelegate
 		@Environment(PortainerStore.self) private var portainerStore
-		@Environment(\.errorHandler) private var errorHandler
-		@Environment(\.presentIndicator) private var presentIndicator
 		let container: Container
 		/// Whether tapping the cell selects the container itself,
 		/// rather than relying on the selection of the enclosing `List`.

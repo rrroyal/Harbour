@@ -14,7 +14,7 @@ import SwiftUI
 extension ContainersView {
 	struct GridView: View {
 		@Environment(SceneDelegate.self) private var sceneDelegate
-		@Environment(ContainersView.ViewModel.self) private var viewModel
+		@Environment(PortainerStore.self) private var portainerStore
 		@Environment(\.horizontalSizeClass) private var horizontalSizeClass: UserInterfaceSizeClass?
 
 		let containers: [Container]
@@ -47,6 +47,7 @@ extension ContainersView {
 						ContainersView.ContainerNavigationCell(container: container, selectsOnTap: true) {
 							ContainerCell(
 								container: container,
+								isBeingRemoved: portainerStore.removedContainerIDs.contains(container.id),
 								isSelected: sceneDelegate.navigationState.containers.selection?.id == container.id
 							)
 							.equatable()

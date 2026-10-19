@@ -13,20 +13,15 @@ import SwiftUI
 
 extension ContainersView.GridView {
 	struct ContainerCell: View {
-		@Environment(PortainerStore.self) private var portainerStore
 		@ScaledMetric(relativeTo: .body) private var circleSize = 10
 		private let minimumScaleFactor: Double = 0.7
 		private let paddingSize: Double = 12
 		private let background = RoundedRectangle(cornerRadius: 18, style: .circular)
 
 		let container: Container
+		var isBeingRemoved = false
 		/// Whether the container is currently selected in the enclosing view.
 		var isSelected = false
-
-		@MainActor
-		private var isBeingRemoved: Bool {
-			portainerStore.removedContainerIDs.contains(container.id)
-		}
 
 		var body: some View {
 			VStack(alignment: .leading) {
@@ -55,12 +50,8 @@ extension ContainersView.GridView {
 				}
 			}
 			.animation(.default, value: container)
-			.animation(.default, value: container.state)
-			.animation(.default, value: container.status)
-			.animation(.default, value: container._isStored)
 			.animation(.default, value: isBeingRemoved)
 			.animation(.default, value: isSelected)
-				.id(self.id)
 		}
 
 		private struct StateHeader: View {
@@ -146,6 +137,7 @@ extension ContainersView.GridView.ContainerCell: @MainActor Equatable {
 		lhs.container.status == rhs.container.status &&
 		lhs.container.displayName == rhs.container.displayName &&
 		lhs.container.id == rhs.container.id &&
+		lhs.isBeingRemoved == rhs.isBeingRemoved &&
 		lhs.isSelected == rhs.isSelected
 	}
 }
@@ -163,7 +155,7 @@ extension ContainersView.GridView.ContainerCell: @MainActor Equatable {
 
 #Preview("Cell (Removed)") {
 	Button(action: {}) {
-		ContainersView.GridView.ContainerCell(container: .preview())
+		ContainersView.GridView.ContainerCell(container: .preview(), isBeingRemoved: true)
 	}
 	.padding()
 	.frame(width: 168, height: 168)

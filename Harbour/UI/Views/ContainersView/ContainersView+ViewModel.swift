@@ -19,7 +19,6 @@ extension ContainersView {
 	@Observable @MainActor
 	final class ViewModel {
 		private let portainerStore: PortainerStore
-		private let preferences: Preferences
 
 		@ObservationIgnored
 		private var fetchTask: Task<Void, Error>?
@@ -60,13 +59,8 @@ extension ContainersView {
 				.filter(searchText)
 		}
 
-		var isStatusProgressViewVisible: Bool {
-			!scrollViewIsRefreshing && viewState.showAdditionalLoadingView && fetchTask != nil
-		}
-
-		init(portainerStore: PortainerStore, preferences: Preferences) {
+		init(portainerStore: PortainerStore) {
 			self.portainerStore = portainerStore
-			self.preferences = preferences
 		}
 
 		func fetch() async throws {
@@ -115,10 +109,6 @@ extension ContainersView {
 			} else {
 				searchTokens = []
 			}
-		}
-
-		func onLandingDismissed() {
-			preferences.landingDisplayed = true
 		}
 	}
 }

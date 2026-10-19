@@ -14,9 +14,7 @@ import SwiftUI
 extension ContainersView {
 	struct ListView: View {
 		@Environment(SceneDelegate.self) private var sceneDelegate
-		@Environment(ContainersView.ViewModel.self) private var viewModel
-
-		private let cellSpacing: Double = 8
+		@Environment(PortainerStore.self) private var portainerStore
 
 		let containers: [Container]
 
@@ -25,9 +23,12 @@ extension ContainersView {
 			List(selection: $sceneDelegate.navigationState.containers.selection) {
 				ForEach(containers) { container in
 					ContainersView.ContainerNavigationCell(container: container) {
-						ContainerCell(container: container)
-							.equatable()
-							.geometryGroup()
+						ContainerCell(
+							container: container,
+							isBeingRemoved: portainerStore.removedContainerIDs.contains(container.id)
+						)
+						.equatable()
+						.geometryGroup()
 					}
 				}
 			}

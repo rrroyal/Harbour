@@ -31,7 +31,7 @@ struct ContentView: View {
 		TabView(selection: $sceneDelegate.activeTab) {
 			Tab(value: .containers) {
 				TabContentView(tab: .containers, navigationState: $sceneDelegate.navigationState.containers) {
-					ContainersView(portainerStore: portainerStore, preferences: preferences)
+					ContainersView(portainerStore: portainerStore)
 				} detail: { navigationItem in
 					ContainerDetailsView(navigationItem: navigationItem, portainerStore: portainerStore)
 				}

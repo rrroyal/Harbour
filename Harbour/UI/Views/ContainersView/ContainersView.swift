@@ -22,14 +22,12 @@ struct ContainersView: View {
 	@Environment(SceneDelegate.self) private var sceneDelegate
 	@Environment(PortainerStore.self) private var portainerStore
 	@Environment(\.errorHandler) private var errorHandler
-	@Environment(\.presentIndicator) private var presentIndicator
-	@Environment(\.horizontalSizeClass) private var horizontalSizeClass
 	@State private var viewModel: ViewModel
 	@FocusState private var isFocused: Bool
 	@Namespace private var namespace
 
-	init(portainerStore: PortainerStore, preferences: Preferences) {
-		_viewModel = State(initialValue: ViewModel(portainerStore: portainerStore, preferences: preferences))
+	init(portainerStore: PortainerStore) {
+		_viewModel = State(initialValue: ViewModel(portainerStore: portainerStore))
 	}
 
 	var body: some View {
@@ -84,11 +82,9 @@ struct ContainersView: View {
 			.focusEffectDisabled()
 			.animation(.default, value: viewModel.viewState)
 			.animation(.default, value: viewModel.containers)
-			.animation(.default, value: viewModel.isStatusProgressViewVisible)
 			.animation(.default, value: appState.actionQueueToolbarSnapshot)
 //			.animation(.default, value: portainerStore.removedContainerIDs)
 			.navigationTitle("ContainersView.Title")
-			.environment(viewModel)
 			.onKeyPress(action: onKeyPress)
 			.onChange(of: sceneDelegate.selectedStackNameForContainersView) { _, stackName in
 				viewModel.filterByStackName(stackName)
@@ -286,7 +282,6 @@ private extension ContainersView {
 
 private extension ContainersView {
 	struct ContainersList: View {
-		@Environment(PortainerStore.self) private var portainerStore
 		@EnvironmentObject private var preferences: Preferences
 		let containers: [Container]
 
@@ -309,7 +304,7 @@ private extension ContainersView {
 	let preferences = Preferences()
 	let portainerStore = PortainerStore(preferences: preferences)
 	let appState = AppState(portainerStore: portainerStore)
-	ContainersView(portainerStore: portainerStore, preferences: preferences)
+	ContainersView(portainerStore: portainerStore)
 		.withEnvironment(appState: appState, preferences: preferences, portainerStore: portainerStore)
 		.environment(SceneDelegate())
 }
