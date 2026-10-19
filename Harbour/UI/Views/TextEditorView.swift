@@ -99,14 +99,16 @@ private extension TextEditorView {
 				}
 				#endif
 			}
-			.confirmationDialog("Generic.AreYouSure", isPresented: $isConfirmDismissDialogPresented, titleVisibility: .visible) {
-				Button("Generic.Discard", role: .destructive) {
+			.confirmationDialog("Generic.DiscardChanges.Title", isPresented: $isConfirmDismissDialogPresented, titleVisibility: .visible) {
+				Button("Generic.DiscardChanges", role: .destructive) {
 					Haptics.generateIfEnabled(.heavy)
 					dismiss()
 				}
 				.tint(.red)
+
+				Button("Generic.Cancel", role: .cancel) { }
 			} message: {
-				Text("TextEditorView.ConfirmDismissDialog.Message")
+				Text("Generic.DiscardChanges.Message")
 			}
 		}
 	}

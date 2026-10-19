@@ -53,6 +53,8 @@ private struct DiscardingChangesCloseButtonViewModifier: ViewModifier {
 				}
 
 				Button("Generic.Cancel", role: .cancel) { }
+			} message: {
+				Text("Generic.DiscardChanges.Message")
 			}
 	}
 }

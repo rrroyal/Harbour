@@ -227,11 +227,11 @@ private extension DebugView {
 				}
 				.tint(.red)
 				.confirmationDialog(
-					"Generic.AreYouSure",
+					"DebugView.PersistenceSection.ResetKeychain.Title",
 					isPresented: $isResetKeychainConfirmationPresented,
 					titleVisibility: .visible
 				) {
-					Button("DebugView.PersistenceSection.ResetKeychain", role: .destructive) {
+					Button("DebugView.PersistenceSection.ResetKeychain.Confirm", role: .destructive) {
 						DebugView.logger.warning("Resetting Keychain...")
 						Haptics.generateIfEnabled(.heavy)
 						do {
@@ -245,6 +245,10 @@ private extension DebugView {
 						}
 					}
 					.tint(.red)
+
+					Button("Generic.Cancel", role: .cancel) { }
+				} message: {
+					Text("DebugView.PersistenceSection.ResetKeychain.Message")
 				}
 
 				Button("DebugView.PersistenceSection.ResetSpotlight", role: .destructive) {

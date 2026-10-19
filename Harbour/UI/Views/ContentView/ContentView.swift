@@ -112,30 +112,34 @@ struct ContentView: View {
 		}
 		.modifier(QueuedActionSheetModifier(sceneDelegate: sceneDelegate))
 		.confirmationDialog(
-			"Generic.AreYouSure",
+			"ContainersView.RemoveContainerAlert.Title ContainerName:\(sceneDelegate.containerToRemove?.displayName ?? sceneDelegate.containerToRemove?.id ?? "")",
 			item: $sceneDelegate.containerToRemove,
 			titleVisibility: .visible
 		) { container in
-			Button("Generic.Remove", role: .destructive) {
+			Button("ContainersView.RemoveContainerAlert.Remove", role: .destructive) {
 				Haptics.generateIfEnabled(.heavy)
 				sceneDelegate.removeContainer(container)
 			}
 			.tint(.red)
-		} message: { container in
-			Text("ContainersView.RemoveContainerAlert.Message ContainerName:\(container.displayName ?? container.id)")
+
+			Button("Generic.Cancel", role: .cancel) { }
+		} message: { _ in
+			Text(preferences.containerRemoveVolumes ? "ContainersView.RemoveContainerAlert.Message.RemovingVolumes" : "ContainersView.RemoveContainerAlert.Message")
 		}
 		.confirmationDialog(
-			"Generic.AreYouSure",
+			"StacksView.RemoveStackAlert.Title StackName:\(sceneDelegate.stackToRemove?.name ?? "")",
 			item: $sceneDelegate.stackToRemove,
 			titleVisibility: .visible
 		) { stack in
-			Button("Generic.Remove", role: .destructive) {
+			Button("StacksView.RemoveStackAlert.Remove", role: .destructive) {
 				Haptics.generateIfEnabled(.heavy)
 				sceneDelegate.removeStack(stack)
 			}
 			.tint(.red)
-		} message: { stack in
-			Text("StacksView.RemoveStackAlert.Message StackName:\(stack.name)")
+
+			Button("Generic.Cancel", role: .cancel) { }
+		} message: { _ in
+			Text("StacksView.RemoveStackAlert.Message")
 		}
 		.onContinueUserActivity(HarbourUserActivityIdentifier.containerDetails) {
 			sceneDelegate.onContinueUserActivity($0)

@@ -81,12 +81,12 @@ private extension SettingsView.ConnectionSection {
 			}
 			.labelStyle(.titleAndIcon)
 			.confirmationDialog(
-				"Generic.AreYouSure",
+				"SettingsView.Connection.RemoveEndpointAlert.Title",
 				isPresented: $viewModel.isRemoveEndpointAlertPresented,
 				titleVisibility: .visible,
 				presenting: viewModel.endpointToRemove
 			) { url in
-				Button("Generic.Remove", role: .destructive) {
+				Button("SettingsView.Connection.RemoveEndpointAlert.Remove", role: .destructive) {
 					Haptics.generateIfEnabled(.heavy)
 					do {
 						try viewModel.removeServer(url)
@@ -96,8 +96,10 @@ private extension SettingsView.ConnectionSection {
 					viewModel.endpointToRemove = nil
 				}
 				.tint(.red)
+
+				Button("Generic.Cancel", role: .cancel) { }
 			} message: { url in
-				Text("SettingsView.Connection.RemoveEndpointAlert.Message URL:\(url.absoluteString)")
+				Text("SettingsView.Connection.RemoveEndpointAlert.Message URL:\(formattedURL(url))")
 			}
 			.animation(.default, value: viewModel.activeURL)
 		}
