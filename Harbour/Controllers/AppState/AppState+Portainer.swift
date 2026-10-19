@@ -21,7 +21,7 @@ extension AppState {
 
 		portainerServerSwitchTask?.cancel()
 		let task = Task {
-			defer { self.portainerServerSwitchTask = nil }
+			defer { if !Task.isCancelled { self.portainerServerSwitchTask = nil } }
 
 			let portainerStore = self.portainerStore
 			do {

@@ -190,12 +190,15 @@ public extension PortainerStore {
 		selectedEndpoint = nil
 
 		tasksController.endpoints?.cancel()
+		tasksController.endpoints = nil
 		setEndpoints(nil)
 
 		tasksController.containers?.cancel()
+		tasksController.containers = nil
 		setContainers(nil)
 
 		tasksController.stacks?.cancel()
+		tasksController.stacks = nil
 		setStacks(nil)
 	}
 }
@@ -213,6 +216,7 @@ extension PortainerStore {
 			refreshContainers()
 		} else {
 			tasksController.containers?.cancel()
+			tasksController.containers = nil
 			setEndpoints(nil)
 			setContainers(nil)
 		}
