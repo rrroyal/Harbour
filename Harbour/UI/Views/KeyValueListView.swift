@@ -30,17 +30,6 @@ struct KeyValueListView: View {
 			.localizedSorted(by: \.key)
 	}
 
-	@ViewBuilder
-	private var placeholderView: some View {
-		if dataFiltered.isEmpty {
-			if !searchText.isReallyEmpty {
-				ContentUnavailableView.search(text: searchText)
-			} else {
-				ContentUnavailableView("Generic.Empty", systemImage: "ellipsis")
-			}
-		}
-	}
-
 	var body: some View {
 		Form {
 			ForEach(dataFiltered) { entry in
@@ -70,14 +59,31 @@ struct KeyValueListView: View {
 				#endif
 			}()
 		)
-		.frame(maxWidth: .infinity, maxHeight: .infinity)
-		.background {
-			placeholderView
+			.frame(maxWidth: .infinity, maxHeight: .infinity)
+			.background {
+				PlaceholderView(isEmpty: dataFiltered.isEmpty, searchText: searchText)
 		}
 		#if os(iOS)
 		.background(Color.groupedBackground, ignoresSafeAreaEdges: .all)
 		#endif
 		.animation(.default, value: dataFiltered)
+	}
+}
+
+private extension KeyValueListView {
+	struct PlaceholderView: View {
+		let isEmpty: Bool
+		let searchText: String
+
+		var body: some View {
+			if isEmpty {
+				if !searchText.isReallyEmpty {
+					ContentUnavailableView.search(text: searchText)
+				} else {
+					ContentUnavailableView("Generic.Empty", systemImage: "ellipsis")
+				}
+			}
+		}
 	}
 }
 
