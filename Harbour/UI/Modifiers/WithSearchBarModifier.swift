@@ -40,96 +40,12 @@ struct WithSearchBarModifier<LeadingIconContent: View>: ViewModifier {
 		self.doneAction = doneAction
 	}
 
-	@ViewBuilder
-	private var searchBar: some View {
-		HStack(spacing: 0) {
-			HStack {
-				leadingIcon()
-
-				TextField("Generic.Search", text: $searchText)
-					.textFieldStyle(.plain)
-					.autocorrectionDisabled()
-					#if os(iOS)
-					.textInputAutocapitalization(.never)
-					#endif
-					.focused($isSearchFocused)
-			}
-			.padding(.leading, 10)
-			.animation(.default, value: searchText.isEmpty)
-
-			Spacer()
-
-			HStack(spacing: 0) {
-				HStack(spacing: 4) {
-					let buttonPaddingInside: Double = 8
-
-					if let occurenceCount {
-						Text(verbatim: "\(occurenceCount)")
-							.font(.caption2)
-							.foregroundStyle(.tertiary)
-							.lineLimit(1)
-							.frame(alignment: .trailing)
-							.contentTransition(.numericText(value: Double(occurenceCount)))
-							.animation(.default, value: occurenceCount)
-					}
-
-					if !searchText.isEmpty {
-						Button {
-							Haptics.generateIfEnabled(.selectionChanged)
-							searchText = ""
-						} label: {
-							Image(systemName: SFSymbol.xmark)
-								.symbolVariant(.circle.fill)
-								.padding(buttonPaddingInside)
-						}
-						.buttonStyle(.decreasesOnPress)
-						.foregroundStyle(.tertiary)
-						.padding(-buttonPaddingInside)
-						.transition(.symbolEffect)
-					}
-				}
-				.frame(alignment: .trailing)
-
-				Button {
-//					Haptics.generateIfEnabled(.soft)
-					doneAction()
-				} label: {
-					Text("Generic.Done")
-						.padding(.vertical, 10)
-						.padding(.horizontal, 12)
-						.background(.regularMaterial)
-						.background(.secondary.opacity(0.1))
-						.clipShape(RoundedRectangle(cornerRadius: Constants.cornerRadius - 2))
-				}
-				.buttonStyle(.decreasesOnPress)
-				.font(.footnote)
-				.foregroundStyle(.secondary)
-				.padding(6)
-				#if os(macOS)
-				.keyboardShortcut(.defaultAction)
-				#endif
-			}
-			.fontWeight(.semibold)
-			.animation(.default, value: searchText.isEmpty)
-			.fixedSize(horizontal: false, vertical: true)
-		}
-		.font(.callout)
-		.fontWeight(.medium)
-		.background(.regularMaterial)
-		.background(.secondary.opacity(0.1))
-		.clipShape(RoundedRectangle(cornerRadius: Constants.cornerRadius))
-		.frame(maxWidth: 400)
-		.shadow(color: .black.opacity(0.04), radius: 4)
-		.padding(.vertical, outsidePaddingVertical)
-		.padding(.horizontal, outsidePaddingHorizontal)
-	}
-
 	func body(content: Content) -> some View {
 		if horizontalSizeClass == .compact {
 			content
 				.safeAreaInset(edge: .bottom, alignment: .center) {
 					if isSearchBarVisible {
-						searchBar
+						SearchBar(searchText: $searchText, isSearchFocused: $isSearchFocused, occurenceCount: occurenceCount, leadingIcon: leadingIcon, doneAction: doneAction)
 							.padding(.top, -outsidePaddingVertical)
 							.transition(.move(edge: .bottom).combined(with: .blurReplace))
 					}
@@ -138,10 +54,101 @@ struct WithSearchBarModifier<LeadingIconContent: View>: ViewModifier {
 			content
 				.overlay(alignment: .topTrailing) {
 					if isSearchBarVisible {
-						searchBar
+						SearchBar(searchText: $searchText, isSearchFocused: $isSearchFocused, occurenceCount: occurenceCount, leadingIcon: leadingIcon, doneAction: doneAction)
 							.transition(.move(edge: .top).combined(with: .blurReplace))
 					}
 				}
+		}
+	}
+
+	private struct SearchBar: View {
+		@Binding var searchText: String
+		@FocusState.Binding var isSearchFocused: Bool
+		let occurenceCount: Int?
+		let leadingIcon: () -> LeadingIconContent
+		let doneAction: () -> Void
+
+		private let outsidePaddingVertical: Double = 8
+		private let outsidePaddingHorizontal: Double = 8
+
+		var body: some View {
+			HStack(spacing: 0) {
+				HStack {
+					leadingIcon()
+
+					TextField("Generic.Search", text: $searchText)
+						.textFieldStyle(.plain)
+						.autocorrectionDisabled()
+						#if os(iOS)
+						.textInputAutocapitalization(.never)
+						#endif
+						.focused($isSearchFocused)
+				}
+				.padding(.leading, 10)
+				.animation(.default, value: searchText.isEmpty)
+
+				Spacer()
+
+				HStack(spacing: 0) {
+					HStack(spacing: 4) {
+						let buttonPaddingInside: Double = 8
+
+						if let occurenceCount {
+							Text(verbatim: "\(occurenceCount)")
+								.font(.caption2)
+								.foregroundStyle(.tertiary)
+								.lineLimit(1)
+								.frame(alignment: .trailing)
+								.contentTransition(.numericText(value: Double(occurenceCount)))
+								.animation(.default, value: occurenceCount)
+						}
+
+						if !searchText.isEmpty {
+							Button {
+								Haptics.generateIfEnabled(.selectionChanged)
+								searchText = ""
+							} label: {
+								Image(systemName: SFSymbol.xmark)
+									.symbolVariant(.circle.fill)
+									.padding(buttonPaddingInside)
+							}
+							.buttonStyle(.decreasesOnPress)
+							.foregroundStyle(.tertiary)
+							.padding(-buttonPaddingInside)
+							.transition(.symbolEffect)
+						}
+					}
+					.frame(alignment: .trailing)
+
+					Button(action: doneAction) {
+						Text("Generic.Done")
+							.padding(.vertical, 10)
+							.padding(.horizontal, 12)
+							.background(.regularMaterial)
+							.background(.secondary.opacity(0.1))
+							.clipShape(RoundedRectangle(cornerRadius: Constants.cornerRadius - 2))
+					}
+					.buttonStyle(.decreasesOnPress)
+					.font(.footnote)
+					.foregroundStyle(.secondary)
+					.padding(6)
+					#if os(macOS)
+					.keyboardShortcut(.defaultAction)
+					#endif
+				}
+				.fontWeight(.semibold)
+				.animation(.default, value: searchText.isEmpty)
+				.fixedSize(horizontal: false, vertical: true)
+			}
+			.font(.callout)
+			.fontWeight(.medium)
+			.background(.regularMaterial)
+			.background(.secondary.opacity(0.1))
+			.clipShape(RoundedRectangle(cornerRadius: Constants.cornerRadius))
+			.frame(maxWidth: 400)
+			.shadow(color: .black.opacity(0.04), radius: 4)
+			.padding(.vertical, outsidePaddingVertical)
+			.padding(.horizontal, outsidePaddingHorizontal)
 		}
 	}
 }
