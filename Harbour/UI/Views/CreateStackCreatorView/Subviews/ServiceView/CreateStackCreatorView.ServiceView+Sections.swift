@@ -255,7 +255,7 @@ extension CreateStackCreatorView.ServiceView {
 								.fontDesign(.monospaced)
 								.multilineTextAlignment(.trailing)
 						} label: {
-							Text("CreateStackCreatorView.ServiceView.PortsSection.Port \(port.hostPort) \(port.containerPort)")
+							Text("CreateStackCreatorView.ServiceView.PortsSection.Port \(String(port.hostPort)) \(String(port.containerPort))")
 						}
 					}
 					.fontDesign(.monospaced)

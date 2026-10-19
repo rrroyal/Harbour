@@ -1861,12 +1861,12 @@
         }
       }
     },
-    "CreateStackCreatorView.ServiceView.PortsSection.Port %u %u" : {
+    "CreateStackCreatorView.ServiceView.PortsSection.Port %@ %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ → %@"
+            "value" : "%1$@ → %2$@"
           }
         }
       }
