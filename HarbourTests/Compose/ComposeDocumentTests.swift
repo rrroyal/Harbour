@@ -337,7 +337,7 @@ struct ComposeDocumentTests {
 				image: "ghcr.io/example/app:latest",
 				environment: [KeyValueEntry(key: "DATABASE_URL", value: "postgres://db:5432/app?sslmode=disable")],
 				labels: [KeyValueEntry(key: "com.example.label", value: "with \"quotes\" and: colons")],
-				volumes: [.init(source: "app-data", target: "/data")],
+				volumes: [.init(source: "app-data", target: "/data"), .init(source: "./config", target: "/config")],
 				ports: [.init(hostPort: 8080, containerPort: 80, proto: .tcp), .init(hostPort: 53, containerPort: 53, proto: .udp)],
 				networks: networks,
 				networkMode: nil,
@@ -362,6 +362,21 @@ struct ComposeDocumentTests {
 		#expect(reparsed.services == services)
 		#expect(reparsed.networks == networks)
 		#expect(yaml.hasPrefix("services:"))
+		// Named volumes are declared, paths aren't
+		#expect(try node(in: yaml, at: "volumes")?.mapping?.map(\.key.scalarString) == ["app-data"])
+		#expect(try node(in: yaml, at: "volumes", "app-data")?.mapping?.isEmpty == true)
+	}
+
+	@Test("Declares named volumes next to existing ones")
+	func declaresNamedVolumes() throws {
+		let document = try ComposeDocument(yaml: ComposeFixtures.full)
+
+		var services = document.services
+		services[1].volumes = [.init(source: "data", target: "/data"), .init(source: "cache-data", target: "/cache")]
+
+		let yaml = try document.yaml(services: services, networks: document.networks)
+
+		#expect(try node(in: yaml, at: "volumes")?.mapping?.map(\.key.scalarString) == ["data", "cache-data"])
 	}
 
 	@Test("Ignores empty container names")

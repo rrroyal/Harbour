@@ -132,6 +132,7 @@ extension ComposeDocument {
 			patchedNetworks(newNetworks, renames: renames),
 			forKey: Key.networks
 		)
+		root.setValue(patchedVolumes(for: newServices), forKey: Key.volumes)
 
 		return try Yams.serialize(
 			node: .mapping(root),

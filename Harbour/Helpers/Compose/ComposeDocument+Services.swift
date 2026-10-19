@@ -85,6 +85,32 @@ extension ComposeDocument {
 			return Node(newNetworks.map(coder.make).map { ($0.key, $0.value) }, .implicit, .block)
 		}
 	}
+
+	/// Returns top-level `volumes` declaring every named volume used by the services - existing entries are kept as-is.
+	func patchedVolumes(for newServices: [Service]) -> Node? {
+		let node = root.value(forKey: Key.volumes)
+		var mapping: Node.Mapping
+		switch node {
+		case .some(.mapping(let existing)):
+			mapping = existing
+		case .some(let node) where !node.isNullNode:
+			// Unknown representation - keep it as-is
+			return node
+		default:
+			mapping = Node.Mapping([], .implicit, .block)
+		}
+
+		let pathPrefixes = ["/", ".", "~", "$"]
+		let names = newServices
+			.flatMap(\.volumes)
+			.map { Self.normalizedValue($0.source) }
+			.filter { name in !name.isEmpty && !pathPrefixes.contains { name.hasPrefix($0) } }
+		for name in names where mapping.value(forKey: name) == nil {
+			mapping.setValue(.emptyMapping, forKey: name)
+		}
+
+		return mapping.isEmpty ? node : .mapping(mapping)
+	}
 }
 
 // MARK: - ComposeDocument+ServiceCoder
