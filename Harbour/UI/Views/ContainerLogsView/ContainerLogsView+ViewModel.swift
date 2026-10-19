@@ -41,7 +41,7 @@ extension ContainerLogsView {
 
 		var logs: [String]? {
 			viewState.value?
-				.split(separator: "\n")
+				.split(whereSeparator: \.isNewline)
 				.filter {
 					(isSearchVisible && isSearchFilteringLines && !searchText.isEmpty) ? $0.localizedCaseInsensitiveContains(searchText) : true
 				}
@@ -95,14 +95,9 @@ extension ContainerLogsView {
 						tail: .limit(lineCount),
 						timestamps: preferences.clIncludeTimestamps
 					)
-//					.dropFirst(8)												// first line
-//					.replacing(/\r?\n(.{8})/.dotMatchesNewlines(), with: "\n")	// the rest of the lines
-					.split(separator: "\n")
-					.map { $0.dropFirst(8) }
-					.joined(separator: "\n")
 
 					Task.detached {
-						let logsParsed = ANSIParser.trim(String(logs))
+						let logsParsed = ANSIParser.trim(logs)
 						guard !Task.isCancelled else { return }
 						await MainActor.run {
 							self.viewState = .success(logsParsed)

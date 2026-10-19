@@ -76,7 +76,7 @@ private extension ContainerLogsView.SeparatedView {
 				let split = string
 					.trimmingCharacters(in: .whitespacesAndNewlines)
 					.split(separator: " ", maxSplits: 1)
-				let timestamp = String(split[0]).trimmingCharacters(in: .whitespacesAndNewlines)
+				let timestamp = split.first.map { String($0).trimmingCharacters(in: .whitespacesAndNewlines) } ?? ""
 
 				self.date = Self.formatter.date(from: timestamp)
 
