@@ -246,7 +246,7 @@ private extension ContainersView {
 			} else if !searchText.isEmpty {
 				ContentUnavailableView.search(text: searchText)
 			} else {
-				ContentUnavailableView("ContainersView.NoContainersPlaceholder.Title", image: SFSymbol.Custom.container)
+				ContentUnavailableView("ContainersView.NoContainersPlaceholder.Title", image: SFSymbol.Custom.container, description: Text("ContainersView.NoContainersPlaceholder.Description"))
 					.symbolVariant(.slash)
 			}
 		}

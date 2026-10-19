@@ -80,7 +80,7 @@ private extension KeyValueListView {
 				if !searchText.isReallyEmpty {
 					ContentUnavailableView.search(text: searchText)
 				} else {
-					ContentUnavailableView("Generic.Empty", systemImage: "ellipsis")
+					ContentUnavailableView("KeyValueListView.NoItems", systemImage: "ellipsis")
 				}
 			}
 		}

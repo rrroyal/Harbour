@@ -45,7 +45,7 @@ struct ActionQueueView: View {
 		}
 		.overlay {
 			if snapshots.isEmpty {
-				ContentUnavailableView("ActionQueue.Empty.Title", systemImage: SFSymbol.checkmark)
+				ContentUnavailableView("ActionQueue.Empty.Title", systemImage: SFSymbol.checkmark, description: Text("ActionQueue.Empty.Description"))
 			}
 		}
 		.navigationTitle("ActionQueue.Title")

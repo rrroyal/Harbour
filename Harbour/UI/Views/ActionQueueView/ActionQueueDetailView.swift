@@ -63,7 +63,7 @@ struct ActionQueueDetailView: View {
 			.formStyle(.grouped)
 			.navigationTitle(snapshot.descriptor.subtitle ?? snapshot.descriptor.title)
 		} else {
-			ContentUnavailableView("ActionQueue.Detail.Missing", systemImage: SFSymbol.error)
+			ContentUnavailableView("ActionQueue.Detail.Missing", systemImage: SFSymbol.error, description: Text("ActionQueue.Detail.Missing.Description"))
 		}
 	}
 

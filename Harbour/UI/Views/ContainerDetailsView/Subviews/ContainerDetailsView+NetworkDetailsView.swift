@@ -64,7 +64,7 @@ extension ContainerDetailsView {
 		@ViewBuilder
 		private var backgroundPlaceholder: some View {
 			if (ports?.isEmpty ?? true) && (exposedPorts?.isEmpty ?? true) && (portBindings?.isEmpty ?? true) && (detailNetworkSettings?.networks == nil) {
-				ContentUnavailableView("Generic.Empty", systemImage: "ellipsis")
+				ContentUnavailableView("ContainerDetailsView.NetworkDetailsView.NoNetworks", systemImage: "ellipsis")
 					.allowsHitTesting(false)
 			}
 		}

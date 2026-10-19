@@ -76,7 +76,7 @@ private extension ContainerChangeView {
 				if !searchText.isReallyEmpty {
 					ContentUnavailableView.search(text: searchText)
 				} else {
-					ContentUnavailableView("Generic.Empty", systemImage: "ellipsis")
+					ContentUnavailableView("ContainerChangeView.NoChanges", systemImage: "ellipsis")
 				}
 			}
 		}

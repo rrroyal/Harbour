@@ -107,7 +107,7 @@ struct ContainerLogsView: View {
 				if !viewModel.searchText.isReallyEmpty {
 					ContentUnavailableView.search(text: viewModel.searchText)
 				} else {
-					ContentUnavailableView("ContainerLogsView.NoLogs", systemImage: SFSymbol.xmark)
+					ContentUnavailableView("ContainerLogsView.NoLogs", systemImage: SFSymbol.xmark, description: Text("ContainerLogsView.NoLogs.Description"))
 				}
 			}
 		}

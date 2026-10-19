@@ -255,7 +255,7 @@ private extension StacksView {
 			} else if !searchText.isEmpty {
 				ContentUnavailableView.search(text: searchText)
 			} else {
-				ContentUnavailableView("StacksView.NoStacksPlaceholder", systemImage: SFSymbol.stack)
+				ContentUnavailableView("StacksView.NoStacksPlaceholder", systemImage: SFSymbol.stack, description: Text("StacksView.NoStacksPlaceholder.Description"))
 					.symbolVariant(.slash)
 			}
 		}
