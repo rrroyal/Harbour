@@ -66,7 +66,10 @@ extension CreateStackCreatorView.ViewModel.Service {
 	}
 
 		struct PortEntry: Codable, Identifiable, Hashable, Sendable {
-		typealias Proto = PortainerKit.Port.PortType
+		enum Proto: String, CaseIterable, Codable, Hashable, Sendable {
+			case tcp
+			case udp
+		}
 
 		/// Container port + protocol - must be unique within a service
 		var id: String { "\(containerPort)/\(proto.rawValue)" }
