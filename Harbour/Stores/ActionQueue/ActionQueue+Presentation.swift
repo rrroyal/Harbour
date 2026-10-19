@@ -31,3 +31,10 @@ extension ActionQueue.State {
 		}
 	}
 }
+
+extension ActionQueue.Snapshot {
+	/// Whether the state changed since `previous` - a retry failing with the same error is a change, too.
+	func hasChanged(from previous: Self?) -> Bool {
+		previous?.state != state || previous?.attemptID != attemptID
+	}
+}

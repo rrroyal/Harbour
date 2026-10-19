@@ -23,9 +23,7 @@ extension SceneDelegate {
 			return
 		}
 		let previousByID = Dictionary(uniqueKeysWithValues: previousSnapshots.map { ($0.id, $0) })
-		for snapshot in snapshots where snapshot.isVisible {
-			let previousState = previousByID[snapshot.id]?.state
-			guard previousState != snapshot.state else { continue }
+		for snapshot in snapshots where snapshot.isVisible && snapshot.hasChanged(from: previousByID[snapshot.id]) {
 			presentAction(snapshot)
 		}
 	}
