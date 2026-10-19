@@ -14,42 +14,60 @@ import PortainerKit
 
 extension CreateStackCreatorView {
 	@Observable @MainActor
-		final class ViewModel {
-			private let portainerStore: PortainerStore
+	final class ViewModel {
+		private let portainerStore: PortainerStore
 
-		private(set) var createStackTask: Task<Stack, Swift.Error>?
 		private(set) var createStackError: Swift.Error?
 
 		var stackName = ""
 		var stackEnvironment: [KeyValueEntry] = []
 
 		var services: [Service] = []
-				var networks: [Network] = []
-				var actionID: ActionQueue.Action.ID?
-			var stackEndpointID: Endpoint.ID?
-			var isSubmitting = false
+		var networks: [Network] = []
+		var actionID: ActionQueue.Action.ID?
+		var stackEndpointID: Endpoint.ID?
+		var isSubmitting = false
 
-			init(portainerStore: PortainerStore) {
-				self.portainerStore = portainerStore
-			}
+		/// Stack file that ``services`` and ``networks`` were loaded from.
+		///
+		/// Used as a base when generating the stack file, so that anything unsupported by the creator is preserved.
+		private(set) var baseStackFileContent: String?
+
+		/// Renamed services, keyed by their new name, with their name in ``baseStackFileContent`` as values.
+		@ObservationIgnored
+		private var renamedServices: [Service.ID: Service.ID] = [:]
+
+		init(portainerStore: PortainerStore) {
+			self.portainerStore = portainerStore
+		}
 
 		var canCreateStack: Bool {
 			!stackName.isReallyEmpty &&
 			!services.isEmpty &&
-				services.allSatisfy { !$0.serviceName.isReallyEmpty && !$0.image.isReallyEmpty } &&
-				(stackEndpointID ?? portainerStore.selectedEndpoint?.id) != nil
+			services.allSatisfy { !$0.serviceName.isReallyEmpty && !$0.image.isReallyEmpty } &&
+			(stackEndpointID ?? portainerStore.selectedEndpoint?.id) != nil
 		}
 
 		var isLoading: Bool {
-				isSubmitting || !(createStackTask?.isCancelled ?? true)
+			isSubmitting
 		}
 
 		var serviceEditorMode: AddOrEdit<Service>?
 		var networkEditorMode: AddOrEdit<Network>?
 		var environmentEditorMode: AddOrEdit<KeyValueEntry>?
 
-		func saveService(_ service: Service) {
-			if let index = services.firstIndex(where: { $0.id == service.id }) {
+		/// Saves the service, replacing the service with `originalID` if provided.
+		func saveService(_ service: Service, replacing originalID: Service.ID? = nil) {
+			if let originalID, let index = services.firstIndex(where: { $0.id == originalID }) {
+				services[index] = service
+
+				if originalID != service.id {
+					let baseName = renamedServices.removeValue(forKey: originalID) ?? originalID
+					if baseName != service.id {
+						renamedServices[service.id] = baseName
+					}
+				}
+			} else if let index = services.firstIndex(where: { $0.id == service.id }) {
 				services[index] = service
 			} else {
 				services.append(service)
@@ -60,6 +78,7 @@ extension CreateStackCreatorView {
 			if let index = services.firstIndex(where: { $0.id == service.id }) {
 				services.remove(at: index)
 			}
+			renamedServices.removeValue(forKey: service.id)
 		}
 
 		func saveNetwork(_ network: Network) {
@@ -92,175 +111,56 @@ extension CreateStackCreatorView {
 			}
 		}
 
-		func createStack() -> Task<Stack, Swift.Error> {
-			createStackTask?.cancel()
-			let task = Task<Stack, Swift.Error> {
-				defer { self.createStackTask = nil }
-
-				createStackError = nil
-
-				do {
-					let fileContent = generateDockerComposeYAML()
-					let stackSettings = StackDeployment.DeploymentSettings.StandaloneString(
-						env: stackEnvironment.map { .init(name: $0.key, value: $0.value) },
-						fromAppTemplate: nil,
-						name: stackName.replacingOccurrences(of: " ", with: "-"),
-						stackFileContent: fileContent
-					)
-					let createdStack = try await portainerStore.createStack(stackSettings: stackSettings)
-					return createdStack
-				} catch {
-					Task {
-						createStackError = error
-						try? await Task.sleep(for: .seconds(Constants.errorDismissTimeout))
-						createStackError = nil
-					}
-					throw error
-				}
-			}
-
-			self.createStackTask = task
-			return task
+		/// Restores the state from a queued action draft.
+		func restore(from draft: QueuedAction.Stack.Creator, actionID: ActionQueue.Action.ID?) {
+			self.actionID = actionID
+			stackEndpointID = draft.endpointID
+			stackName = draft.name
+			stackEnvironment = draft.environment
+			services = draft.services
+			networks = draft.networks
+			// The generated stack file contains everything the creator doesn't support - use it as a base
+			baseStackFileContent = draft.stackFileContent
+			renamedServices = [:]
 		}
 
-		func actionDraft() -> QueuedAction.Stack.Creator? {
-				guard let endpointID = stackEndpointID ?? portainerStore.selectedEndpoint?.id else { return nil }
+		/// Loads services and networks from the stack file, using it as a base for the generated stack file.
+		func loadStackFile(_ stackFileContent: String) throws {
+			let document = try ComposeDocument(yaml: stackFileContent)
+			baseStackFileContent = stackFileContent
+			services = document.services
+			networks = document.networks
+			renamedServices = [:]
+		}
+
+		/// Generates the stack file, applying changes to ``baseStackFileContent`` (if available).
+		func generateStackFileContent() throws -> String {
+			let document = try baseStackFileContent.map { try ComposeDocument(yaml: $0) } ?? ComposeDocument()
+			return try document.yaml(
+				services: services,
+				networks: networks,
+				renamedServices: renamedServices
+			)
+		}
+
+		func actionDraft() throws -> QueuedAction.Stack.Creator? {
+			guard let endpointID = stackEndpointID ?? portainerStore.selectedEndpoint?.id else { return nil }
 			return .init(
 				endpointID: endpointID,
 				name: stackName,
 				environment: stackEnvironment,
 				services: services,
 				networks: networks,
-				stackFileContent: generateDockerComposeYAML()
+				stackFileContent: try generateStackFileContent()
 			)
 		}
 
-		@inline(always)
-		func normalizeString(_ string: String, replaceSpaces: Bool = true) -> String {
-			string
-				.trimmingCharacters(in: .whitespacesAndNewlines)
-				.replacingOccurrences(of: " ", with: replaceSpaces ? "-" : " ")
-		}
-
-		// swiftlint:disable:next cyclomatic_complexity function_body_length
-		func generateDockerComposeYAML() -> String {
-			var indentationLevel = 0
-			var indentation: String {
-				String(repeating: " ", count: indentationLevel * 2)
+		func handleCreateStackError(_ error: Swift.Error) {
+			Task {
+				createStackError = error
+				try? await Task.sleep(for: .seconds(Constants.errorDismissTimeout))
+				createStackError = nil
 			}
-
-			var lines: [String] = [
-				"services:"
-			]
-
-			for service in services {
-				indentationLevel += 1
-
-				let serviceName = normalizeString(service.serviceName)
-				lines.append("\(indentation)\(serviceName):")
-				indentationLevel += 1
-
-				let serviceImage = normalizeString(service.image)
-				lines.append("\(indentation)image: \"\(serviceImage)\"")
-
-				if let containerName = service.containerName.map({ normalizeString($0, replaceSpaces: false) }) {
-					lines.append("\(indentation)container_name: \"\(containerName)\"")
-				}
-
-				if let networkMode = service.networkMode?.rawValue {
-					lines.append("\(indentation)network_mode: \"\(networkMode)\"")
-				}
-
-				if let restartPolicy = service.restartPolicy?.rawValue {
-					lines.append("\(indentation)restart: \"\(restartPolicy)\"")
-				}
-
-				if !service.environment.isEmpty {
-					lines.append("\(indentation)environment:")
-					indentationLevel += 1
-
-					for entry in service.environment {
-						let key = normalizeString(entry.key)
-						let value = normalizeString(entry.value, replaceSpaces: false)
-						lines.append("\(indentation)- \"\(key)=\(value)\"")
-					}
-
-					indentationLevel -= 1
-				}
-
-				if !service.labels.isEmpty {
-					lines.append("\(indentation)labels:")
-					indentationLevel += 1
-
-					for entry in service.labels {
-						let key = normalizeString(entry.key)
-						let value = normalizeString(entry.value, replaceSpaces: false)
-						lines.append("\(indentation)- \"\(key)=\(value)\"")
-					}
-
-					indentationLevel -= 1
-				}
-
-				if !service.volumes.isEmpty {
-					lines.append("\(indentation)volumes:")
-					indentationLevel += 1
-
-					for volume in service.volumes {
-						let source = normalizeString(volume.source, replaceSpaces: false)
-						let target = normalizeString(volume.target, replaceSpaces: false)
-						lines.append("\(indentation)- \"\(source):\(target)\"")
-					}
-
-					indentationLevel -= 1
-				}
-
-				if !service.ports.isEmpty {
-					lines.append("\(indentation)ports:")
-					indentationLevel += 1
-
-					for port in service.ports {
-						let protoSuffix = port.proto == .tcp ? "" : "/\(port.proto.rawValue)"
-						lines.append("\(indentation)- \(port.hostPort):\(port.containerPort)\(protoSuffix)")
-					}
-
-					indentationLevel -= 1
-				}
-
-				if !service.networks.isEmpty {
-					lines.append("\(indentation)networks:")
-					indentationLevel += 1
-
-					for network in service.networks {
-						let name = normalizeString(network.name)
-						lines.append("\(indentation)- \(name)")
-					}
-
-					indentationLevel -= 1
-				}
-
-				indentationLevel -= 1
-			}
-
-			if !networks.isEmpty {
-				lines.append("")
-				lines.append("networks:")
-				indentationLevel += 1
-				for network in networks {
-					let name = normalizeString(network.name)
-					lines.append("\(indentationLevel)\(name):")
-					indentationLevel += 1
-
-					if network.external {
-						lines.append("\(indentationLevel)external: true")
-					}
-
-					indentationLevel -= 1
-				}
-
-				indentationLevel -= 1
-			}
-
-			return lines.joined(separator: "\n")
 		}
 	}
 }

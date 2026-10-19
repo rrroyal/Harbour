@@ -31,12 +31,7 @@ struct CreateStackCreatorView: View {
 	) {
 		let viewModel = ViewModel(portainerStore: portainerStore)
 		if let draft {
-			viewModel.stackName = draft.name
-			viewModel.stackEnvironment = draft.environment
-			viewModel.services = draft.services
-			viewModel.networks = draft.networks
-			viewModel.actionID = actionID
-			viewModel.stackEndpointID = draft.endpointID
+			viewModel.restore(from: draft, actionID: actionID)
 		}
 		self._viewModel = .init(initialValue: viewModel)
 		self.failure = failure
@@ -345,7 +340,17 @@ private extension CreateStackCreatorView {
 			defer { viewModel.isSubmitting = false }
 			guard viewModel.canCreateStack else { return }
 			Haptics.generateIfEnabled(.light)
-			guard let draft = viewModel.actionDraft() else { return }
+
+			let draft: QueuedAction.Stack.Creator
+			do {
+				guard let actionDraft = try viewModel.actionDraft() else { return }
+				draft = actionDraft
+			} catch {
+				Haptics.generateIfEnabled(.error)
+				viewModel.handleCreateStackError(error)
+				return
+			}
+
 			let action = QueuedAction.stack(.creator(draft))
 			if let actionID = viewModel.actionID {
 				_ = await appState.retryAction(id: actionID, with: action)

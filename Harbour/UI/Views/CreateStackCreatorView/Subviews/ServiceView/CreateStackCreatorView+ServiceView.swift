@@ -163,7 +163,7 @@ private extension CreateStackCreatorView.ServiceView {
 		editedService.serviceName = editedService.serviceName.replacingOccurrences(of: " ", with: "-")
 		editedService.image = editedService.image.replacingOccurrences(of: " ", with: "-")
 
-		viewModel.saveService(editedService)
+		viewModel.saveService(editedService, replacing: service?.id)
 
 		dismiss()
 	}
