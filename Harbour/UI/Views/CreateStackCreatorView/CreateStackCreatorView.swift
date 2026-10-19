@@ -10,8 +10,6 @@ import CommonHaptics
 import PortainerKit
 import SwiftUI
 
-// TODO: (UI) Haptics
-
 struct CreateStackCreatorView: View {
 	@Environment(AppState.self) private var appState
 	@Environment(\.dismiss) private var dismiss
@@ -46,7 +44,6 @@ struct CreateStackCreatorView: View {
 			if viewModel.isStackFileLoaded {
 				ServicesSection()
 				EnvironmentSection()
-				// TODO: (Docker) Volumes
 				NetworksSection()
 			}
 		}
