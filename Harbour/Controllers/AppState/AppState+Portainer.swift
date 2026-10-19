@@ -56,8 +56,12 @@ extension AppState {
 //			await NSUserActivity.deleteSavedUserActivities(withPersistentIdentifiers: [HarbourUserActivityIdentifier.containerDetails])
 //		}
 
-		Task.detached {
-			try? await SpotlightHelper.indexContainers(newContainers, endpointID: self.portainerStore.selectedEndpoint?.id, serverURL: self.portainerStore.serverURL)
+		guard !previousContainers.elementsEqual(newContainers, by: { $0.id == $1.id && $0.displayName == $1.displayName }) else { return }
+
+		let endpointID = portainerStore.selectedEndpoint?.id
+		let serverURL = portainerStore.serverURL
+		indexInSpotlight {
+			try? await SpotlightHelper.indexContainers(newContainers, endpointID: endpointID, serverURL: serverURL)
 		}
 	}
 
@@ -66,8 +70,21 @@ extension AppState {
 //			WidgetCenter.shared.reloadTimelines(ofKind: HarbourWidgetKind.stackStatus)
 //			await NSUserActivity.deleteSavedUserActivities(withPersistentIdentifiers: [HarbourUserActivityIdentifier.stackDetails])
 //		}
-		Task.detached {
-			try? await SpotlightHelper.indexStacks(newStacks, serverURL: self.portainerStore.serverURL)
+
+		guard !previousStacks.elementsEqual(newStacks, by: { $0.id == $1.id && $0.name == $1.name }) else { return }
+
+		let serverURL = portainerStore.serverURL
+		indexInSpotlight {
+			try? await SpotlightHelper.indexStacks(newStacks, serverURL: serverURL)
+		}
+	}
+
+	/// Runs `operation` after the previously scheduled indexing finishes, so the index updates in order.
+	private func indexInSpotlight(_ operation: @escaping @Sendable () async -> Void) {
+		let previousTask = spotlightIndexingTask
+		spotlightIndexingTask = Task.detached {
+			await previousTask?.value
+			await operation()
 		}
 	}
 }

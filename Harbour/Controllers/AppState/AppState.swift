@@ -28,6 +28,7 @@ final class AppState {
 
 	internal var portainerServerSwitchTask: Task<Void, Error>?
 	@ObservationIgnored internal var actionQueueObservationTask: Task<Void, Never>?
+	@ObservationIgnored internal var spotlightIndexingTask: Task<Void, Never>?
 	@ObservationIgnored internal var pendingNotificationResponses: [UNNotificationResponse] = []
 
 	// MARK: Public Properties

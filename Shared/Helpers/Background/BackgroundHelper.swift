@@ -183,10 +183,6 @@ extension BackgroundHelper {
 			let oldContainers = await portainerStore.containers
 			let newContainers = try await portainerStore.refreshContainers().value
 
-			Task.detached {
-				try? await SpotlightHelper.indexContainers(newContainers, endpointID: endpoint.id, serverURL: await portainerStore.serverURL)
-			}
-
 			try await handleContainersUpdate(from: oldContainers, to: newContainers, endpoint: endpoint) { @MainActor [appState] changes in
 				appState.lastContainerChanges = changes
 			}
