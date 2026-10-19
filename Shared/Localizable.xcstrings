@@ -2373,6 +2373,7 @@
       }
     },
     "DebugView.ActionQueueSection.MockRequest.Submit" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2547,6 +2548,7 @@
       }
     },
     "DebugView.PersistenceSection.DeleteUserActivities" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2557,6 +2559,7 @@
       }
     },
     "DebugView.PersistenceSection.ResetKeychain" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2567,6 +2570,7 @@
       }
     },
     "DebugView.PersistenceSection.ResetKeychain.Confirm" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2577,6 +2581,7 @@
       }
     },
     "DebugView.PersistenceSection.ResetKeychain.Message" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2587,6 +2592,7 @@
       }
     },
     "DebugView.PersistenceSection.ResetKeychain.Title" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2597,6 +2603,7 @@
       }
     },
     "DebugView.PersistenceSection.ResetSpotlight" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2607,6 +2614,7 @@
       }
     },
     "DebugView.PersistenceSection.ResetSwiftData" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2737,6 +2745,7 @@
       }
     },
     "DebugView.WidgetsSection.RefreshTimelines" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2747,6 +2756,7 @@
       }
     },
     "DebugView.WidgetsSection.Title" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
