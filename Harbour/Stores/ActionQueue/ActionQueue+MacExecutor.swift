@@ -6,10 +6,9 @@
 #if os(macOS)
 import Foundation
 
-	extension ActionQueue {
+extension ActionQueue {
 	actor MacExecutor: ActionExecuting {
 		nonisolated let showsSystemProgress = false
-		private var tasks: [UUID: Task<Data?, Error>] = [:]
 
 		func execute(
 			_ action: Action,
@@ -25,18 +24,7 @@ import Foundation
 				reason: action.descriptor.title
 			)
 			defer { processInfo.endActivity(activity) }
-
-			let task = Task {
-				try Task.checkCancellation()
-				return try await operation(context)
-			}
-			tasks[action.attemptID] = task
-			defer { tasks[action.attemptID] = nil }
-			return try await task.value
-		}
-
-		func cancel(actionID: Action.ID, attemptID: UUID) {
-			tasks[attemptID]?.cancel()
+			return try await operation(context)
 		}
 	}
 }

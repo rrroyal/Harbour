@@ -18,8 +18,6 @@ extension ActionQueue {
 			LegacyIOSExecutor()
 		}
 		#endif
-		#else
-		InProcessExecutor()
 		#endif
 	}
 }

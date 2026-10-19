@@ -30,12 +30,14 @@ extension ActionQueue {
 			do {
 				try await context.start()
 				try Task.checkCancellation()
-				let task = Task {
-					try Task.checkCancellation()
-					return try await operation(context)
-				}
+				// Unstructured, so that it can be cancelled when the background task expires
+				let task = Task { try await operation(context) }
 				tasks[attemptID] = task
-				let result = try await task.value
+				let result = try await withTaskCancellationHandler {
+					try await task.value
+				} onCancel: {
+					task.cancel()
+				}
 				await endBackgroundTask(attemptID: attemptID)
 				tasks[attemptID] = nil
 				return result
@@ -44,11 +46,6 @@ extension ActionQueue {
 				tasks[attemptID] = nil
 				throw error
 			}
-		}
-
-		func cancel(actionID: Action.ID, attemptID: UUID) async {
-			tasks[attemptID]?.cancel()
-			await endBackgroundTask(attemptID: attemptID)
 		}
 
 		private func expire(attemptID: UUID) async {

@@ -43,9 +43,9 @@ final class AppState {
 
 	// MARK: init
 
-	init(portainerStore: PortainerStore, actionQueue: ActionQueue? = nil) {
+	init(portainerStore: PortainerStore) {
 		self.portainerStore = portainerStore
-		self.actionQueue = actionQueue ?? ActionQueue(executor: ActionQueue.makeDefaultExecutor())
+		self.actionQueue = ActionQueue(executor: ActionQueue.makeDefaultExecutor())
 		self.actionQueueObservationTask = Task { [weak self] in
 			await self?.observeActionQueue()
 		}

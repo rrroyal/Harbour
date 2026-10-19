@@ -77,17 +77,16 @@ extension ActionQueue {
 					}
 				}
 			} onCancel: {
-				Task { await self.cancel(actionID: action.id, attemptID: action.attemptID) }
+				Task { await self.cancel(attemptID: action.attemptID) }
 			}
 			return try result.get()
 		}
 
-		func cancel(actionID: Action.ID, attemptID: UUID) async {
+		private func cancel(attemptID: UUID) {
 			guard let pendingAction = pendingActions[attemptID] else { return }
 			BGTaskScheduler.shared.cancel(taskRequestWithIdentifier: Self.identifier(for: pendingAction.action))
 			if let task = pendingAction.task {
 				task.cancel()
-				await fallbackExecutor.cancel(actionID: actionID, attemptID: attemptID)
 			} else {
 				finish(attemptID: attemptID, result: .failure(CancellationError()))
 			}

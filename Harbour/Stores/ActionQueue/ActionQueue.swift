@@ -59,7 +59,7 @@ actor ActionQueue {
 	}
 
 	/// Cancels an active action.
-	func cancel(actionID: Action.ID) async {
+	func cancel(actionID: Action.ID) {
 		guard let record = records.first(where: { $0.id == actionID && $0.state.isActive }) else { return }
 		updateTerminal(actionID: actionID, attemptID: record.attemptID) {
 			$0.state = .interrupted(.init(
@@ -71,7 +71,6 @@ actor ActionQueue {
 		if tasks[actionID]?.attemptID == record.attemptID {
 			tasks[actionID]?.task.cancel()
 		}
-		await executor.cancel(actionID: actionID, attemptID: record.attemptID)
 	}
 
 	/// Removes a terminal action from history.

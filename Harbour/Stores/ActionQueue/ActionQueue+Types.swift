@@ -116,8 +116,6 @@ extension ActionQueue {
 			context: ExecutionContext,
 			operation: @escaping Operation
 		) async throws -> Data?
-
-		func cancel(actionID: Action.ID, attemptID: UUID) async
 	}
 
 	struct Progress: Codable, Equatable, Sendable {
