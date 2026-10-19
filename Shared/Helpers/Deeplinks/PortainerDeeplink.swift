@@ -24,7 +24,9 @@ struct PortainerDeeplink {
 			return nil
 		}
 
-		urlComponents.path = "/"
+		if !urlComponents.path.hasSuffix("/") {
+			urlComponents.path += "/"
+		}
 
 		let fragmentParts = [
 			"!",
@@ -43,7 +45,9 @@ struct PortainerDeeplink {
 			return nil
 		}
 
-		urlComponents.path = "/"
+		if !urlComponents.path.hasSuffix("/") {
+			urlComponents.path += "/"
+		}
 
 		var fragment = ""
 
