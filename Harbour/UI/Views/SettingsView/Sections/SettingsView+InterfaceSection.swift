@@ -55,45 +55,37 @@ private extension SettingsView.InterfaceSection {
 		private let tip = SettingsView.AppIconTip()
 
 		var body: some View {
-			SettingsView.MenuOption("SettingsView.Interface.AppIcon.Title", iconSymbolName: "app.badge") {
-				Menu {
-					ForEach(AppIcon.allCases) { icon in
-						let isCurrent = AppIcon.current == icon
+			Picker(selection: $currentIcon) {
+				ForEach(AppIcon.allCases) { icon in
+					Text(icon.name)
+						.tag(icon)
+				}
+			} label: {
+				HStack {
+					SettingsView.OptionIcon(symbolName: "app.badge")
 
-						Button {
-//							Haptics.generateIfEnabled(.light)
-							setIcon(icon)
-						} label: {
-							if isCurrent {
-								Label(icon.name, systemImage: SFSymbol.checkmark)
-							} else {
-								Text(icon.name)
-							}
-						}
-					}
-				} label: {
-					Text(currentIcon.name)
-						.font(.callout)
-						.fontWeight(.medium)
-						.animation(.default, value: currentIcon)
+					Text("SettingsView.Interface.AppIcon.Title")
+						.font(SettingsView.labelFontHeadline)
 				}
 			}
+			.pickerStyle(.menu)
+			.frame(minHeight: SettingsView.minimumCellHeight)
 			.popoverTip(tip, arrowEdge: .bottom)
 			.tipViewStyle(NoCloseButtonTipViewStyle())
+			.onChange(of: currentIcon) { oldIcon, newIcon in
+				// Reverting after a failure changes the selection back to the current icon, which needs no update.
+				guard newIcon != AppIcon.current else { return }
+				Task {
+					do {
+						try await AppIcon.setIcon(newIcon)
+					} catch {
+						currentIcon = oldIcon
+						errorHandler(error)
+					}
+				}
+			}
 			.onDisappear {
 				SettingsView.AppIconTip.shouldShow = false
-			}
-		}
-
-		private func setIcon(_ icon: AppIcon) {
-			Task {
-				do {
-					currentIcon = icon
-					try await AppIcon.setIcon(icon)
-				} catch {
-					currentIcon = .current
-					errorHandler(error)
-				}
 			}
 		}
 	}
