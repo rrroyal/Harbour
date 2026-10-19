@@ -33,7 +33,7 @@ struct CloseButton: View {
 					case .text:
 						Text("Generic.Close")
 					case .circleButton:
-						Image(systemName: "xmark")
+						Image(systemName: SFSymbol.xmark)
 							.font(.caption)
 							.fontWeight(.bold)
 							.foregroundStyle(.secondary)

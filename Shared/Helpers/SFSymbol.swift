@@ -23,23 +23,14 @@ enum SFSymbol {
 	/// 􀆄 xmark
 	static let cancel = "xmark"
 
-	/// 􀯶 chevron.backward
-	static let chevronBackward = "chevron.backward"
-
 	/// 􀆈 chevron.down
 	static let chevronDown = "chevron.down"
 
 	/// 􀆅 checkmark
 	static let checkmark = "checkmark"
 
-	/// 􀐷 rectangle.compress.vertical
-	static let collapse = "rectangle.compress.vertical"
-
 	/// 􀉁 doc.on.doc
 	static let copy = "doc.on.doc"
-
-	/// 􀈄 square.and.arrow.down
-	static let download = "square.and.arrow.down"
 
 	/// 􀈊 pencil
 	static let edit = "pencil"
@@ -53,14 +44,8 @@ enum SFSymbol {
 	/// 􀇿 exclamationmark.triangle.fill
 	static let error = "exclamationmark.triangle.fill"
 
-	/// 􀐸 rectangle.expand.vertical
-	static let expand = "rectangle.expand.vertical"
-
 	/// 􀮵 arrow.up.forward.app
 	static let external = "arrow.up.forward.app"
-
-	/// 􀌈 line.3.horizontal.decrease.circle
-	static let filter = "line.3.horizontal.decrease.circle"
 
 	/// 􀌀 text.alignleft
 	static let logs = "text.alignleft"
@@ -84,12 +69,6 @@ enum SFSymbol {
 			Self.moreCircle
 		}
 	}
-
-	/// 􀊅 pause
-	static let pause = "pause"
-
-	/// 􀆨 power
-	static let power = "power"
 
 	/// 􀅼 plus
 	static let plus = "plus"
@@ -123,9 +102,6 @@ enum SFSymbol {
 
 	/// 􀩼 terminal
 	static let terminal = "terminal"
-
-	/// 􀈂 square.and.arrow.up
-	static let update = "square.and.arrow.up"
 
 	/// 􀎬 safari
 	static let web = "safari"
