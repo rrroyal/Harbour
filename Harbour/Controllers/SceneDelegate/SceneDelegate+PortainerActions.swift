@@ -17,7 +17,9 @@ extension SceneDelegate {
 				try await portainerStore.removeContainer(containerID: container.id, force: true)
 				presentIndicator(.containerRemove(containerName: container.displayName ?? container.id, state: .success))
 
-				navigate(to: .containers)
+				if navigationState.containers.selection?.id == container.id {
+					navigate(to: .containers)
+				}
 			} catch {
 				presentIndicator(.containerRemove(containerName: container.displayName ?? container.id, state: .failure(error)))
 				handleError(error, showIndicator: false)
@@ -34,7 +36,9 @@ extension SceneDelegate {
 				portainerStore.refreshStacks()
 				presentIndicator(.stackRemove(stackName: stack.name, state: .success))
 
-				navigate(to: .stacks)
+				if navigationState.stacks.selection?.stackID == stack.id.description {
+					navigate(to: .stacks)
+				}
 			} catch {
 				presentIndicator(.stackRemove(stackName: stack.name, state: .failure(error)))
 				handleError(error, showIndicator: false)
