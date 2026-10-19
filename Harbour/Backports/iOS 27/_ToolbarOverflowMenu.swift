@@ -14,16 +14,24 @@ struct _ToolbarOverflowMenu<Content: View>: ToolbarContent {
 
 	@ContentBuilder
 	var body: some ToolbarContent {
-		if #available(anyAppleOS 27.0, *) {
+		#if os(macOS)
+		fallback
+		#else
+		if #available(iOS 27.0, *) {
 			ToolbarOverflowMenu(content: content)
 		} else {
-			ToolbarItem(placement: .automatic) {
-				Menu(content: content) {
-					Label("Generic.More", systemImage: SFSymbol._moreToolbar)
-						.labelStyle(.iconOnly)
-				}
-				.labelStyle(.titleAndIcon)
+			fallback
+		}
+		#endif
+	}
+
+	private var fallback: some ToolbarContent {
+		ToolbarItem(placement: .automatic) {
+			Menu(content: content) {
+				Label("Generic.More", systemImage: SFSymbol._moreToolbar)
+					.labelStyle(.iconOnly)
 			}
+			.labelStyle(.titleAndIcon)
 		}
 	}
 }

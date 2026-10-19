@@ -23,7 +23,9 @@ extension ContentView {
 		var body: some View {
 			NavigationSplitView(preferredCompactColumn: $navigationState.preferredCompactColumn) {
 				sidebar()
+					#if os(iOS)
 					.toolbarTitleDisplayMode(.large)
+					#endif
 			} detail: {
 				NavigationStack(path: $navigationState.path) {
 					if let selection = navigationState.selection {
