@@ -7,10 +7,20 @@ import Foundation
 import PortainerKit
 
 extension AppState {
+	enum QueuedActionError: LocalizedError {
+		case serverChanged
+
+		var errorDescription: String? {
+			switch self {
+			case .serverChanged: String(localized: "ActionQueue.Error.ServerChanged")
+			}
+		}
+	}
+
 	@discardableResult
-	func submitAction(_ action: QueuedAction) async -> ActionQueue.Action.ID {
+	func submitAction(_ action: QueuedAction) async throws -> ActionQueue.Action.ID {
+		let client = try client(for: action)
 		await NotificationHelper.requestActionAuthorizationIfNeeded()
-		let client = portainerStore.portainer
 		let descriptor = descriptor(for: action, client: client)
 		return await actionQueue.submit(descriptor: descriptor) { [weak self] context in
 			try await Self.perform(action, client: client, context: context, appState: self)
@@ -21,8 +31,8 @@ extension AppState {
 	func retryAction(
 		id actionID: ActionQueue.Action.ID,
 		with action: QueuedAction
-	) async -> ActionQueue.Action.ID? {
-		let client = portainerStore.portainer
+	) async throws -> ActionQueue.Action.ID? {
+		let client = try client(for: action)
 		let descriptor = descriptor(for: action, client: client)
 		return await actionQueue.retry(actionID: actionID, descriptor: descriptor) { [weak self] context in
 			try await Self.perform(action, client: client, context: context, appState: self)
@@ -31,6 +41,11 @@ extension AppState {
 }
 
 private extension AppState {
+	/// Returns the client of the server the action was prepared for - IDs in it would point at unrelated items on another server.
+	func client(for action: QueuedAction) throws -> PortainerClient {
+		guard portainerStore.serverURL == action.serverURL else { throw QueuedActionError.serverChanged }
+		return portainerStore.portainer
+	}
 	func descriptor(for action: QueuedAction, client: PortainerClient) -> ActionQueue.Descriptor {
 		.init(
 			kind: action.kind,

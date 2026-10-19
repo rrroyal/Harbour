@@ -32,6 +32,8 @@ extension CreateStackCreatorView {
 		var stackEndpointID: Endpoint.ID?
 		var pullImage = false
 		var isSubmitting = false
+		/// Server the editor was opened for.
+		var serverURL: URL?
 
 		/// Stack file that ``services`` and ``networks`` were loaded from.
 		///
@@ -69,6 +71,7 @@ extension CreateStackCreatorView {
 
 		init(portainerStore: PortainerStore) {
 			self.portainerStore = portainerStore
+			self.serverURL = portainerStore.serverURL
 		}
 
 		var shouldCreateNewStack: Bool {
@@ -165,6 +168,7 @@ extension CreateStackCreatorView {
 		/// Restores the state from a queued action draft.
 		func restore(from draft: QueuedAction.Stack.Creator, actionID: ActionQueue.Action.ID?) {
 			self.actionID = actionID
+			serverURL = draft.serverURL
 			stackID = draft.stackID
 			stackEndpointID = draft.endpointID
 			stackName = draft.name
@@ -239,6 +243,7 @@ extension CreateStackCreatorView {
 		func actionDraft(pullImage: Bool) throws -> QueuedAction.Stack.Creator? {
 			guard let endpointID = stackEndpointID ?? portainerStore.selectedEndpoint?.id else { return nil }
 			return .init(
+				serverURL: serverURL,
 				stackID: stackID,
 				endpointID: endpointID,
 				name: stackName,

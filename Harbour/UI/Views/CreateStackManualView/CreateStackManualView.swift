@@ -30,6 +30,7 @@ struct CreateStackManualView: View {
 	) {
 		let viewModel = ViewModel(portainerStore: portainerStore)
 		if let draft {
+			viewModel.serverURL = draft.serverURL
 			viewModel.stackID = draft.stackID
 			viewModel.stackEndpointID = draft.endpointID
 			viewModel.stackName = draft.name
@@ -135,12 +136,22 @@ struct CreateStackManualView: View {
 			}
 		}
 		.actionFailureAlert(
-			viewModel.shouldCreateNewStack
-				? "CreateStackView.Alert.CreateFailed \(viewModel.stackName)"
-				: "CreateStackView.Alert.UpdateFailed \(viewModel.stackName)",
+			submissionFailedAlertTitle,
 			failure: failure,
 			retryAction: viewModel.canCreateStack ? { submitStack() } : nil
 		)
+		.alert(
+			Text(submissionFailedAlertTitle),
+			isPresented: .init(
+				get: { viewModel.submitError != nil },
+				set: { if !$0 { viewModel.submitError = nil } }
+			),
+			presenting: viewModel.submitError
+		) { _ in
+			// System-provided "OK" button
+		} message: { error in
+			Text(error.localizedDescription)
+		}
 		.environment(viewModel)
 		.navigationTitle(viewModel.shouldCreateNewStack ? "CreateStackView.Title.Create" : "CreateStackView.Title.Update")
 		.addingCloseButton(hasChanges: viewModel.hasChanges)
@@ -211,6 +222,14 @@ private extension CreateStackManualView {
 	enum FocusedField {
 		case textfieldName
 	}
+
+	var submissionFailedAlertTitle: LocalizedStringResource {
+		if viewModel.shouldCreateNewStack {
+			"CreateStackView.Alert.CreateFailed \(viewModel.stackName)"
+		} else {
+			"CreateStackView.Alert.UpdateFailed \(viewModel.stackName)"
+		}
+	}
 }
 
 // MARK: - CreateStackManualView+Actions
@@ -226,12 +245,17 @@ private extension CreateStackManualView {
 				Haptics.generateIfEnabled(.buttonPress)
 				guard let draft = viewModel.actionDraft(pullImage: pullImage ?? viewModel.pullImage) else { return }
 				let action = QueuedAction.stack(.manual(draft))
-				if let actionID = viewModel.actionID {
-					_ = await appState.retryAction(id: actionID, with: action)
-				} else {
-					_ = await appState.submitAction(action)
+				do {
+					if let actionID = viewModel.actionID {
+						try await appState.retryAction(id: actionID, with: action)
+					} else {
+						try await appState.submitAction(action)
+					}
+					dismiss()
+				} catch {
+					Haptics.generateIfEnabled(.error)
+					viewModel.submitError = error
 				}
-				dismiss()
 			}
 	}
 

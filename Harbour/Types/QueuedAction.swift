@@ -28,6 +28,12 @@ enum QueuedAction: Codable, Sendable {
 		}
 	}
 
+	var serverURL: URL? {
+		switch self {
+		case .stack(let action): action.serverURL
+		}
+	}
+
 	var successRoute: ActionQueue.Descriptor.Route {
 		switch self {
 		case .stack: .stackDetails
@@ -69,7 +75,16 @@ extension QueuedAction {
 			stackID == nil ? String(localized: "Indicators.Stack.Create") : String(localized: "Indicators.Stack.Update")
 		}
 
+		var serverURL: URL? {
+			switch self {
+			case .manual(let action): action.serverURL
+			case .creator(let action): action.serverURL
+			}
+		}
+
 		struct Manual: Codable, Sendable {
+			/// Server the editor was opened for - the endpoint and stack IDs only make sense there.
+			var serverURL: URL?
 			var stackID: PortainerKit.Stack.ID?
 			var endpointID: Endpoint.ID
 			var name: String
@@ -79,6 +94,8 @@ extension QueuedAction {
 		}
 
 		struct Creator: Codable, Sendable {
+			/// Server the editor was opened for - the endpoint and stack IDs only make sense there.
+			var serverURL: URL?
 			var stackID: PortainerKit.Stack.ID?
 			var endpointID: Endpoint.ID
 			var name: String
@@ -94,6 +111,7 @@ extension QueuedAction {
 extension QueuedAction.Stack.Creator {
 	init(from decoder: any Decoder) throws {
 		let container = try decoder.container(keyedBy: CodingKeys.self)
+		self.serverURL = try container.decodeIfPresent(URL.self, forKey: .serverURL)
 		self.stackID = try container.decodeIfPresent(PortainerKit.Stack.ID.self, forKey: .stackID)
 		self.endpointID = try container.decode(Endpoint.ID.self, forKey: .endpointID)
 		self.name = try container.decode(String.self, forKey: .name)

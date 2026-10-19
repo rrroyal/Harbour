@@ -38,6 +38,9 @@ extension CreateStackManualView {
 		var actionID: ActionQueue.Action.ID?
 		var pullImage = false
 		var isSubmitting = false
+		var submitError: Swift.Error?
+		/// Server the editor was opened for.
+		var serverURL: URL?
 
 		/// Edited values the editor started with - used to detect unsaved changes.
 		private var initialSnapshot = Snapshot(stackName: "", stackFileContent: nil, stackEnvironment: [])
@@ -52,6 +55,7 @@ extension CreateStackManualView {
 
 		init(portainerStore: PortainerStore) {
 			self.portainerStore = portainerStore
+			self.serverURL = portainerStore.serverURL
 		}
 
 		/// Treats the current values as the ones the editor started with.
@@ -76,6 +80,7 @@ extension CreateStackManualView {
 		func actionDraft(pullImage: Bool) -> QueuedAction.Stack.Manual? {
 			guard let stackFileContent, let endpointID = stackEndpointID ?? portainerStore.selectedEndpoint?.id else { return nil }
 			return .init(
+				serverURL: serverURL,
 				stackID: stackID,
 				endpointID: endpointID,
 				name: stackName,

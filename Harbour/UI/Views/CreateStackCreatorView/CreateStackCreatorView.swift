@@ -464,12 +464,17 @@ private extension CreateStackCreatorView {
 			}
 
 			let action = QueuedAction.stack(.creator(draft))
-			if let actionID = viewModel.actionID {
-				_ = await appState.retryAction(id: actionID, with: action)
-			} else {
-				_ = await appState.submitAction(action)
+			do {
+				if let actionID = viewModel.actionID {
+					try await appState.retryAction(id: actionID, with: action)
+				} else {
+					try await appState.submitAction(action)
+				}
+				dismiss()
+			} catch {
+				Haptics.generateIfEnabled(.error)
+				viewModel.createStackError = error
 			}
-			dismiss()
 		}
 	}
 }
