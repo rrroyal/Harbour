@@ -8,11 +8,11 @@
 
 import SwiftUI
 
-struct PortainerStorePreviewModifier: PreviewModifier {
-	typealias Context = PortainerStore
+// MARK: - PortainerStore+preview
 
-	static func makeSharedContext() async throws -> Context {
-		let preferences = Preferences()
+extension PortainerStore {
+	/// Creates a store filled with mocked content, for use in previews.
+	static func preview(preferences: Preferences = Preferences()) -> PortainerStore {
 		let portainerStore = PortainerStore(preferences: preferences)
 		portainerStore.isSetup = true
 		portainerStore.endpoints = [.init(id: 0, name: "Endpoint")]
@@ -24,7 +24,21 @@ struct PortainerStorePreviewModifier: PreviewModifier {
 			.preview(id: "1", name: "Container1"),
 			.preview(id: "2", name: "Container2")
 		]
+		portainerStore.stacks = [
+			.preview(name: "Stack1"),
+			.preview(name: "Stack2", status: .inactive)
+		]
 		return portainerStore
+	}
+}
+
+// MARK: - PortainerStorePreviewModifier
+
+struct PortainerStorePreviewModifier: PreviewModifier {
+	typealias Context = PortainerStore
+
+	static func makeSharedContext() async throws -> Context {
+		.preview()
 	}
 
 	func body(content: Content, context: Context) -> some View {
