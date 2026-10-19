@@ -11,12 +11,11 @@ import SwiftUI
 // MARK: View+withNavigation
 
 public extension View {
-	/// Returns the source view with added `DeeplinkHandlable` environment and `onOpenURL(_:)` handler.
+	/// Returns the source view with added `onOpenURL(_:)` handler.
 	/// - Parameter navigationHandler: Designated ``DeeplinkHandlable``
 	@inlinable @MainActor @ViewBuilder
 	func withNavigation<Handler: DeeplinkHandlable>(handler navigationHandler: Handler) -> some View {
 		self
-			.environment(navigationHandler)
 			.onOpenURL { navigationHandler.handleURL($0) }
 	}
 }
