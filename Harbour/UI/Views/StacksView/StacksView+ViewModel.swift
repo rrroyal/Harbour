@@ -24,8 +24,6 @@ extension StacksView {
 		var searchText = ""
 		var isSearchActive = false
 
-		var scrollPosition: StackItem.ID?
-
 		var scrollViewIsRefreshing = false
 
 		init(portainerStore: PortainerStore, preferences: Preferences) {

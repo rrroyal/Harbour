@@ -39,11 +39,12 @@ extension Stack.Status {
 		case .error: "exclamationmark.triangle"
 		}
 	}
-}
 
-extension Stack.Status? {
-	var icon: String {
-		self?.icon ?? SFSymbol.questionMark
+	var isLoading: Bool {
+		switch self {
+		case .deploying: true
+		case .active, .inactive, .error: false
+		}
 	}
 }
 

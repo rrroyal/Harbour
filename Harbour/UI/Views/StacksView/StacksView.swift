@@ -39,18 +39,21 @@ struct StacksView: View {
 			filterByStackNameAction: filterByStackName,
 			setStackStateAction: setStackState
 		)
+		#if os(macOS)
 		.scrollContentBackground(.hidden)
-		.scrollPosition(id: $viewModel.scrollPosition)
-		.background {
-			if stacks.isEmpty {
-				backgroundPlaceholder
-			}
-		}
-		#if os(iOS)
-		.background(.groupedBackground, ignoresSafeAreaEdges: .all)
-		#elseif os(macOS)
 		.background(.clear, ignoresSafeAreaEdges: .all)
 		#endif
+			.overlay {
+				if stacks.isEmpty {
+					BackgroundPlaceholder(
+						viewState: viewModel.viewState,
+						isLoading: !(portainerStore.tasksController.stacks?.isCancelled ?? true) ||
+							!(appState.portainerServerSwitchTask?.isCancelled ?? true),
+						isSetup: portainerStore.isSetup,
+						searchText: viewModel.searchText
+					)
+			}
+		}
 		.searchable(text: $viewModel.searchText, isPresented: $viewModel.isSearchActive)
 		.refreshable(binding: $viewModel.scrollViewIsRefreshing) {
 			await fetch().value
@@ -161,14 +164,7 @@ private extension StacksView {
 	var toolbarContent: some ToolbarContent {
 		ActionQueueToolbarItem()
 
-		var createStackToolbarItemPlacement: ToolbarItemPlacement {
-			#if os(iOS)
-			.navigation
-			#elseif os(macOS)
-			.primaryAction
-			#endif
-		}
-		ToolbarItem(placement: createStackToolbarItemPlacement) {
+		ToolbarItem(placement: .primaryAction) {
 			Menu {
 				Section {
 					Button {
@@ -197,8 +193,7 @@ private extension StacksView {
 		._matchedTransitionSource(id: CreateStackManualView.id, in: namespace)
 		#endif
 
-		ToolbarItem(placement: .automatic) {
-			Menu {
+		_ToolbarOverflowMenu {
 				Toggle(isOn: $preferences.svFilterByActiveEndpoint.withHaptics()) {
 					Label("StacksView.Menu.ActiveEndpointOnly", systemImage: SFSymbol.endpoint)
 
@@ -220,10 +215,6 @@ private extension StacksView {
 					fetch()
 				}
 
-//				Divider()
-//
-//				SidebarToggleButton()
-
 				#if os(iOS)
 				Divider()
 
@@ -235,11 +226,6 @@ private extension StacksView {
 				}
 				.keyboardShortcut(",", modifiers: .command)
 				#endif
-			} label: {
-				Label("Generic.More", systemImage: SFSymbol._moreToolbar)
-					.labelStyle(.iconOnly)
-			}
-			.labelStyle(.titleAndIcon)
 		}
 		#if os(iOS)
 		._matchedTransitionSource(id: SettingsView.id, in: namespace)
@@ -252,28 +238,30 @@ private extension StacksView {
 		//		}
 	}
 
-	@ViewBuilder @MainActor
-	private var backgroundPlaceholder: some View {
-		let isLoading = viewModel.viewState.isLoading ||
-		!(portainerStore.tasksController.stacks?.isCancelled ?? true) ||
-		!(appState.portainerServerSwitchTask?.isCancelled ?? true)
+	struct BackgroundPlaceholder: View {
+		let viewState: ViewState<[Stack], Error>
+		let isLoading: Bool
+		let isSetup: Bool
+		let searchText: String
 
-		if isLoading {
-			ProgressView()
-		} else if case .failure = viewModel.viewState {
-			viewModel.viewState.backgroundView
-		} else if !portainerStore.isSetup {
-			ContentUnavailableView(
-				"Portainer.NotSetup.Title",
-				systemImage: SFSymbol.network,
-				description: Text("Portainer.NotSetup.Description")
-			)
-			.symbolVariant(.slash)
-		} else if !viewModel.searchText.isEmpty {
-			ContentUnavailableView.search(text: viewModel.searchText)
-		} else {
-			ContentUnavailableView("StacksView.NoStacksPlaceholder", systemImage: SFSymbol.stack)
+		var body: some View {
+			if viewState.isLoading || isLoading {
+				ProgressView()
+			} else if case .failure = viewState {
+				viewState.backgroundView
+			} else if !isSetup {
+				ContentUnavailableView(
+					"Portainer.NotSetup.Title",
+					systemImage: SFSymbol.network,
+					description: Text("Portainer.NotSetup.Description")
+				)
 				.symbolVariant(.slash)
+			} else if !searchText.isEmpty {
+				ContentUnavailableView.search(text: searchText)
+			} else {
+				ContentUnavailableView("StacksView.NoStacksPlaceholder", systemImage: SFSymbol.stack)
+					.symbolVariant(.slash)
+			}
 		}
 	}
 }

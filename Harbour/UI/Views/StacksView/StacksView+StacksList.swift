@@ -22,20 +22,19 @@ extension StacksView {
 		var body: some View {
 			@Bindable var sceneDelegate = sceneDelegate
 
-			List {
+			List(selection: $sceneDelegate.navigationState.stacks.selection) {
 				ForEach(stacks) { stackItem in
 					let containers = portainerStore.containers.filter { $0.stack == stackItem.name }
 
 					Group {
 						if let stack = stackItem.stack {
-							NavigationLink(value: StackDetailsView.NavigationItem(stackID: stackItem.id, stackName: stackItem.name)) {
-								StackCell(
-									stackItem,
-									containers: containers,
-									filterAction: { filterByStackNameAction(stackItem.name) },
-									setStackStateAction: { setStackStateAction(stack, $0) }
-								)
-							}
+							StackCell(
+								stackItem,
+								containers: containers,
+								filterAction: { filterByStackNameAction(stackItem.name) },
+								setStackStateAction: { setStackStateAction(stack, $0) }
+							)
+							.tag(StackDetailsView.NavigationItem(stackID: stackItem.id, stackName: stackItem.name))
 						} else {
 							StackCell(
 								stackItem,
