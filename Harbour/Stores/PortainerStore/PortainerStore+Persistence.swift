@@ -176,8 +176,6 @@ extension PortainerStore {
 	@MainActor
 	final class ModelActor {
 		private let logger = Logger(.custom(ModelActor.self))
-		private var tasks: [String: Task<Void, Error>] = [:]
-		private let saveBufferDuration: Duration = .seconds(2)
 
 		let modelContext: ModelContext
 
@@ -189,34 +187,24 @@ extension PortainerStore {
 			_ storables: [S]?,
 			deletePredicate: @Sendable @escaping (Set<S.ID>) -> Predicate<S.Stored>
 		) throws where S.ID == S.Stored.ID {
-			let taskID = "\(S.Stored.self)"
-			tasks[taskID]?.cancel()
+			do {
+				if let storables, !storables.isEmpty {
+					let existingIDs = Set(storables.map(\.id))
+					try modelContext.delete(model: S.Stored.self, where: deletePredicate(existingIDs))
 
-			let task = Task(name: taskID) { @MainActor in
-				guard let storables, !storables.isEmpty else {
+					for storable in storables {
+						modelContext.insert(storable.toStored())
+					}
+				} else {
 					try modelContext.delete(model: S.Stored.self)
-					try save()
-					return
 				}
 
-				let existingIDs = Set(storables.map(\.id))
-				try modelContext.delete(model: S.Stored.self, where: deletePredicate(existingIDs))
-
-				for storable in storables {
-					let stored = storable.toStored()
-					modelContext.insert(stored)
-				}
-
-				try await Task.sleep(for: saveBufferDuration)
-				do {
-					try Task.checkCancellation()
-					try save()
-				} catch {
-					logger.warning("Task \(taskID, privacy: .public) cancelled or failed saving, rolling back!")
-					modelContext.rollback()
-				}
+				try save()
+			} catch {
+				logger.warning("Failed storing \(String(describing: S.Stored.self), privacy: .public), rolling back!")
+				modelContext.rollback()
+				throw error
 			}
-			tasks[taskID] = task
 		}
 
 		func fetch<S: Storable>(

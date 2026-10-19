@@ -117,7 +117,7 @@ struct BackgroundHelper: Sendable {
 		#endif
 
 		if let notificationContent = NotificationHelper.notificationContent(for: changes) {
-			let notificationIdentifier = "\(NotificationHelper.NotificationIdentifier.containersChanged).\(changes.description.hashValue)"
+			let notificationIdentifier = "\(NotificationHelper.NotificationIdentifier.containersChanged).\(changes.map(\.id).sorted().joined(separator: ","))"
 			let notificationRequest = UNNotificationRequest(identifier: notificationIdentifier, content: notificationContent, trigger: nil)
 			try await UNUserNotificationCenter.current().add(notificationRequest)
 		} else {
