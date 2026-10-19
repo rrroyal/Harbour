@@ -89,12 +89,7 @@ struct ContainerDetailsView: View {
 		.refreshable(binding: $viewModel.scrollViewIsRefreshing) {
 			await refresh().value
 		}
-		.task(id: navigationItem.id) {
-			if viewModel.navigationItem != navigationItem {
-				viewModel.viewState = .loading
-				viewModel.navigationItem = navigationItem
-			}
-
+		.task {
 			await refresh().value
 		}
 		.animation(.default, value: container)

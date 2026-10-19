@@ -26,7 +26,7 @@ extension ContainerDetailsView {
 
 		var viewState: ViewState<ContainerDetails, Error> = .loading
 
-		var navigationItem: ContainerDetailsView.NavigationItem
+		let navigationItem: ContainerDetailsView.NavigationItem
 
 		var scrollViewIsRefreshing = false
 

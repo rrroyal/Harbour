@@ -92,9 +92,6 @@ struct StackDetailsView: View {
 		.refreshable(binding: $viewModel.scrollViewIsRefreshing) {
 			await fetch().value
 		}
-		.onChange(of: navigationItem) { _, newNavigationItem in
-			viewModel.navigationItem = newNavigationItem
-		}
 	}
 }
 

@@ -27,7 +27,7 @@ extension StackDetailsView {
 
 		private(set) var stackFileViewState: ViewState<String, Error>?
 
-		var navigationItem: StackDetailsView.NavigationItem
+		let navigationItem: StackDetailsView.NavigationItem
 
 		var viewState: ViewState<Stack, Error> {
 			let stack = portainerStore.stacks.first(where: { $0.id == Int(navigationItem.stackID) })

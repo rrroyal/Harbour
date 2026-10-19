@@ -28,6 +28,7 @@ extension ContentView {
 				NavigationStack(path: $navigationState.path) {
 					if let selection = navigationState.selection {
 						detail(selection)
+							.id(selection)
 					} else {
 						ContentUnavailableView {
 							Label {
