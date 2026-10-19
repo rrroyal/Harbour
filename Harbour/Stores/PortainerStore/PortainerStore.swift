@@ -154,7 +154,7 @@ public extension PortainerStore {
 	/// Switches server to provided `serverURL`.
 	/// - Parameter serverURL: Server URL to switch to
 	func switchServer(to serverURL: URL) {
-		logger.notice("Switching to \"\(serverURL.absoluteString, privacy: .public)\"")
+		logger.notice("Switching to \"\(serverURL.absoluteString, privacy: .sensitive(mask: .hash))\"")
 
 		reset()
 
