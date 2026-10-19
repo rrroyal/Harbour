@@ -16,11 +16,16 @@ struct ActionQueueDetailView: View {
 				Section("ActionQueue.Detail.Progress") {
 					LabeledContent("ActionQueue.Detail.State", value: snapshot.state.localizedTitle)
 					LabeledContent("ActionQueue.Detail.Phase", value: snapshot.progress.phase.localizedTitle)
-					if let fraction = snapshot.progress.fractionCompleted {
-						ProgressView(value: fraction)
-							.accessibilityValue(fraction.formatted(.percent.precision(.fractionLength(0))))
-					} else if snapshot.state.isActive {
-						ProgressView()
+					if snapshot.state.isActive {
+						Group {
+							if let fraction = snapshot.progress.fractionCompleted {
+								ProgressView(value: fraction)
+									.accessibilityValue(fraction.formatted(.percent.precision(.fractionLength(0))))
+							} else {
+								ProgressView()
+							}
+						}
+						.accessibilityLabel(snapshot.progress.phase.localizedTitle)
 					}
 					transferRow("ActionQueue.Detail.Request", transfer: snapshot.progress.request)
 					transferRow("ActionQueue.Detail.Response", transfer: snapshot.progress.response)

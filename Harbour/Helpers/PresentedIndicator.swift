@@ -319,11 +319,7 @@ extension PresentedIndicator {
 			case .queued, .running:
 				icon = .progressIndicator
 				title = snapshot.descriptor.title
-				subtitle = if let fraction = snapshot.progress.fractionCompleted {
-					"\(snapshot.descriptor.subtitle ?? "") · \(fraction.formatted(.percent.precision(.fractionLength(0))))"
-				} else {
-					snapshot.descriptor.subtitle
-				}
+				subtitle = snapshot.descriptor.subtitle
 				tintColor = .gray
 				dismissType = .manual
 			case .success:
