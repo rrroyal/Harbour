@@ -6,7 +6,6 @@
 //  Copyright © 2023 shameful. All rights reserved.
 //
 
-import CommonHaptics
 import PortainerKit
 import SwiftUI
 
@@ -51,8 +50,6 @@ extension ContainersView {
 
 		@ViewBuilder
 		private var decoratedContent: some View {
-			@Bindable var sceneDelegate = sceneDelegate
-
 			content()
 				.contextMenu {
 					ContainerContextMenu(
@@ -61,19 +58,6 @@ extension ContainersView {
 							portainerStore.refreshContainers(ids: [container.id])
 						}
 					)
-				}
-				.confirmationDialog(
-					"Generic.AreYouSure",
-					item: $sceneDelegate.containerToRemove,
-					titleVisibility: .visible,
-				) { container in
-					Button("Generic.Remove", role: .destructive) {
-						Haptics.generateIfEnabled(.heavy)
-						sceneDelegate.removeContainer(container)
-					}
-					.tint(.red)
-				} message: { container in
-					Text("ContainersView.RemoveContainerAlert.Message ContainerName:\(container.displayName ?? container.id)")
 				}
 		}
 	}

@@ -6,6 +6,7 @@
 //  Copyright © 2024 shameful. All rights reserved.
 //
 
+import CommonHaptics
 import CoreSpotlight
 import IndicatorsKit
 import Navigation
@@ -137,6 +138,32 @@ struct ContentView: View {
 				#endif
 				.addingCloseButton()
 			}
+		}
+		.confirmationDialog(
+			"Generic.AreYouSure",
+			item: $sceneDelegate.containerToRemove,
+			titleVisibility: .visible
+		) { container in
+			Button("Generic.Remove", role: .destructive) {
+				Haptics.generateIfEnabled(.heavy)
+				sceneDelegate.removeContainer(container)
+			}
+			.tint(.red)
+		} message: { container in
+			Text("ContainersView.RemoveContainerAlert.Message ContainerName:\(container.displayName ?? container.id)")
+		}
+		.confirmationDialog(
+			"Generic.AreYouSure",
+			item: $sceneDelegate.stackToRemove,
+			titleVisibility: .visible
+		) { stack in
+			Button("Generic.Remove", role: .destructive) {
+				Haptics.generateIfEnabled(.heavy)
+				sceneDelegate.removeStack(stack)
+			}
+			.tint(.red)
+		} message: { stack in
+			Text("StacksView.RemoveStackAlert.Message StackName:\(stack.name)")
 		}
 		.onContinueUserActivity(HarbourUserActivityIdentifier.containerDetails) {
 			sceneDelegate.onContinueUserActivity($0)

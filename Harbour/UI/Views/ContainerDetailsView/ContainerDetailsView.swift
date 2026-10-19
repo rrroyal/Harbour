@@ -7,7 +7,6 @@
 //
 
 import CommonFoundation
-import CommonHaptics
 import PortainerKit
 import SwiftUI
 
@@ -384,8 +383,6 @@ private extension ContainerDetailsView {
 
 	@ContentBuilder
 	var toolbarContent: some ToolbarContent {
-		@Bindable var sceneDelegate = sceneDelegate
-
 		_ToolbarOverflowMenu {
 			if viewModel.viewState.isLoading {
 				Text("Generic.Loading")
@@ -399,19 +396,6 @@ private extension ContainerDetailsView {
 						viewModel.refresh()
 					}
 				)
-				.confirmationDialog(
-					"Generic.AreYouSure",
-					item: $sceneDelegate.containerToRemove,
-					titleVisibility: .visible
-				) { container in
-					Button("Generic.Remove", role: .destructive) {
-						Haptics.generateIfEnabled(.heavy)
-						sceneDelegate.removeContainer(container)
-					}
-					.tint(.red)
-				} message: { container in
-					Text("ContainersView.RemoveContainerAlert.Message ContainerName:\(container.displayName ?? container.id)")
-				}
 			}
 		}
 
