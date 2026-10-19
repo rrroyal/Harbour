@@ -4184,7 +4184,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "When removing containers, should their associated volumes also be removed?"
+            "value" : "When you remove a container, also delete its anonymous volumes. Named volumes are kept."
           }
         }
       }
@@ -4194,7 +4194,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Remove Container Volumes"
+            "value" : "Remove Anonymous Volumes"
           }
         }
       }
