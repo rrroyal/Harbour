@@ -56,7 +56,7 @@ struct ContainerLogsView: View {
 			}
 			.frame(maxWidth: .infinity, maxHeight: .infinity)
 			.toolbar {
-				ToolbarItem(placement: .primaryAction) {
+				_ToolbarOverflowMenu {
 					ToolbarMenu(
 						viewModel: viewModel,
 						focusTextfieldAction: { isSearchFocused = true },

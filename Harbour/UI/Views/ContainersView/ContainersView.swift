@@ -117,8 +117,7 @@ private extension ContainersView {
 	var toolbarContent: some ToolbarContent {
 		ActionQueueToolbarItem()
 
-		ToolbarItem(placement: .automatic) {
-			Menu {
+		_ToolbarOverflowMenu {
 				Group {
 					if portainerStore.endpoints.isEmpty {
 						Label("ContainersView.Menu.Endpoint.NoEndpointsAvailable", systemImage: SFSymbol.endpoint)

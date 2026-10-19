@@ -33,7 +33,6 @@ extension DebugView {
 
 		@ViewBuilder
 		private var toolbarMenu: some View {
-			Menu {
 				Button {
 					Haptics.generateIfEnabled(.buttonPress)
 					getLogs()
@@ -55,11 +54,7 @@ extension DebugView {
 					CopyButton(content: logsShareable)
 					ShareLink(item: logsShareable, preview: .init(.init(verbatim: logsShareable)))
 				}
-			} label: {
-				Label("Generic.More", systemImage: SFSymbol._moreToolbar)
-					.labelStyle(.iconOnly)
-			}
-			.labelStyle(.titleAndIcon)
+
 		}
 
 		var body: some View {
@@ -88,7 +83,7 @@ extension DebugView {
 			.defaultScrollAnchor(.bottom, for: .initialOffset)
 			.navigationTitle("DebugView.LogsView.Title")
 			.toolbar {
-				ToolbarItem(placement: .primaryAction) {
+				_ToolbarOverflowMenu {
 					toolbarMenu
 				}
 

@@ -391,40 +391,34 @@ private extension ContainerDetailsView {
 	var toolbarContent: some ToolbarContent {
 		@Bindable var sceneDelegate = sceneDelegate
 
-		ToolbarItem(placement: .primaryAction) {
-			Menu {
+		_ToolbarOverflowMenu {
 				if viewModel.viewState.isLoading {
 					Text("Generic.Loading")
 					Divider()
 				}
 
 				if let container = viewModel.container {
-					ContainerContextMenu(
-						container: container,
-						onContainerAction: {
-							viewModel.refresh()
+						ContainerContextMenu(
+							container: container,
+							onContainerAction: {
+								viewModel.refresh()
+							}
+						)
+						.confirmationDialog(
+							"Generic.AreYouSure",
+							item: $sceneDelegate.containerToRemove,
+							titleVisibility: .visible
+						) { container in
+							Button("Generic.Remove", role: .destructive) {
+								Haptics.generateIfEnabled(.heavy)
+								sceneDelegate.removeContainer(container)
+							}
+							.tint(.red)
+						} message: { container in
+							Text("ContainersView.RemoveContainerAlert.Message ContainerName:\(container.displayName ?? container.id)")
 						}
-					)
-				}
-			} label: {
-				Label("Generic.More", systemImage: SFSymbol._moreToolbar)
-					.labelStyle(.automatic)
+					}
 			}
-			.labelStyle(.titleAndIcon)
-			.confirmationDialog(
-				"Generic.AreYouSure",
-				item: $sceneDelegate.containerToRemove,
-				titleVisibility: .visible
-			) { container in
-				Button("Generic.Remove", role: .destructive) {
-					Haptics.generateIfEnabled(.heavy)
-					sceneDelegate.removeContainer(container)
-				}
-				.tint(.red)
-			} message: { container in
-				Text("ContainersView.RemoveContainerAlert.Message ContainerName:\(container.displayName ?? container.id)")
-			}
-		}
 
 //		ToolbarItem(placement: .status) {
 //			DelayedView(isVisible: viewModel.isStatusProgressViewVisible) {
