@@ -225,33 +225,6 @@ extension PortainerStore {
 			throw error
 		}
 	}
-
-	/*
-	@discardableResult
-	func attachToContainer(containerID: Container.ID) throws -> AttachedContainer {
-		logger.info("Attaching to container with ID: \"\(containerID, privacy: .public)\"...")
-		do {
-			guard let selectedEndpoint else {
-				throw PortainerError.noSelectedEndpoint
-			}
-
-			let subject = try portainer.containerWebsocket(for: containerID, endpointID: selectedEndpoint.id)
-			let container = containers.first { $0.id == containerID }
-			guard let container else {
-				throw PortainerError.containerNotFound(containerID)
-			}
-
-			logger.info("Attached to container with ID: \"\(containerID, privacy: .public)\".")
-
-			let attachedContainer = AttachedContainer(container: container, subject: subject)
-			self.attachedContainer = attachedContainer
-			return attachedContainer
-		} catch {
-			logger.error("Failed to attach to container with ID: \"\(containerID, privacy: .public)\": \(error.localizedDescription, privacy: .public)")
-			throw error
-		}
-	}
-	 */
 }
 
 // MARK: - PortainerStore+Stacks

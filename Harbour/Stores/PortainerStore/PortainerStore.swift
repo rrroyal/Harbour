@@ -59,8 +59,6 @@ public final class PortainerStore {
 
 	var stacks: [Stack] = []
 
-	var attachedContainer: AttachedContainer?
-
 	var removedContainerIDs: Set<Container.ID> = []
 
 	var loadingStackIDs: Set<Stack.ID> = []
@@ -199,8 +197,6 @@ public extension PortainerStore {
 
 		tasksController.stacks?.cancel()
 		setStacks(nil)
-
-		attachedContainer = nil
 	}
 }
 

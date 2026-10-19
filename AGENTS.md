@@ -36,7 +36,7 @@ Harbour (main app target)
     └── Extensions/
 
 Modules/
-├── PortainerKit/        ← Swift package: Portainer REST + WebSocket API client
+├── PortainerKit/        ← Swift package: Portainer REST API client
 │   └── Sources/PortainerKit/
 │       ├── PortainerClient          ← URLSession-based API client
 │       └── Types/API/               ← API model types (Container, Endpoint, Stack…)
