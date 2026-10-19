@@ -36,6 +36,12 @@
       "version": {
         "up-to-next-major-version": "0.59.1",
       },
+    }, {
+      "kind": "remote",
+      "repository": "https://github.com/jpsim/Yams",
+      "version": {
+        "up-to-next-major-version": "6.2.2",
+      },
     },
   ],
   "files": [
@@ -159,6 +165,10 @@
         }, {
           "package": "KeychainKit",
           "product-name": "KeychainKit",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
+          "package": "Yams",
+          "product-name": "Yams",
           "build-phase": { "build-phase": "frameworks" },
         },
       ],
