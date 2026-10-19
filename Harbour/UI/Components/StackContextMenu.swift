@@ -42,6 +42,14 @@ struct StackContextMenu: View {
 				}
 				.keyboardShortcut("e", modifiers: .command)
 
+				Button {
+//					Haptics.generateIfEnabled(.sheetPresentation)
+					sceneDelegate.stackSheet = .editStackFile(stack)
+				} label: {
+					Label("StackContextMenu.EditStackFile", systemImage: "doc.text")
+				}
+				.keyboardShortcut("e", modifiers: [.command, .option])
+
 				Button(role: .destructive) {
 					Haptics.generateIfEnabled(.warning)
 					sceneDelegate.stackToRemove = stack

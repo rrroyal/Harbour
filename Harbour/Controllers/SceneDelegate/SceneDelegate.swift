@@ -70,7 +70,10 @@ extension SceneDelegate {
 
 extension SceneDelegate {
 	enum StackSheet: Identifiable {
+		/// Edit an existing stack using the creator.
 		case editStack(Stack)
+		/// Edit an existing stack's stack file manually.
+		case editStackFile(Stack)
 		case manual
 		case creator
 
@@ -78,6 +81,8 @@ extension SceneDelegate {
 			switch self {
 			case .editStack(let stack):
 				"editStack-\(stack.id)"
+			case .editStackFile(let stack):
+				"editStackFile-\(stack.id)"
 			case .manual:
 				"manual"
 			case .creator:

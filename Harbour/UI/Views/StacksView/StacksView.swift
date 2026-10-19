@@ -75,6 +75,8 @@ struct StacksView: View {
 		} content: { sheet in
 			switch sheet {
 			case .editStack(let stack):
+				CreatorSheetContentView(stack: stack)
+			case .editStackFile(let stack):
 				SheetContentView(stack: stack)
 			case .manual:
 				SheetContentView(stack: nil)

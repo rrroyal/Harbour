@@ -19,6 +19,10 @@ extension CreateStackCreatorView {
 
 		private(set) var createStackError: Swift.Error?
 
+		private(set) var fetchStackFileTask: Task<Void, Never>?
+		private(set) var fetchStackFileError: Swift.Error?
+
+		var stackID: Stack.ID?
 		var stackName = ""
 		var stackEnvironment: [KeyValueEntry] = []
 
@@ -26,6 +30,7 @@ extension CreateStackCreatorView {
 		var networks: [Network] = []
 		var actionID: ActionQueue.Action.ID?
 		var stackEndpointID: Endpoint.ID?
+		var pullImage = false
 		var isSubmitting = false
 
 		/// Stack file that ``services`` and ``networks`` were loaded from.
@@ -41,7 +46,22 @@ extension CreateStackCreatorView {
 			self.portainerStore = portainerStore
 		}
 
+		var shouldCreateNewStack: Bool {
+			stackID == nil
+		}
+
+		/// Whether the stack file of the edited stack has been loaded - always `true` for new stacks.
+		var isStackFileLoaded: Bool {
+			shouldCreateNewStack || baseStackFileContent != nil
+		}
+
+		var isFetchingStackFile: Bool {
+			fetchStackFileTask != nil
+		}
+
 		var canCreateStack: Bool {
+			// Don't allow overwriting existing stacks before their stack file is loaded
+			isStackFileLoaded &&
 			!stackName.isReallyEmpty &&
 			!services.isEmpty &&
 			services.allSatisfy { !$0.serviceName.isReallyEmpty && !$0.image.isReallyEmpty } &&
@@ -111,17 +131,51 @@ extension CreateStackCreatorView {
 			}
 		}
 
+		/// Configures the view model for editing an existing stack - its stack file needs to be fetched with ``fetchStackFile()``.
+		func configure(existingStack stack: Stack) {
+			stackID = stack.id
+			stackEndpointID = stack.endpointID
+			stackName = stack.name
+			stackEnvironment = stack.env?.map { .init(key: $0.name, value: $0.value) } ?? []
+		}
+
 		/// Restores the state from a queued action draft.
 		func restore(from draft: QueuedAction.Stack.Creator, actionID: ActionQueue.Action.ID?) {
 			self.actionID = actionID
+			stackID = draft.stackID
 			stackEndpointID = draft.endpointID
 			stackName = draft.name
 			stackEnvironment = draft.environment
 			services = draft.services
 			networks = draft.networks
+			pullImage = draft.pullImage
 			// The generated stack file contains everything the creator doesn't support - use it as a base
 			baseStackFileContent = draft.stackFileContent
 			renamedServices = [:]
+		}
+
+		/// Fetches the stack file of the edited stack, and loads its services and networks.
+		@discardableResult
+		func fetchStackFile() -> Task<Void, Never>? {
+			guard let stackID else { return nil }
+
+			fetchStackFileTask?.cancel()
+			let task = Task<Void, Never> {
+				defer { self.fetchStackFileTask = nil }
+				fetchStackFileError = nil
+
+				do {
+					let stackFileContent = try await portainerStore.fetchStackFile(stackID: stackID)
+					try Task.checkCancellation()
+					try loadStackFile(stackFileContent)
+				} catch is CancellationError {
+					return
+				} catch {
+					fetchStackFileError = error
+				}
+			}
+			fetchStackFileTask = task
+			return task
 		}
 
 		/// Loads services and networks from the stack file, using it as a base for the generated stack file.
@@ -143,15 +197,17 @@ extension CreateStackCreatorView {
 			)
 		}
 
-		func actionDraft() throws -> QueuedAction.Stack.Creator? {
+		func actionDraft(pullImage: Bool) throws -> QueuedAction.Stack.Creator? {
 			guard let endpointID = stackEndpointID ?? portainerStore.selectedEndpoint?.id else { return nil }
 			return .init(
+				stackID: stackID,
 				endpointID: endpointID,
 				name: stackName,
 				environment: stackEnvironment,
 				services: services,
 				networks: networks,
-				stackFileContent: try generateStackFileContent()
+				stackFileContent: try generateStackFileContent(),
+				pullImage: pullImage
 			)
 		}
 
