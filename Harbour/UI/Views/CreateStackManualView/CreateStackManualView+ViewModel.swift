@@ -164,24 +164,33 @@ extension CreateStackManualView {
 		@discardableResult
 		func loadStackFile(at url: URL, securityScopedResource: Bool) throws -> String {
 			do {
-				if securityScopedResource {
-					guard url.startAccessingSecurityScopedResource() else {
-						throw Error.unableToAccessFile
-					}
-				}
-
-				let data = try Data(contentsOf: url)
-				url.stopAccessingSecurityScopedResource()
-
-				guard let string = String(data: data, encoding: .utf8) else {
-					throw Error.unableToReadFile
-				}
+				let string = try Self.readStackFile(at: url, securityScopedResource: securityScopedResource)
 				self.stackFileContent = string
 				return string
 			} catch {
 				logger.error("Failed to load stack file: \(error)")
 				throw error
 			}
+		}
+
+		/// Reads the stack file - call it while the URL is still valid (e.g. inside the item provider's callback).
+		nonisolated static func readStackFile(at url: URL, securityScopedResource: Bool) throws -> String {
+			if securityScopedResource {
+				guard url.startAccessingSecurityScopedResource() else {
+					throw Error.unableToAccessFile
+				}
+			}
+			defer {
+				if securityScopedResource {
+					url.stopAccessingSecurityScopedResource()
+				}
+			}
+
+			let data = try Data(contentsOf: url)
+			guard let string = String(data: data, encoding: .utf8) else {
+				throw Error.unableToReadFile
+			}
+			return string
 		}
 
 		func editEnvironmentEntry(old oldEntry: KeyValueEntry?, new newEntry: KeyValueEntry?) {

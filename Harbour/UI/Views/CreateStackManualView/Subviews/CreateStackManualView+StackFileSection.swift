@@ -62,23 +62,29 @@ private extension CreateStackManualView.StackFileSection {
 		guard let item else { return false }
 
 		_ = item.loadInPlaceFileRepresentation(forTypeIdentifier: UTType.yaml.identifier) { url, _, error in
+			// The file may be gone once this callback returns, so it has to be read here
+			let result = Result<String, Swift.Error> {
+				if let error {
+					throw error
+				}
+
+				guard let url else {
+					throw CreateStackManualView.ViewModel.Error.unableToAccessFile
+				}
+
+				#if os(iOS)
+				let securityScopedResource = true
+				#elseif os(macOS)
+				let securityScopedResource = false
+				#endif
+				return try CreateStackManualView.ViewModel.readStackFile(at: url, securityScopedResource: securityScopedResource)
+			}
+
 			Task { @MainActor in
-				do {
-					if let error {
-						throw error
-					}
-
-					guard let url else {
-						throw CreateStackManualView.ViewModel.Error.unableToAccessFile
-					}
-
-					#if os(iOS)
-					let securityScopedResource = true
-					#elseif os(macOS)
-					let securityScopedResource = false
-					#endif
-					try viewModel.loadStackFile(at: url, securityScopedResource: securityScopedResource)
-				} catch {
+				switch result {
+				case .success(let stackFileContent):
+					viewModel.stackFileContent = stackFileContent
+				case .failure(let error):
 					errorHandler(error)
 				}
 			}
