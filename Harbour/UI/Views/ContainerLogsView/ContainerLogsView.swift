@@ -298,8 +298,8 @@ private extension ContainerLogsView {
 			}
 		}
 
+		@ViewBuilder
 		var body: some View {
-			Menu {
 				switch viewModel.viewState {
 				case .loading:
 					Text("Generic.Loading")
@@ -320,11 +320,7 @@ private extension ContainerLogsView {
 				default:
 					refreshButton
 				}
-			} label: {
-				Label("Generic.More", systemImage: SFSymbol._moreToolbar)
-					.labelStyle(.iconOnly)
-			}
-			.labelStyle(.titleAndIcon)
+
 		}
 	}
 }
