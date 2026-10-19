@@ -12,19 +12,6 @@ extension View {
 	@available(anyAppleOS, obsoleted: 26.0, message: "Use the function directly")
 	@inline(always)
 	@ContentBuilder
-	func _glassEffect(tint color: Color? = nil, in shape: some Shape = .rect) -> some View {
-		if #available(anyAppleOS 26.0, *) {
-			self
-				.glassEffect(.regular.tint(color), in: shape)
-		} else {
-			self
-				.background(.ultraThinMaterial, in: shape)
-		}
-	}
-
-	@available(anyAppleOS, obsoleted: 26.0, message: "Use the function directly")
-	@inline(always)
-	@ContentBuilder
 	func _glassEffectInteractive(tint color: Color? = nil, enabled: Bool = true) -> some View {
 		if #available(anyAppleOS 26.0, *) {
 			self

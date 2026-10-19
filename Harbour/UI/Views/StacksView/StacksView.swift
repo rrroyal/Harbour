@@ -223,9 +223,6 @@ private extension StacksView {
 			.keyboardShortcut(",", modifiers: .command)
 #endif
 		}
-#if os(iOS)
-		._matchedTransitionSource(id: SettingsView.id, in: namespace)
-#endif
 
 		//		ToolbarItem(placement: .status) {
 		//			DelayedView(isVisible: viewModel.isStatusProgressViewVisible) {

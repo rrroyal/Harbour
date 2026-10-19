@@ -13,8 +13,6 @@ import SwiftUI
 // MARK: - SettingsView
 
 struct SettingsView: View {
-	static let id: String = "\(SettingsView.self)"
-
 	#if os(macOS)
 	@State private var sceneDelegate = SceneDelegate()
 	@Environment(AppState.self) private var appState
