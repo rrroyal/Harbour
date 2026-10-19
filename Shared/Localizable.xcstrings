@@ -3831,6 +3831,7 @@
       }
     },
     "Notification.ContainersChanged.MultipleReadable.Body Changes:%@" : {
+      "comment" : "Notification body when two or three containers changed. The argument is one line per container describing its change.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3841,6 +3842,7 @@
       }
     },
     "Notification.ContainersChanged.MultipleReadable.Title Names:%@" : {
+      "comment" : "Notification title when two or three containers changed. The argument is a list of quoted container names.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3851,6 +3853,7 @@
       }
     },
     "Notification.ContainersChanged.MultipleUnreadable.Body Changes:%@" : {
+      "comment" : "Notification body when four or more containers changed. The argument is a list of quoted container names.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3861,6 +3864,7 @@
       }
     },
     "Notification.ContainersChanged.MultipleUnreadable.Title ChangeCount:%lld" : {
+      "comment" : "Notification title when four or more containers changed. The argument is the number of containers.",
       "localizations" : {
         "en" : {
           "variations" : {
@@ -3882,7 +3886,19 @@
         }
       }
     },
+    "Notification.ContainersChanged.QuotedName Name:%@" : {
+      "comment" : "A container name in quotes, used in lists of changed containers. The argument is the container name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@”"
+          }
+        }
+      }
+    },
     "Notification.ContainersChanged.Single.Changed.Body Old:%@ New:%@" : {
+      "comment" : "Notification body when a container changed its state. The first argument is the previous state, the second is the new status (for example, “Exited (1) 2 minutes ago”).",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3893,16 +3909,18 @@
       }
     },
     "Notification.ContainersChanged.Single.Changed.Title Name:%@" : {
+      "comment" : "Notification title when a container changed its state. The argument is the container name.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ changed state"
+            "value" : "“%@” changed state"
           }
         }
       }
     },
     "Notification.ContainersChanged.Single.Created.Body Status:%@" : {
+      "comment" : "Notification body when a container was created. The argument is its state and status.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3913,16 +3931,18 @@
       }
     },
     "Notification.ContainersChanged.Single.Created.Title Name:%@" : {
+      "comment" : "Notification title when a container was created. The argument is the container name.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ appeared"
+            "value" : "“%@” was created"
           }
         }
       }
     },
     "Notification.ContainersChanged.Single.Recreated.Body New:%@" : {
+      "comment" : "Notification body when a container was recreated. The argument is its new state and status.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3933,16 +3953,18 @@
       }
     },
     "Notification.ContainersChanged.Single.Recreated.Title Name:%@" : {
+      "comment" : "Notification title when a container was recreated. The argument is the container name.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ was recreated"
+            "value" : "“%@” was recreated"
           }
         }
       }
     },
     "Notification.ContainersChanged.Single.Removed.Body Old:%@" : {
+      "comment" : "Notification body when a container was removed. The argument is its last known state.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3953,11 +3975,12 @@
       }
     },
     "Notification.ContainersChanged.Single.Removed.Title Name:%@" : {
+      "comment" : "Notification title when a container was removed. The argument is the container name.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ disappeared"
+            "value" : "“%@” was removed"
           }
         }
       }

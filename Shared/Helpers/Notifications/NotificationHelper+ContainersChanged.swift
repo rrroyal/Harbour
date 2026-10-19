@@ -35,7 +35,7 @@ extension NotificationHelper {
 
 			emoji = change.changeEmoji
 
-			let containerName = "\"\(change.containerName)\""
+			let containerName = change.containerName
 
 			switch change.changeType {
 			case .created:
@@ -43,7 +43,7 @@ extension NotificationHelper {
 				body = String(localized: "Notification.ContainersChanged.Single.Created.Body Status:\(change.changeDescription)")
 			case .changed:
 				title = String(localized: "Notification.ContainersChanged.Single.Changed.Title Name:\(containerName)")
-				body = String(localized: "Notification.ContainersChanged.Single.Changed.Body Old:\((change.old?.state ?? Container.State?.none).title) New:\(change.changeDescription)")
+				body = String(localized: "Notification.ContainersChanged.Single.Changed.Body Old:\((change.old?.state ?? Container.State?.none).title) New:\(change.new?.status ?? (change.new?.state ?? Container.State?.none).title)")
 			case .recreated:
 				title = String(localized: "Notification.ContainersChanged.Single.Recreated.Title Name:\(containerName)")
 				body = String(localized: "Notification.ContainersChanged.Single.Recreated.Body New:\(change.changeDescription)")
@@ -55,7 +55,7 @@ extension NotificationHelper {
 			emoji = "📫"
 
 			let namesJoined = containerChanges
-				.map { "\"\($0.containerName)\"" }
+				.map { String(localized: "Notification.ContainersChanged.QuotedName Name:\($0.containerName)") }
 				.formatted(.list(type: .and))
 			title = String(localized: "Notification.ContainersChanged.MultipleReadable.Title Names:\(namesJoined)")
 
@@ -77,7 +77,7 @@ extension NotificationHelper {
 			title = String(localized: "Notification.ContainersChanged.MultipleUnreadable.Title ChangeCount:\(containerChanges.count)")
 
 			let changesJoined = containerChanges
-				.map { "\"\($0.containerName)\"" }
+				.map { String(localized: "Notification.ContainersChanged.QuotedName Name:\($0.containerName)") }
 				.formatted(.list(type: .and))
 			body = String(localized: "Notification.ContainersChanged.MultipleUnreadable.Body Changes:\(changesJoined)")
 		default:
