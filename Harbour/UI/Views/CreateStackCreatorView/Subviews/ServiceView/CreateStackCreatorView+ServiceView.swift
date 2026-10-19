@@ -162,6 +162,8 @@ private extension CreateStackCreatorView.ServiceView {
 		var editedService = editedService
 		editedService.serviceName = editedService.serviceName.replacingOccurrences(of: " ", with: "-")
 		editedService.image = editedService.image.replacingOccurrences(of: " ", with: "-")
+		// Networks may have been removed while editing the service
+		editedService.networks.removeAll { network in !viewModel.networks.contains { $0.id == network.id } }
 
 		viewModel.saveService(editedService, replacing: service?.id)
 
@@ -207,7 +209,14 @@ private extension CreateStackCreatorView.ServiceView {
 					network: network,
 					networks: $viewModel.networks
 				) { newNetwork in
-					editedService.networks.append(newNetwork)
+					if let network {
+						// Renamed - replace the network if it's selected
+						if let index = editedService.networks.firstIndex(where: { $0.id == network.id }) {
+							editedService.networks[index] = newNetwork
+						}
+					} else {
+						editedService.networks.append(newNetwork)
+					}
 				}
 			}
 		}

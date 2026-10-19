@@ -81,23 +81,23 @@ extension ComposeDocument {
 	/// - Parameters:
 	///   - services: Services to apply.
 	///   - networks: Top-level networks to apply.
-	///   - renamedServices: Renamed services, keyed by their new name, with their original name as values.
+	///   - renames: Services and networks renamed since this document was parsed.
 	func yaml(
 		services newServices: [Service],
 		networks newNetworks: [Network],
-		renamedServices: [String: String] = [:]
+		renames: Renames = .init()
 	) throws -> String {
-		if let originalYAML, newServices == services, newNetworks == networks, renamedServices.isEmpty {
+		if let originalYAML, newServices == services, newNetworks == networks, renames.isEmpty {
 			return originalYAML
 		}
 
 		var root = root
 		root.setValue(
-			patchedServices(newServices, renamedServices: renamedServices),
+			patchedServices(newServices, renames: renames),
 			forKey: Key.services
 		)
 		root.setValue(
-			patchedNetworks(newNetworks),
+			patchedNetworks(newNetworks, renames: renames),
 			forKey: Key.networks
 		)
 
@@ -107,6 +107,37 @@ extension ComposeDocument {
 			width: -1,
 			allowUnicode: true
 		)
+	}
+}
+
+// MARK: - ComposeDocument+Renames
+
+extension ComposeDocument {
+	/// Services and networks renamed since a document was parsed, keyed by their new name, with their original name as values.
+	struct Renames: Equatable {
+		var services: [String: String] = [:]
+		var networks: [String: String] = [:]
+
+		var isEmpty: Bool {
+			services.isEmpty && networks.isEmpty
+		}
+
+		/// Records renaming an item from `oldName` to `newName`, collapsing chained renames.
+		static func track(_ renames: inout [String: String], from oldName: String, to newName: String) {
+			guard oldName != newName else { return }
+			let originalName = renames.removeValue(forKey: oldName) ?? oldName
+			if originalName != newName {
+				renames[newName] = originalName
+			}
+		}
+	}
+
+	/// Returns the name an item had in the original document, or `nil` if it's a new item reusing the name of a renamed one.
+	static func originalName(of name: String, renames: [String: String]) -> String? {
+		if let originalName = renames[name] {
+			return originalName
+		}
+		return renames.values.contains(name) ? nil : name
 	}
 }
 

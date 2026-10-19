@@ -110,7 +110,7 @@ private extension CreateStackCreatorView.NetworkView {
 				.replacingOccurrences(of: " ", with: "-"),
 			external: external
 		)
-		viewModel.saveNetwork(entry)
+		viewModel.saveNetwork(entry, replacing: network?.id)
 		onDidSave?(entry)
 
 		dismiss()

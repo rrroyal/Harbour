@@ -38,9 +38,9 @@ extension CreateStackCreatorView {
 		/// Used as a base when generating the stack file, so that anything unsupported by the creator is preserved.
 		private(set) var baseStackFileContent: String?
 
-		/// Renamed services, keyed by their new name, with their name in ``baseStackFileContent`` as values.
+		/// Services and networks renamed since ``baseStackFileContent`` was loaded.
 		@ObservationIgnored
-		private var renamedServices: [Service.ID: Service.ID] = [:]
+		private var renames = ComposeDocument.Renames()
 
 		init(portainerStore: PortainerStore) {
 			self.portainerStore = portainerStore
@@ -68,27 +68,16 @@ extension CreateStackCreatorView {
 			(stackEndpointID ?? portainerStore.selectedEndpoint?.id) != nil
 		}
 
-		var isLoading: Bool {
-			isSubmitting
-		}
-
 		var serviceEditorMode: AddOrEdit<Service>?
 		var networkEditorMode: AddOrEdit<Network>?
 		var environmentEditorMode: AddOrEdit<KeyValueEntry>?
 
-		/// Saves the service, replacing the service with `originalID` if provided.
+		/// Saves the service, replacing the service with `originalID` (or its own ID) if it exists.
 		func saveService(_ service: Service, replacing originalID: Service.ID? = nil) {
-			if let originalID, let index = services.firstIndex(where: { $0.id == originalID }) {
+			let originalID = originalID ?? service.id
+			if let index = services.firstIndex(where: { $0.id == originalID }) {
 				services[index] = service
-
-				if originalID != service.id {
-					let baseName = renamedServices.removeValue(forKey: originalID) ?? originalID
-					if baseName != service.id {
-						renamedServices[service.id] = baseName
-					}
-				}
-			} else if let index = services.firstIndex(where: { $0.id == service.id }) {
-				services[index] = service
+				ComposeDocument.Renames.track(&renames.services, from: originalID, to: service.id)
 			} else {
 				services.append(service)
 			}
@@ -98,21 +87,33 @@ extension CreateStackCreatorView {
 			if let index = services.firstIndex(where: { $0.id == service.id }) {
 				services.remove(at: index)
 			}
-			renamedServices.removeValue(forKey: service.id)
+			renames.services.removeValue(forKey: service.id)
 		}
 
-		func saveNetwork(_ network: Network) {
-			if let index = networks.firstIndex(where: { $0.id == network.id }) {
-				networks[index] = network
-			} else {
+		/// Saves the network, replacing the network with `originalID` (or its own ID) if it exists - in services too.
+		func saveNetwork(_ network: Network, replacing originalID: Network.ID? = nil) {
+			let originalID = originalID ?? network.id
+			guard let index = networks.firstIndex(where: { $0.id == originalID }) else {
 				networks.append(network)
+				return
+			}
+
+			networks[index] = network
+			ComposeDocument.Renames.track(&renames.networks, from: originalID, to: network.id)
+			for serviceIndex in services.indices {
+				if let networkIndex = services[serviceIndex].networks.firstIndex(where: { $0.id == originalID }) {
+					services[serviceIndex].networks[networkIndex] = network
+				}
 			}
 		}
 
+		/// Removes the network - from services too, as they can't use undeclared networks.
 		func removeNetwork(_ network: Network) {
-			if let index = networks.firstIndex(where: { $0.id == network.id }) {
-				networks.remove(at: index)
+			networks.removeAll { $0.id == network.id }
+			for serviceIndex in services.indices {
+				services[serviceIndex].removeNetwork(network)
 			}
+			renames.networks.removeValue(forKey: network.id)
 		}
 
 		func editEnvironmentEntry(old oldEntry: KeyValueEntry?, new newEntry: KeyValueEntry?) {
@@ -151,7 +152,7 @@ extension CreateStackCreatorView {
 			pullImage = draft.pullImage
 			// The generated stack file contains everything the creator doesn't support - use it as a base
 			baseStackFileContent = draft.stackFileContent
-			renamedServices = [:]
+			renames = .init()
 		}
 
 		/// Fetches the stack file of the edited stack, and loads its services and networks.
@@ -184,7 +185,7 @@ extension CreateStackCreatorView {
 			baseStackFileContent = stackFileContent
 			services = document.services
 			networks = document.networks
-			renamedServices = [:]
+			renames = .init()
 		}
 
 		/// Generates the stack file, applying changes to ``baseStackFileContent`` (if available).
@@ -193,7 +194,7 @@ extension CreateStackCreatorView {
 			return try document.yaml(
 				services: services,
 				networks: networks,
-				renamedServices: renamedServices
+				renames: renames
 			)
 		}
 

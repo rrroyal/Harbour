@@ -209,8 +209,8 @@ extension ComposeDocument {
 	///
 	/// Networks that aren't declared in the top-level `networks` (e.g. `default`) are unsupported.
 	/// Per-service network options (aliases, addresses etc.) are preserved.
-	static func serviceNetworksCoder(declaredNetworks: [Network]) -> ListCoder<Network> {
-		let sameName: (Network, Network) -> Bool = { $0.name == $1.name }
+	static func serviceNetworksCoder(declaredNetworks: [Network], renamedNetworks: [String: String] = [:]) -> ListCoder<Network> {
+		let sameName: (Network, Network) -> Bool = { originalName(of: $0.name, renames: renamedNetworks) == $1.name }
 
 		func declaredNetwork(named name: String?) -> Network? {
 			guard let name else { return nil }
@@ -221,7 +221,8 @@ extension ComposeDocument {
 			parse: { declaredNetwork(named: $0.scalarString) },
 			update: { _, _, new in .plain(normalizedIdentifier(new.name)) },
 			make: { .plain(normalizedIdentifier($0.name)) },
-			matchers: [sameName]
+			matchers: [sameName],
+			matchesEqualModels: false
 		)
 
 		let mapping = MappingCoder<Network>(
@@ -231,7 +232,8 @@ extension ComposeDocument {
 				return (key: key, value: pair.value)
 			},
 			make: { (key: .plain(normalizedIdentifier($0.name)), value: .emptyMapping) },
-			matchers: [sameName]
+			matchers: [sameName],
+			matchesEqualModels: false
 		)
 
 		return .init(sequence: sequence, mapping: mapping)
@@ -244,7 +246,7 @@ extension ComposeDocument {
 	/// Coder for top-level `networks` - `{name: {external: true, ...}}`.
 	///
 	/// Network options other than `external` (driver, IPAM etc.) are preserved.
-	static var networkCoder: MappingCoder<Network> {
+	static func networkCoder(renamedNetworks: [String: String] = [:]) -> MappingCoder<Network> {
 		func isExternal(_ node: Node?) -> Bool {
 			switch node {
 			case .some(.mapping):
@@ -290,7 +292,8 @@ extension ComposeDocument {
 				return (key: key, value: .mapping(mapping))
 			},
 			make: { (key: .plain(normalizedIdentifier($0.name)), value: externalValue(for: $0)) },
-			matchers: [{ $0.name == $1.name }]
+			matchers: [{ originalName(of: $0.name, renames: renamedNetworks) == $1.name }],
+			matchesEqualModels: false
 		)
 	}
 }

@@ -122,7 +122,7 @@ extension ComposeDocument {
 			return nodes.isEmpty ? nil : .sequence(sequence.replacingNodes(nodes))
 		case .mapping(let mapping):
 			guard let mappingCoder = coder.mapping else { return node }
-			let pairs = patch(Array(mapping), with: models, using: mappingCoder)
+			let pairs = removingDuplicateKeys(patch(Array(mapping), with: models, using: mappingCoder))
 			return pairs.isEmpty ? nil : .mapping(mapping.replacingPairs(pairs))
 		case .none:
 			return makeList(models, using: coder)
@@ -143,6 +143,17 @@ extension ComposeDocument {
 			return Node(models.map(mappingCoder.make).map { ($0.key, $0.value) }, .implicit, .block)
 		}
 		return nil
+	}
+
+	/// Keeps only the last pair for each key - new items replace hidden (unsupported) items with the same key,
+	/// which would otherwise produce a mapping with duplicate keys.
+	static func removingDuplicateKeys(_ pairs: [Pair]) -> [Pair] {
+		var seenKeys = Set<String>()
+		let unique = pairs.reversed().filter { pair in
+			guard let key = pair.key.scalarString else { return true }
+			return seenKeys.insert(key).inserted
+		}
+		return unique.reversed()
 	}
 }
 

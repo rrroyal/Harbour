@@ -14,13 +14,12 @@ import Yams
 extension ComposeDocument {
 	static func parseNetworks(_ node: Node?) -> [Network] {
 		guard case .mapping(let mapping) = node else { return [] }
-		return mapping.compactMap(networkCoder.parse)
+		return mapping.compactMap(networkCoder().parse)
 	}
 
 	static func parseServices(_ node: Node?, declaredNetworks: [Network]) -> [Service] {
 		guard case .mapping(let mapping) = node else { return [] }
-		let coder = serviceCoder(declaredNetworks: declaredNetworks, renamedServices: [:])
-		return mapping.compactMap(coder.parse)
+		return mapping.compactMap(serviceCoder(declaredNetworks: declaredNetworks, renames: .init()).parse)
 	}
 
 	/// Parses a single service.
@@ -61,28 +60,29 @@ extension ComposeDocument {
 // MARK: - ComposeDocument+Patching
 
 extension ComposeDocument {
-	func patchedServices(_ newServices: [Service], renamedServices: [String: String]) -> Node {
-		let coder = Self.serviceCoder(declaredNetworks: networks, renamedServices: renamedServices)
+	func patchedServices(_ newServices: [Service], renames: Renames) -> Node {
+		let coder = Self.serviceCoder(declaredNetworks: networks, renames: renames)
 
 		guard case .mapping(let mapping) = root.value(forKey: Key.services) else {
 			return Node(newServices.map(coder.make).map { ($0.key, $0.value) }, .implicit, .block)
 		}
 
 		let pairs = Self.patch(Array(mapping), with: newServices, using: coder)
-		return .mapping(mapping.replacingPairs(pairs))
+		return .mapping(mapping.replacingPairs(Self.removingDuplicateKeys(pairs)))
 	}
 
-	func patchedNetworks(_ newNetworks: [Network]) -> Node? {
+	func patchedNetworks(_ newNetworks: [Network], renames: Renames) -> Node? {
+		let coder = Self.networkCoder(renamedNetworks: renames.networks)
 		switch root.value(forKey: Key.networks) {
 		case .some(.mapping(let mapping)):
-			let pairs = Self.patch(Array(mapping), with: newNetworks, using: Self.networkCoder)
+			let pairs = Self.removingDuplicateKeys(Self.patch(Array(mapping), with: newNetworks, using: coder))
 			return pairs.isEmpty ? nil : .mapping(mapping.replacingPairs(pairs))
 		case .some(let node) where !node.isNullNode:
 			// Unknown representation - keep it as-is
 			return node
 		default:
 			guard !newNetworks.isEmpty else { return nil }
-			return Node(newNetworks.map(Self.networkCoder.make).map { ($0.key, $0.value) }, .implicit, .block)
+			return Node(newNetworks.map(coder.make).map { ($0.key, $0.value) }, .implicit, .block)
 		}
 	}
 }
@@ -94,29 +94,16 @@ extension ComposeDocument {
 	///
 	/// - Parameters:
 	///   - declaredNetworks: Networks declared in the original document.
-	///   - renamedServices: Renamed services, keyed by their new name, with their original name as values.
-	static func serviceCoder(declaredNetworks: [Network], renamedServices: [String: String]) -> MappingCoder<Service> {
-		let renamedOriginalNames = Set(renamedServices.values)
-
-		func originalName(of service: Service) -> String? {
-			if let originalName = renamedServices[service.serviceName] {
-				return originalName
-			}
-			if renamedOriginalNames.contains(service.serviceName) {
-				// New service, reusing the name of a renamed one
-				return nil
-			}
-			return service.serviceName
-		}
-
-		return MappingCoder<Service>(
+	///   - renames: Services and networks renamed since the original document.
+	static func serviceCoder(declaredNetworks: [Network], renames: Renames) -> MappingCoder<Service> {
+		MappingCoder<Service>(
 			parse: { pair in
 				guard let name = pair.key.scalarString else { return nil }
 				return parseService(name: name, node: pair.value, declaredNetworks: declaredNetworks)
 			},
 			update: { pair, parsed, new in
 				let key: Node = parsed.serviceName == new.serviceName ? pair.key : .plain(normalizedIdentifier(new.serviceName))
-				let value = patchService(pair.value, parsed: parsed, new: new, declaredNetworks: declaredNetworks)
+				let value = patchService(pair.value, parsed: parsed, new: new, declaredNetworks: declaredNetworks, renames: renames)
 				return (key: key, value: value)
 			},
 			make: { service in
@@ -124,19 +111,34 @@ extension ComposeDocument {
 					Node([(Node, Node)](), .implicit, .block),
 					parsed: nil,
 					new: service,
-					declaredNetworks: declaredNetworks
+					declaredNetworks: declaredNetworks,
+					renames: renames
 				)
 				return (key: .plain(normalizedIdentifier(service.serviceName)), value: value)
 			},
-			matchers: [{ originalName(of: $0) == $1.serviceName }],
+			matchers: [{ originalName(of: $0.serviceName, renames: renames.services) == $1.serviceName }],
 			matchesEqualModels: false
 		)
 	}
 
 	/// Applies changes between `parsed` and `new` to the service node, leaving everything else untouched.
-	static func patchService(_ node: Node, parsed: Service?, new: Service, declaredNetworks: [Network]) -> Node {
+	static func patchService(
+		_ node: Node,
+		parsed: Service?,
+		new: Service,
+		declaredNetworks: [Network],
+		renames: Renames
+	) -> Node {
 		guard case .mapping(var mapping) = node else { return node }
 		let flattened = mapping.flattened
+
+		/// Sets the value - if it's removed, but also present in a merged mapping (`<<`), overrides it with `removedValue`.
+		func setValue(_ value: Node?, forKey key: String, removedValue: Node) {
+			mapping.setValue(value, forKey: key)
+			if value == nil, mapping.flattened.value(forKey: key) != nil {
+				mapping.setValue(removedValue, forKey: key)
+			}
+		}
 
 		func setScalar<Value: Equatable>(
 			_ parsedValue: Value?,
@@ -145,7 +147,7 @@ extension ComposeDocument {
 			string: (Value) -> String
 		) {
 			guard parsedValue != newValue else { return }
-			mapping.setValue(newValue.map { .quoted(string($0)) }, forKey: key)
+			setValue(newValue.map { .quoted(string($0)) }, forKey: key, removedValue: .plain("null"))
 		}
 
 		func setList<Model>(
@@ -156,12 +158,7 @@ extension ComposeDocument {
 		) {
 			guard parsedModels != newModels else { return }
 			let patched = patchList(flattened.value(forKey: key), with: newModels, using: coder)
-			if patched == nil, mapping.value(forKey: key) == nil, flattened.value(forKey: key) != nil {
-				// The value comes from a merged mapping - override it
-				mapping.setValue(.emptySequence, forKey: key)
-			} else {
-				mapping.setValue(patched, forKey: key)
-			}
+			setValue(patched, forKey: key, removedValue: .emptySequence)
 		}
 
 		let newContainerName = new.containerName.flatMap { normalizedValue($0).isEmpty ? nil : $0 }
@@ -179,7 +176,7 @@ extension ComposeDocument {
 			parsed?.networks ?? [],
 			new.networks,
 			forKey: Key.networks,
-			using: serviceNetworksCoder(declaredNetworks: declaredNetworks)
+			using: serviceNetworksCoder(declaredNetworks: declaredNetworks, renamedNetworks: renames.networks)
 		)
 
 		return .mapping(mapping)

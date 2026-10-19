@@ -21,10 +21,6 @@ extension StacksView {
 				CreateStackCreatorView(
 					portainerStore: portainerStore,
 					existingStack: stack,
-					onStackCreation: { _ in
-						portainerStore.refreshStacks()
-						portainerStore.refreshContainers()
-					},
 					onEditStackFile: stack.map { stack in
 						{ sceneDelegate.stackSheet = .editStackFile(stack) }
 					}

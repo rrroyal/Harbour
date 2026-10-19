@@ -267,7 +267,7 @@ struct ComposeDocumentTests {
 		let yaml = try document.yaml(
 			services: services,
 			networks: document.networks,
-			renamedServices: ["frontend": "web"]
+			renames: .init(services: ["frontend": "web"])
 		)
 
 		let servicesNode = try #require(try node(in: yaml, at: "services")?.mapping)
@@ -370,5 +370,140 @@ struct ComposeDocumentTests {
 		let yaml = try ComposeDocument().yaml(services: services, networks: [])
 
 		#expect(try node(in: yaml, at: "services", "app", "container_name") == nil)
+	}
+
+	@Test("Keeps unsupported content of renamed networks")
+	func keepsRenamedNetworks() throws {
+		let document = try ComposeDocument(yaml: ComposeFixtures.full)
+
+		let edge = Network(name: "edge", external: false)
+		var networks = document.networks
+		networks[0] = edge
+		var services = document.services
+		services[0].networks = [edge]
+
+		let yaml = try document.yaml(
+			services: services,
+			networks: networks,
+			renames: .init(networks: ["edge": "frontend"])
+		)
+
+		#expect(try node(in: yaml, at: "networks", "frontend") == nil)
+		#expect(try scalar(in: yaml, at: "networks", "edge", "driver") == "bridge")
+		#expect(try node(in: yaml, at: "services", "web", "networks", "frontend") == nil)
+		#expect(try scalar(in: yaml, at: "services", "web", "networks", "edge", "aliases", 0) == "web")
+	}
+
+	@Test("New items replace hidden items with the same key")
+	func replacesHiddenItemsWithSameKey() throws {
+		let document = try ComposeDocument(yaml: ComposeFixtures.full)
+
+		var services = document.services
+		services[0].environment.append(KeyValueEntry(key: "PASSTHROUGH", value: "set"))
+		services.append(Service(
+			serviceName: "db",
+			image: "postgres",
+			environment: [],
+			labels: [],
+			volumes: [],
+			ports: [],
+			networks: []
+		))
+
+		let yaml = try document.yaml(services: services, networks: document.networks)
+
+		let environment = try #require(try node(in: yaml, at: "services", "web", "environment")?.mapping)
+		#expect(environment.compactMap(\.key.scalarString).filter { $0 == "PASSTHROUGH" }.count == 1)
+		#expect(environment.value(forKey: "PASSTHROUGH")?.scalarString == "set")
+
+		let servicesNode = try #require(try node(in: yaml, at: "services")?.mapping)
+		#expect(servicesNode.compactMap(\.key.scalarString).filter { $0 == "db" }.count == 1)
+		#expect(try scalar(in: yaml, at: "services", "db", "image") == "postgres")
+	}
+
+	@Test("Unsets values inherited from merged mappings")
+	func unsetsMergedValues() throws {
+		let document = try ComposeDocument(yaml: ComposeFixtures.full)
+
+		var services = document.services
+		services[0].restartPolicy = nil
+
+		let yaml = try document.yaml(services: services, networks: document.networks)
+
+		#expect(try ComposeDocument(yaml: yaml).services[0].restartPolicy == nil)
+		#expect(try scalar(in: yaml, at: "x-defaults", "restart") == "unless-stopped")
+	}
+}
+
+// MARK: - CreateStackCreatorViewModelTests
+
+@Suite("CreateStackCreatorView.ViewModel")
+@MainActor
+struct CreateStackCreatorViewModelTests {
+	typealias Service = ComposeDocument.Service
+	typealias Network = ComposeDocument.Network
+
+	private func makeViewModel() throws -> CreateStackCreatorView.ViewModel {
+		let viewModel = CreateStackCreatorView.ViewModel(portainerStore: PortainerStore(preferences: Preferences()))
+		try viewModel.loadStackFile(ComposeFixtures.full)
+		return viewModel
+	}
+
+	@Test("Tracks chained service renames")
+	func tracksServiceRenames() throws {
+		let viewModel = try makeViewModel()
+
+		var web = try #require(viewModel.services.first { $0.serviceName == "web" })
+		web.serviceName = "frontend"
+		viewModel.saveService(web, replacing: "web")
+		web.serviceName = "web2"
+		viewModel.saveService(web, replacing: "frontend")
+
+		// New service reusing the original name
+		viewModel.saveService(Service(
+			serviceName: "web",
+			image: "alpine",
+			environment: [],
+			labels: [],
+			volumes: [],
+			ports: [],
+			networks: []
+		))
+
+		let yaml = try viewModel.generateStackFileContent()
+
+		let servicesNode = try #require(try node(in: yaml, at: "services")?.mapping)
+		#expect(servicesNode.compactMap(\.key.scalarString) == ["web2", "db", "cache", "web"])
+		#expect(try scalar(in: yaml, at: "services", "web2", "depends_on", 0) == "db")
+		#expect(try node(in: yaml, at: "services", "web", "depends_on") == nil)
+	}
+
+	@Test("Renaming a network updates services")
+	func renamingNetworkUpdatesServices() throws {
+		let viewModel = try makeViewModel()
+
+		viewModel.saveNetwork(Network(name: "edge", external: false), replacing: "frontend")
+
+		#expect(viewModel.networks.map(\.name) == ["edge", "proxy"])
+		#expect(viewModel.services[0].networks.map(\.name) == ["edge"])
+
+		let yaml = try viewModel.generateStackFileContent()
+		#expect(try scalar(in: yaml, at: "networks", "edge", "driver") == "bridge")
+		#expect(try scalar(in: yaml, at: "services", "web", "networks", "edge", "aliases", 0) == "web")
+	}
+
+	@Test("Removing a network removes it from services")
+	func removingNetworkUpdatesServices() throws {
+		let viewModel = try makeViewModel()
+
+		viewModel.removeNetwork(Network(name: "frontend", external: false))
+
+		#expect(viewModel.services[0].networks.isEmpty)
+
+		let yaml = try viewModel.generateStackFileContent()
+		#expect(try node(in: yaml, at: "networks", "frontend") == nil)
+		#expect(try node(in: yaml, at: "services", "web", "networks", "frontend") == nil)
+		// Undeclared networks are preserved
+		#expect(try node(in: yaml, at: "services", "web", "networks")?.mapping?.value(forKey: "default") != nil)
 	}
 }

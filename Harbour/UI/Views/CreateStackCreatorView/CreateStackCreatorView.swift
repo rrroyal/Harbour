@@ -20,7 +20,6 @@ struct CreateStackCreatorView: View {
 	@State private var viewModel: ViewModel
 	private let failure: ActionQueue.Failure?
 
-	var onStackCreation: ((Stack) -> Void)?
 	/// Called when the user chooses to edit the stack file manually instead (e.g. because it couldn't be parsed).
 	var onEditStackFile: (() -> Void)?
 
@@ -30,7 +29,6 @@ struct CreateStackCreatorView: View {
 		draft: QueuedAction.Stack.Creator? = nil,
 		actionID: ActionQueue.Action.ID? = nil,
 		failure: ActionQueue.Failure? = nil,
-		onStackCreation: ((Stack) -> Void)? = nil,
 		onEditStackFile: (() -> Void)? = nil
 	) {
 		let viewModel = ViewModel(portainerStore: portainerStore)
@@ -41,7 +39,6 @@ struct CreateStackCreatorView: View {
 		}
 		self._viewModel = .init(initialValue: viewModel)
 		self.failure = failure
-		self.onStackCreation = onStackCreation
 		self.onEditStackFile = onEditStackFile
 	}
 
@@ -138,7 +135,7 @@ struct CreateStackCreatorView: View {
 		}
 		.environment(viewModel)
 		.navigationTitle(viewModel.shouldCreateNewStack ? "CreateStackView.Title.Create" : "CreateStackView.Title.Update")
-		.animation(.default, value: viewModel.isLoading)
+		.animation(.default, value: viewModel.isSubmitting)
 		.animation(.default, value: viewModel.isFetchingStackFile)
 		.animation(.default, value: viewModel.isStackFileLoaded)
 		.animation(.default, value: viewModel.stackEnvironment)
@@ -179,7 +176,7 @@ extension CreateStackCreatorView {
 			Button {
 				submitAction(nil)
 			} label: {
-				if viewModel.isLoading {
+				if viewModel.isSubmitting {
 					ProgressView()
 				} else {
 					Label(
@@ -203,7 +200,7 @@ extension CreateStackCreatorView {
 				}
 			}
 			.disabled(!viewModel.canCreateStack)
-			.disabled(viewModel.isLoading)
+			.disabled(viewModel.isSubmitting)
 			.animation(.default, value: viewModel.canCreateStack)
 		}
 	}

@@ -48,12 +48,6 @@ extension Node {
 		guard case .scalar(let scalar) = self, !isNullNode else { return nil }
 		return scalar.string
 	}
-
-	/// Style of this node, if it's a scalar.
-	var scalarStyle: Node.Scalar.Style? {
-		guard case .scalar(let scalar) = self else { return nil }
-		return scalar.style
-	}
 }
 
 // MARK: - Node.Mapping+Compose
