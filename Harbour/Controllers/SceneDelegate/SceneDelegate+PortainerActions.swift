@@ -29,6 +29,12 @@ extension SceneDelegate {
 		}
 	}
 
+	/// Asks to confirm removing `container`, then removes it.
+	func confirmRemovingContainer(_ container: Container) {
+		Haptics.generateIfEnabled(.warning)
+		containerToRemove = container
+	}
+
 	func removeContainer(_ container: Container) {
 		Task {
 			do {

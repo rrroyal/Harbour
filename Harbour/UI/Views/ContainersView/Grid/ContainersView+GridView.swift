@@ -6,7 +6,6 @@
 //  Copyright © 2023 shameful. All rights reserved.
 //
 
-import CommonHaptics
 import PortainerKit
 import SwiftUI
 
@@ -296,38 +295,37 @@ extension ContainersView.GridView.Coordinator: UICollectionViewDelegate {
 		return UIContextMenuConfiguration(actionProvider: { _ in menu })
 	}
 
-	/// Mirrors ``ContainerContextMenu``, which iOS can't present from a collection view.
+	/// Builds the menu from ``ContainerContextMenu/Item``, as iOS can't present a SwiftUI menu from a collection view.
 	private func menu(for container: Container, sharingFrom sourceView: UIView?) -> UIMenu {
-		var sections: [UIMenuElement] = []
-
-		if !container._isStored {
-			let actions = ContainerAction.actionsForState(container.state).map { action in
-				UIAction(title: action.title, image: UIImage(systemName: action.icon)) { [sceneDelegate, portainerStore] _ in
-					sceneDelegate.executeContainerAction(action, on: container) {
-						portainerStore.refreshContainers(ids: [container.id])
-					}
+		let sections = ContainerContextMenu.Item.sections(for: container, portainerStore: portainerStore).map { section in
+			UIMenu(options: .displayInline, children: section.map { item in
+				UIAction(
+					title: item.title,
+					image: UIImage(systemName: item.icon),
+					attributes: item.isDestructive ? .destructive : []
+				) { [weak self, weak sourceView] _ in
+					self?.perform(item, on: container, sharingFrom: sourceView)
 				}
-			}
-			let remove = UIAction(title: String(localized: "Generic.Remove"), image: UIImage(systemName: SFSymbol.remove), attributes: .destructive) { [sceneDelegate] _ in
-				Haptics.generateIfEnabled(.warning)
-				sceneDelegate.containerToRemove = container
-			}
-			sections.append(UIMenu(options: .displayInline, children: actions))
-			sections.append(UIMenu(options: .displayInline, children: [remove]))
+			})
 		}
-
-		if let url = PortainerDeeplink(baseURL: portainerStore.serverURL)?.containerURL(containerID: container.id, endpointID: portainerStore.selectedEndpoint?.id) {
-			let share = UIAction(title: String(localized: "Generic.SharePortainerURL"), image: UIImage(systemName: SFSymbol.share)) { [weak sourceView] _ in
-				let activityViewController = UIActivityViewController(activityItems: [url], applicationActivities: nil)
-				activityViewController.popoverPresentationController?.sourceItem = sourceView
-				// The closest view controller presenting the collection view.
-				let presenter = sequence(first: sourceView as UIResponder?, next: { $0?.next }).lazy.compactMap { $0 as? UIViewController }.first
-				presenter?.present(activityViewController, animated: true)
-			}
-			sections.append(UIMenu(options: .displayInline, children: [share]))
-		}
-
 		return UIMenu(children: sections)
+	}
+
+	private func perform(_ item: ContainerContextMenu.Item, on container: Container, sharingFrom sourceView: UIView?) {
+		switch item {
+		case .action(let action):
+			sceneDelegate.executeContainerAction(action, on: container) { [portainerStore] in
+				portainerStore.refreshContainers(ids: [container.id])
+			}
+		case .remove:
+			sceneDelegate.confirmRemovingContainer(container)
+		case .sharePortainerURL(let url):
+			let activityViewController = UIActivityViewController(activityItems: [url], applicationActivities: nil)
+			activityViewController.popoverPresentationController?.sourceItem = sourceView
+			// The closest view controller presenting the collection view.
+			let presenter = sequence(first: sourceView as UIResponder?, next: { $0?.next }).lazy.compactMap { $0 as? UIViewController }.first
+			presenter?.present(activityViewController, animated: true)
+		}
 	}
 
 	/// Mirrors `selectedID` in the collection view, without calling the delegate.
