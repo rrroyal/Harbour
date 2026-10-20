@@ -113,3 +113,10 @@ extension SceneDelegate {
 		preferences.landingDisplayed = true
 	}
 }
+
+// MARK: - FocusedValues+SceneDelegate
+
+extension FocusedValues {
+	/// Delegate of the focused scene, letting app commands act on it.
+	@Entry var sceneDelegate: SceneDelegate?
+}

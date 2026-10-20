@@ -159,6 +159,7 @@ struct ContentView: View {
 			)
 		}
 		.environment(sceneDelegate)
+		.focusedSceneValue(\.sceneDelegate, sceneDelegate)
 		.environment(\.errorHandler, .init(target: sceneDelegate))
 		.environment(\.presentIndicator, .init(target: sceneDelegate))
 		.withNavigation(handler: sceneDelegate)
