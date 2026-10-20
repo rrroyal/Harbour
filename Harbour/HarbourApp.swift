@@ -102,16 +102,8 @@ struct HarbourApp: App {
 extension HarbourApp {
 	struct PortainerCommands: Commands {
 		@FocusedValue(\.sceneDelegate) private var sceneDelegate
+		@FocusedValue(\.container) private var container
 		let portainerStore: PortainerStore
-
-		/// Container shown in the focused scene, which the container commands act on.
-		private var selectedContainer: Container? {
-			guard let sceneDelegate, sceneDelegate.activeTab == .containers,
-				  let selectedID = sceneDelegate.navigationState.containers.selection?.id else {
-				return nil
-			}
-			return portainerStore.containers.first { $0.id == selectedID }
-		}
 
 		var body: some Commands {
 			CommandMenu("CommandMenu.Portainer") {
@@ -145,15 +137,12 @@ extension HarbourApp {
 				}
 				.disabled(portainerStore.endpoints.isEmpty)
 
-				if let sceneDelegate, let selectedContainer {
-					Divider()
+				Divider()
 
-					ContainerContextMenu(container: selectedContainer) {
-						portainerStore.refreshContainers(ids: [selectedContainer.id])
-					}
+				// Always lists every item, disabling unavailable ones, as menu bar menus should.
+				ContainerContextMenu(container: container, showsUnavailableItems: true)
 					.environment(portainerStore)
 					.environment(sceneDelegate)
-				}
 			}
 		}
 	}

@@ -26,12 +26,7 @@ extension ContainersView {
 		var body: some View {
 			content()
 				.contextMenu {
-					ContainerContextMenu(
-						container: container,
-						onContainerAction: {
-							portainerStore.refreshContainers(ids: [container.id])
-						}
-					)
+					ContainerContextMenu(container: container)
 				}
 				.tag(navigationItem)
 				.tint(Color.primary)

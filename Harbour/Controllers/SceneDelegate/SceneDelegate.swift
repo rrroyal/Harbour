@@ -51,6 +51,8 @@ final class SceneDelegate: NSObject {
 
 	var containerToRemove: Container?
 	var stackToRemove: Stack?
+	/// Last container action executed successfully, letting views showing the container refresh.
+	var lastExecutedContainerAction: ExecutedContainerAction?
 
 	var selectedStackNameForContainersView: String?
 	var selectedStackNameForStacksView: String?
@@ -112,11 +114,4 @@ extension SceneDelegate {
 	func onLandingDismissed() {
 		preferences.landingDisplayed = true
 	}
-}
-
-// MARK: - FocusedValues+SceneDelegate
-
-extension FocusedValues {
-	/// Delegate of the focused scene, letting app commands act on it.
-	@Entry var sceneDelegate: SceneDelegate?
 }

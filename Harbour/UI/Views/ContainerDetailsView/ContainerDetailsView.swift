@@ -99,6 +99,13 @@ struct ContainerDetailsView: View {
 		.userActivity(HarbourUserActivityIdentifier.containerDetails, isActive: sceneDelegate.activeTab == .containers) { userActivity in
 			viewModel.createUserActivity(userActivity, for: container)
 		}
+		// Lets the app menu act on the shown container.
+		.focusedSceneValue(\.container, sceneDelegate.activeTab == .containers ? container : nil)
+		.onChange(of: sceneDelegate.lastExecutedContainerAction) { _, executedAction in
+			if executedAction?.containerID == navigationItem.id {
+				refresh()
+			}
+		}
 		.navigationTitle(navigationTitle)
 		.navigationDestination(for: Subdestination.self) { subdestination in
 			switch subdestination {
@@ -389,12 +396,7 @@ private extension ContainerDetailsView {
 			}
 
 			if let container = viewModel.container {
-				ContainerContextMenu(
-					container: container,
-					onContainerAction: {
-						viewModel.refresh()
-					}
-				)
+				ContainerContextMenu(container: container)
 			}
 		}
 	}

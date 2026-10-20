@@ -7,11 +7,25 @@
 //
 
 import CommonHaptics
+import Foundation
 import PortainerKit
 
+// MARK: - SceneDelegate+ExecutedContainerAction
+
 extension SceneDelegate {
-	/// Executes `action` on `container`, presenting its progress, and calls `onSuccess` once it's done.
-	func executeContainerAction(_ action: ContainerAction, on container: Container, onSuccess: @escaping () -> Void) {
+	struct ExecutedContainerAction: Equatable {
+		let containerID: Container.ID
+		let action: ContainerAction
+		/// Distinguishes repeated executions of the same action.
+		let id = UUID()
+	}
+}
+
+// MARK: - SceneDelegate+PortainerActions
+
+extension SceneDelegate {
+	/// Executes `action` on `container`, presenting its progress, and refreshes the container once it's done.
+	func executeContainerAction(_ action: ContainerAction, on container: Container) {
 		Haptics.generateIfEnabled(.medium)
 
 		let containerName = container.displayName ?? container.id
@@ -21,7 +35,8 @@ extension SceneDelegate {
 			do {
 				try await portainerStore.execute(action, on: container.id)
 				presentIndicator(.containerActionExecute(containerName: containerName, containerAction: action, state: .success))
-				onSuccess()
+				portainerStore.refreshContainers(ids: [container.id])
+				lastExecutedContainerAction = .init(containerID: container.id, action: action)
 			} catch {
 				presentIndicator(.containerActionExecute(containerName: containerName, containerAction: action, state: .failure(error)))
 				handleError(error, showIndicator: false)

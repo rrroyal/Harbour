@@ -13,9 +13,12 @@ import SwiftUI
 
 struct ContainerContextMenu: View {
 	@Environment(PortainerStore.self) private var portainerStore
-	@Environment(SceneDelegate.self) private var sceneDelegate
-	var container: Container
-	var onContainerAction: () -> Void
+	/// Optional, as the app menu has no scene to act on while no window is focused.
+	@Environment(SceneDelegate.self) private var sceneDelegate: SceneDelegate?
+	/// Container to act on. Without one, there's nothing to act on, so all items are unavailable.
+	var container: Container?
+	/// Whether to show unavailable items disabled, as menu bar menus do, rather than hiding them, as context menus do.
+	var showsUnavailableItems = false
 
 //	@ViewBuilder
 //	private var attachButton: some View {
@@ -25,10 +28,22 @@ struct ContainerContextMenu: View {
 //	}
 
 	var body: some View {
+		let portainerURL = container.flatMap { Item.portainerURL(for: $0, portainerStore: portainerStore) }
+		let sections: [[Item]] = if showsUnavailableItems {
+			Item.allSections
+		} else if let container {
+			Item.sections(for: container, portainerURL: portainerURL)
+		} else {
+			[]
+		}
+
 		Group {
-			ForEach(Item.sections(for: container, portainerStore: portainerStore), id: \.self) { section in
+			ForEach(sections, id: \.self) { section in
 				Section {
-					ForEach(section, id: \.self, content: menuItem)
+					ForEach(section, id: \.self) { item in
+						menuItem(item, portainerURL: portainerURL)
+							.disabled(!(container.map { item.isAvailable(for: $0, portainerURL: portainerURL) } ?? false))
+					}
 				}
 			}
 
@@ -43,32 +58,42 @@ struct ContainerContextMenu: View {
 		.labelStyle(.titleAndIcon)
 	}
 
-	@ViewBuilder
-	private func menuItem(_ item: Item) -> some View {
+	private func menuItem(_ item: Item, portainerURL: URL?) -> some View {
 		let label = Label(item.title, systemImage: item.icon)
 
-		switch item {
-		case .action(let action):
-			Button {
-				sceneDelegate.executeContainerAction(action, on: container, onSuccess: onContainerAction)
-			} label: {
-				label
+		return Group {
+			switch item {
+			case .action(let action):
+				Button {
+					if let container {
+						sceneDelegate?.executeContainerAction(action, on: container)
+					}
+				} label: {
+					label
+				}
+			case .remove:
+				Button(role: .destructive) {
+					if let container {
+						sceneDelegate?.confirmRemovingContainer(container)
+					}
+				} label: {
+					label
+				}
+				.tint(.red)
+			case .sharePortainerURL:
+				if let portainerURL {
+					ShareLink(item: portainerURL) {
+						label
+					}
+				} else {
+					// Disabled placeholder, keeping the item in menus showing unavailable items.
+					Button { } label: {
+						label
+					}
+				}
 			}
-			.keyboardShortcut(item.keyboardShortcut)
-		case .remove:
-			Button(role: .destructive) {
-				sceneDelegate.confirmRemovingContainer(container)
-			} label: {
-				label
-			}
-			.keyboardShortcut(item.keyboardShortcut)
-			.tint(.red)
-		case .sharePortainerURL(let url):
-			ShareLink(item: url) {
-				label
-			}
-			.keyboardShortcut(item.keyboardShortcut)
 		}
+		.keyboardShortcut(item.keyboardShortcut)
 	}
 }
 
@@ -82,26 +107,38 @@ extension ContainerContextMenu {
 	enum Item: Hashable {
 		case action(ContainerAction)
 		case remove
-		case sharePortainerURL(URL)
+		case sharePortainerURL
 
-		/// Items available for `container`, grouped in sections.
+		/// Every item, grouped in sections, for menus showing unavailable items too.
+		static let allSections: [[Self]] = [
+			[.action(.start), .action(.stop), .action(.restart), .action(.pause), .action(.unpause), .action(.kill)],
+			[.remove],
+			[.sharePortainerURL]
+		]
+
+		/// Items available for `container`, grouped in sections, ordered by relevance to its state.
+		static func sections(for container: Container, portainerURL: URL?) -> [[Self]] {
+			[
+				ContainerAction.actionsForState(container.state).map { .action($0) },
+				[.remove],
+				[.sharePortainerURL]
+			]
+			.map { $0.filter { $0.isAvailable(for: container, portainerURL: portainerURL) } }
+			.filter { !$0.isEmpty }
+		}
+
+		/// URL of `container` in the Portainer web UI, shared by ``sharePortainerURL``.
 		@MainActor
-		static func sections(for container: Container, portainerStore: PortainerStore) -> [[Self]] {
-			var sections: [[Self]] = []
+		static func portainerURL(for container: Container, portainerStore: PortainerStore) -> URL? {
+			PortainerDeeplink(baseURL: portainerStore.serverURL)?.containerURL(containerID: container.id, endpointID: portainerStore.selectedEndpoint?.id)
+		}
 
-			if !container._isStored {
-				let actions = ContainerAction.actionsForState(container.state)
-				if !actions.isEmpty {
-					sections.append(actions.map { .action($0) })
-				}
-				sections.append([.remove])
+		func isAvailable(for container: Container, portainerURL: URL?) -> Bool {
+			switch self {
+			case .action(let action):	!container._isStored && ContainerAction.actionsForState(container.state).contains(action)
+			case .remove:				!container._isStored
+			case .sharePortainerURL:	portainerURL != nil
 			}
-
-			if let url = PortainerDeeplink(baseURL: portainerStore.serverURL)?.containerURL(containerID: container.id, endpointID: portainerStore.selectedEndpoint?.id) {
-				sections.append([.sharePortainerURL(url)])
-			}
-
-			return sections
 		}
 
 		var title: String {

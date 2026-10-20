@@ -297,30 +297,30 @@ extension ContainersView.GridView.Coordinator: UICollectionViewDelegate {
 
 	/// Builds the menu from ``ContainerContextMenu/Item``, as iOS can't present a SwiftUI menu from a collection view.
 	private func menu(for container: Container, sharingFrom sourceView: UIView?) -> UIMenu {
-		let sections = ContainerContextMenu.Item.sections(for: container, portainerStore: portainerStore).map { section in
+		let portainerURL = ContainerContextMenu.Item.portainerURL(for: container, portainerStore: portainerStore)
+		let sections = ContainerContextMenu.Item.sections(for: container, portainerURL: portainerURL).map { section in
 			UIMenu(options: .displayInline, children: section.map { item in
 				UIAction(
 					title: item.title,
 					image: UIImage(systemName: item.icon),
 					attributes: item.isDestructive ? .destructive : []
 				) { [weak self, weak sourceView] _ in
-					self?.perform(item, on: container, sharingFrom: sourceView)
+					self?.perform(item, on: container, portainerURL: portainerURL, sharingFrom: sourceView)
 				}
 			})
 		}
 		return UIMenu(children: sections)
 	}
 
-	private func perform(_ item: ContainerContextMenu.Item, on container: Container, sharingFrom sourceView: UIView?) {
+	private func perform(_ item: ContainerContextMenu.Item, on container: Container, portainerURL: URL?, sharingFrom sourceView: UIView?) {
 		switch item {
 		case .action(let action):
-			sceneDelegate.executeContainerAction(action, on: container) { [portainerStore] in
-				portainerStore.refreshContainers(ids: [container.id])
-			}
+			sceneDelegate.executeContainerAction(action, on: container)
 		case .remove:
 			sceneDelegate.confirmRemovingContainer(container)
-		case .sharePortainerURL(let url):
-			let activityViewController = UIActivityViewController(activityItems: [url], applicationActivities: nil)
+		case .sharePortainerURL:
+			guard let portainerURL else { return }
+			let activityViewController = UIActivityViewController(activityItems: [portainerURL], applicationActivities: nil)
 			activityViewController.popoverPresentationController?.sourceItem = sourceView
 			// The closest view controller presenting the collection view.
 			let presenter = sequence(first: sourceView as UIResponder?, next: { $0?.next }).lazy.compactMap { $0 as? UIViewController }.first
