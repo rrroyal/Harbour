@@ -136,11 +136,16 @@ public extension PortainerStore {
 	}
 
 	/// Sets up PortainerStore after init.
-	func setupWithStored() {
-		if let (url, token) = getStoredCredentials() {
-			setup(url: url, token: token, saveToken: false)
-			preferences.selectedServer = url
+	@discardableResult
+	func setupWithStored() -> Bool {
+		guard let (url, token) = getStoredCredentials() else {
+			logger.warning("Failed to get stored credentials in init!")
+			return false
 		}
+
+		setup(url: url, token: token, saveToken: false)
+		preferences.selectedServer = url
+		return true
 	}
 
 	/// Switches server to provided `serverURL`.
