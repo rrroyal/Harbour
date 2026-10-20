@@ -287,7 +287,9 @@ private extension ContainersView {
 		var body: some View {
 			ZStack {
 				if preferences.cvUseGrid {
+					// Lets the collection view scroll under the bars, insetting its content by itself.
 					GridView(containers: containers)
+						.ignoresSafeArea()
 				} else {
 					ListView(containers: containers)
 				}
