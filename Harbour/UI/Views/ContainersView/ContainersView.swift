@@ -35,18 +35,22 @@ struct ContainersView: View {
 		ContainersList(containers: containers)
 			.scrollContentBackground(.hidden)
 			.background {
-				if containers.isEmpty {
-					BackgroundPlaceholder(
-						viewState: viewModel.viewState,
-						isLoading: portainerStore.tasksController.endpoints != nil ||
-							portainerStore.tasksController.containers != nil ||
-							appState.portainerServerSwitchTask != nil,
-						isSetup: portainerStore.isSetup,
-						selectedEndpoint: portainerStore.selectedEndpoint,
-						endpointsAreEmpty: portainerStore.endpoints.isEmpty,
-						searchText: viewModel.searchText
-					)
+				// Animated here rather than on the whole view, which would also animate its first layout, growing it from zero on launch.
+				ZStack {
+					if containers.isEmpty {
+						BackgroundPlaceholder(
+							viewState: viewModel.viewState,
+							isLoading: portainerStore.tasksController.endpoints != nil ||
+								portainerStore.tasksController.containers != nil ||
+								appState.portainerServerSwitchTask != nil,
+							isSetup: portainerStore.isSetup,
+							selectedEndpoint: portainerStore.selectedEndpoint,
+							endpointsAreEmpty: portainerStore.endpoints.isEmpty,
+							searchText: viewModel.searchText
+						)
+					}
 				}
+				.animation(.default, value: viewModel.viewState)
 			}
 			#if os(iOS)
 			.background(.groupedBackground, ignoresSafeAreaEdges: .all)
@@ -78,8 +82,6 @@ struct ContainersView: View {
 			.focusable()
 			.focused($isFocused)
 			.focusEffectDisabled()
-			.animation(.default, value: viewModel.viewState)
-			.animation(.default, value: viewModel.containers)
 			.animation(.default, value: appState.actionQueueToolbarSnapshot)
 //			.animation(.default, value: portainerStore.removedContainerIDs)
 			.navigationTitle("ContainersView.Title")
