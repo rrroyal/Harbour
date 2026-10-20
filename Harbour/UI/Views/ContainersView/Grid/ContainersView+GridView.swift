@@ -188,8 +188,14 @@ extension ContainersView.GridView {
 		let portainerStore: PortainerStore
 
 		var body: some View {
-			ContainersView.ContainerNavigationCell(container: cell.container) {
-				cell
+			Group {
+				#if os(iOS)
+				PreviewingContextMenuCell(cell: cell)
+				#elseif os(macOS)
+				ContainersView.ContainerNavigationCell(container: cell.container) {
+					cell
+				}
+				#endif
 			}
 			.environment(sceneDelegate)
 			.environment(portainerStore)
@@ -197,6 +203,32 @@ extension ContainersView.GridView {
 			.environment(\.presentIndicator, .init(target: sceneDelegate))
 		}
 	}
+
+	#if os(iOS)
+	/// Cell whose context menu previews the whole tile.
+	///
+	/// UIKit draws the cell's background, so the default preview, lifting only the SwiftUI content, would miss it.
+	private struct PreviewingContextMenuCell: View {
+		@Environment(PortainerStore.self) private var portainerStore
+		@State private var size: CGSize = .zero
+		let cell: ContainerCell
+
+		var body: some View {
+			cell
+				.contextMenu {
+					ContainerContextMenu(container: cell.container) {
+						portainerStore.refreshContainers(ids: [cell.container.id])
+					}
+				} preview: {
+					cell
+						.frame(width: size.width, height: size.height)
+						.background(Color.secondaryGroupedBackground)
+				}
+				.onGeometryChange(for: CGSize.self, of: \.size) { size = $0 }
+				.tint(Color.primary)
+		}
+	}
+	#endif
 }
 
 // MARK: - ContainersView.GridView+Coordinator
