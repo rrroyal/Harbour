@@ -14,8 +14,6 @@ import SwiftUI
 struct ContainerContextMenu: View {
 	@Environment(PortainerStore.self) private var portainerStore
 	@Environment(SceneDelegate.self) private var sceneDelegate
-	@Environment(\.errorHandler) private var errorHandler
-	@Environment(\.presentIndicator) private var presentIndicator
 	var container: Container
 	var onContainerAction: () -> Void
 
@@ -31,7 +29,7 @@ struct ContainerContextMenu: View {
 			if !container._isStored {
 				ForEach(ContainerAction.actionsForState(container.state), id: \.rawValue) { action in
 					Button {
-						executeAction(action)
+						sceneDelegate.executeContainerAction(action, on: container, onSuccess: onContainerAction)
 					} label: {
 						Label(action.title, systemImage: action.icon)
 					}
@@ -72,23 +70,6 @@ struct ContainerContextMenu: View {
 // MARK: - ContainerContextMenu+Actions
 
 private extension ContainerContextMenu {
-	func executeAction(_ action: ContainerAction, haptic: Haptics.HapticStyle = .medium) {
-		Haptics.generateIfEnabled(haptic)
-
-		presentIndicator(.containerActionExecute(containerName: container.displayName ?? container.id, containerAction: action, state: .loading))
-
-		Task {
-			do {
-				try await portainerStore.execute(action, on: container.id)
-				presentIndicator(.containerActionExecute(containerName: container.displayName ?? container.id, containerAction: action, state: .success))
-				onContainerAction()
-			} catch {
-				presentIndicator(.containerActionExecute(containerName: container.displayName ?? container.id, containerAction: action, state: .failure(error)))
-				errorHandler(error, showIndicator: false)
-			}
-		}
-	}
-
 	func keyboardShortcut(for action: ContainerAction) -> KeyboardShortcut {
 		switch action {
 		case .start:	KeyboardShortcut("s", modifiers: .command)

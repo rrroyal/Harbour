@@ -6,9 +6,29 @@
 //  Copyright © 2026 shameful. All rights reserved.
 //
 
+import CommonHaptics
 import PortainerKit
 
 extension SceneDelegate {
+	/// Executes `action` on `container`, presenting its progress, and calls `onSuccess` once it's done.
+	func executeContainerAction(_ action: ContainerAction, on container: Container, onSuccess: @escaping () -> Void) {
+		Haptics.generateIfEnabled(.medium)
+
+		let containerName = container.displayName ?? container.id
+		presentIndicator(.containerActionExecute(containerName: containerName, containerAction: action, state: .loading))
+
+		Task {
+			do {
+				try await portainerStore.execute(action, on: container.id)
+				presentIndicator(.containerActionExecute(containerName: containerName, containerAction: action, state: .success))
+				onSuccess()
+			} catch {
+				presentIndicator(.containerActionExecute(containerName: containerName, containerAction: action, state: .failure(error)))
+				handleError(error, showIndicator: false)
+			}
+		}
+	}
+
 	func removeContainer(_ container: Container) {
 		Task {
 			do {

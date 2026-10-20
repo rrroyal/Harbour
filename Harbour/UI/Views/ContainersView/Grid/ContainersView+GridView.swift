@@ -6,6 +6,7 @@
 //  Copyright © 2023 shameful. All rights reserved.
 //
 
+import CommonHaptics
 import PortainerKit
 import SwiftUI
 
@@ -190,7 +191,8 @@ extension ContainersView.GridView {
 		var body: some View {
 			Group {
 				#if os(iOS)
-				PreviewingContextMenuCell(cell: cell)
+				// The collection view presents the context menu, lifting the whole cell.
+				cell
 				#elseif os(macOS)
 				ContainersView.ContainerNavigationCell(container: cell.container) {
 					cell
@@ -203,32 +205,6 @@ extension ContainersView.GridView {
 			.environment(\.presentIndicator, .init(target: sceneDelegate))
 		}
 	}
-
-	#if os(iOS)
-	/// Cell whose context menu previews the whole tile.
-	///
-	/// UIKit draws the cell's background, so the default preview, lifting only the SwiftUI content, would miss it.
-	private struct PreviewingContextMenuCell: View {
-		@Environment(PortainerStore.self) private var portainerStore
-		@State private var size: CGSize = .zero
-		let cell: ContainerCell
-
-		var body: some View {
-			cell
-				.contextMenu {
-					ContainerContextMenu(container: cell.container) {
-						portainerStore.refreshContainers(ids: [cell.container.id])
-					}
-				} preview: {
-					cell
-						.frame(width: size.width, height: size.height)
-						.background(Color.secondaryGroupedBackground)
-				}
-				.onGeometryChange(for: CGSize.self, of: \.size) { size = $0 }
-				.tint(Color.primary)
-		}
-	}
-	#endif
 }
 
 // MARK: - ContainersView.GridView+Coordinator
@@ -290,11 +266,14 @@ extension ContainersView.GridView {
 			select(selectedID.flatMap { dataSource.indexPath(for: $0) }, animated: animated)
 		}
 
-		private func setSelection(_ indexPath: IndexPath?) {
-			let container = indexPath
+		private func container(at indexPath: IndexPath?) -> Container? {
+			indexPath
 				.flatMap { dataSource?.itemIdentifier(for: $0) }
 				.flatMap { cells[$0]?.container }
-			sceneDelegate.navigationState.containers.selection = container.map {
+		}
+
+		private func setSelection(_ indexPath: IndexPath?) {
+			sceneDelegate.navigationState.containers.selection = container(at: indexPath).map {
 				.init(id: $0.id, displayName: $0.displayName, endpointID: portainerStore.selectedEndpoint?.id)
 			}
 		}
@@ -305,6 +284,50 @@ extension ContainersView.GridView {
 extension ContainersView.GridView.Coordinator: UICollectionViewDelegate {
 	func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
 		setSelection(indexPath)
+	}
+
+	func collectionView(
+		_ collectionView: UICollectionView,
+		contextMenuConfigurationForItemsAt indexPaths: [IndexPath],
+		point: CGPoint
+	) -> UIContextMenuConfiguration? {
+		guard indexPaths.count == 1, let indexPath = indexPaths.first, let container = container(at: indexPath) else { return nil }
+		let menu = menu(for: container, sharingFrom: collectionView.cellForItem(at: indexPath))
+		return UIContextMenuConfiguration(actionProvider: { _ in menu })
+	}
+
+	/// Mirrors ``ContainerContextMenu``, which iOS can't present from a collection view.
+	private func menu(for container: Container, sharingFrom sourceView: UIView?) -> UIMenu {
+		var sections: [UIMenuElement] = []
+
+		if !container._isStored {
+			let actions = ContainerAction.actionsForState(container.state).map { action in
+				UIAction(title: action.title, image: UIImage(systemName: action.icon)) { [sceneDelegate, portainerStore] _ in
+					sceneDelegate.executeContainerAction(action, on: container) {
+						portainerStore.refreshContainers(ids: [container.id])
+					}
+				}
+			}
+			let remove = UIAction(title: String(localized: "Generic.Remove"), image: UIImage(systemName: SFSymbol.remove), attributes: .destructive) { [sceneDelegate] _ in
+				Haptics.generateIfEnabled(.warning)
+				sceneDelegate.containerToRemove = container
+			}
+			sections.append(UIMenu(options: .displayInline, children: actions))
+			sections.append(UIMenu(options: .displayInline, children: [remove]))
+		}
+
+		if let url = PortainerDeeplink(baseURL: portainerStore.serverURL)?.containerURL(containerID: container.id, endpointID: portainerStore.selectedEndpoint?.id) {
+			let share = UIAction(title: String(localized: "Generic.SharePortainerURL"), image: UIImage(systemName: SFSymbol.share)) { [weak sourceView] _ in
+				let activityViewController = UIActivityViewController(activityItems: [url], applicationActivities: nil)
+				activityViewController.popoverPresentationController?.sourceItem = sourceView
+				// The closest view controller presenting the collection view.
+				let presenter = sequence(first: sourceView as UIResponder?, next: { $0?.next }).lazy.compactMap { $0 as? UIViewController }.first
+				presenter?.present(activityViewController, animated: true)
+			}
+			sections.append(UIMenu(options: .displayInline, children: [share]))
+		}
+
+		return UIMenu(children: sections)
 	}
 
 	/// Mirrors `selectedID` in the collection view, without calling the delegate.
