@@ -39,8 +39,10 @@ struct StacksView: View {
 			filterByStackNameAction: filterByStackName,
 			setStackStateAction: setStackState
 		)
-#if os(macOS)
 		.scrollContentBackground(.hidden)
+#if os(iOS)
+		.background(.groupedBackground, ignoresSafeAreaEdges: .all)
+#elseif os(macOS)
 		.background(.clear, ignoresSafeAreaEdges: .all)
 #endif
 		.overlay {

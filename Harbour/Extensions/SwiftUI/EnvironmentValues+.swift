@@ -16,4 +16,8 @@ extension EnvironmentValues {
 	/// An action that presents a provided indicator.
 	@Entry
 	var presentIndicator = PresentIndicatorAction()
+
+	/// Whether the view is shown in the sidebar column of a split view.
+	@Entry
+	var isInSidebar = false
 }

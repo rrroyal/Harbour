@@ -84,10 +84,16 @@ extension ContainersView.GridView: UIViewRepresentable {
 			cell.contentConfiguration = UIHostingConfiguration { content }
 				.margins(.all, 0)
 
-			// System background, so that UIKit draws the highlighted, selected and focused states.
-			var background = UIBackgroundConfiguration.listCell()
-			background.cornerRadius = ContainerCell.cornerRadius
-			cell.backgroundConfiguration = background
+			cell.configurationUpdateHandler = { cell, state in
+				// System background, so that UIKit draws the highlighted, selected and focused states.
+				var background = UIBackgroundConfiguration.listCell().updated(for: state)
+				background.cornerRadius = ContainerCell.cornerRadius
+				if !state.isHighlighted && !state.isSelected {
+					// Resolved, as UIKit draws the dynamic color with the sidebar's translucent fill in a split view's sidebar.
+					background.backgroundColor = .secondarySystemGroupedBackground.resolvedColor(with: state.traitCollection)
+				}
+				cell.backgroundConfiguration = background
+			}
 		}
 		coordinator.dataSource = .init(collectionView: collectionView) { collectionView, indexPath, id in
 			collectionView.dequeueConfiguredReusableCell(using: registration, for: indexPath, item: id)

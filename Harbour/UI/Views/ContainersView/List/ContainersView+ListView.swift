@@ -30,6 +30,7 @@ extension ContainersView {
 						.equatable()
 						.geometryGroup()
 					}
+					.groupedListRowBackground(isSelected: sceneDelegate.navigationState.containers.selection?.id == container.id)
 				}
 			}
 			#if os(iOS)

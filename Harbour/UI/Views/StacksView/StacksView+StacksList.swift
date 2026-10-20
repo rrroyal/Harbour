@@ -49,6 +49,7 @@ extension StacksView {
 					.padding(.vertical, 4)
 					.listRowSeparator(.hidden)
 					#endif
+					.groupedListRowBackground(isSelected: sceneDelegate.navigationState.stacks.selection?.stackID == stackItem.id)
 				}
 			}
 			#if os(iOS)

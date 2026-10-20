@@ -61,6 +61,7 @@ extension ContentView {
 		private var regularLayout: some View {
 			NavigationSplitView {
 				sidebarContent
+					.environment(\.isInSidebar, true)
 			} detail: {
 				NavigationStack(path: $navigationState.subdestinations) {
 					if let selection = navigationState.selection {
