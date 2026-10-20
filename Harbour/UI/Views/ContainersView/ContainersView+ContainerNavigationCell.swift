@@ -11,12 +11,8 @@ import SwiftUI
 
 extension ContainersView {
 	struct ContainerNavigationCell<Content: View>: View {
-		@Environment(SceneDelegate.self) private var sceneDelegate
 		@Environment(PortainerStore.self) private var portainerStore
 		let container: Container
-		/// Whether tapping the cell selects the container itself,
-		/// rather than relying on the selection of the enclosing `List`.
-		var selectsOnTap = false
 		@ViewBuilder var content: () -> Content
 
 		private var navigationItem: ContainerDetailsView.NavigationItem {
@@ -28,26 +24,6 @@ extension ContainersView {
 		}
 
 		var body: some View {
-			@Bindable var sceneDelegate = sceneDelegate
-
-			Group {
-				if selectsOnTap {
-					Button {
-						sceneDelegate.navigationState.containers.selection = navigationItem
-					} label: {
-						decoratedContent
-					}
-					.buttonStyle(.plain)
-				} else {
-					decoratedContent
-				}
-			}
-			.tag(navigationItem)
-			.tint(Color.primary)
-		}
-
-		@ViewBuilder
-		private var decoratedContent: some View {
 			content()
 				.contextMenu {
 					ContainerContextMenu(
@@ -57,6 +33,8 @@ extension ContainersView {
 						}
 					)
 				}
+				.tag(navigationItem)
+				.tint(Color.primary)
 		}
 	}
 }

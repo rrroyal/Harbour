@@ -13,10 +13,12 @@ import SwiftUI
 
 extension ContainersView.GridView {
 	struct ContainerCell: View {
+		static let cornerRadius: Double = 18
+
 		@ScaledMetric(relativeTo: .body) private var circleSize = 10
 		private let minimumScaleFactor: Double = 0.7
 		private let paddingSize: Double = 12
-		private let background = RoundedRectangle(cornerRadius: 18, style: .circular)
+		private let background = RoundedRectangle(cornerRadius: cornerRadius, style: .circular)
 
 		let container: Container
 		var isBeingRemoved = false
@@ -34,9 +36,8 @@ extension ContainersView.GridView {
 			.accessibilityElement(children: .combine)
 			.aspectRatio(1, contentMode: .fit)
 			.tint(isBeingRemoved ? .gray : (container._isStored ? Container.State?.none.color : container.state.color))
-			#if os(iOS)
-			.background(Color.secondaryGroupedBackground, in: background)
-			#elseif os(macOS)
+			// On iOS, the collection view cell draws the background, including its highlighted and selected states.
+			#if os(macOS)
 			.background(.regularMaterial, in: background)
 			.background(Color(nsColor: .windowBackgroundColor).opacity(0.1), in: background)
 			#endif
