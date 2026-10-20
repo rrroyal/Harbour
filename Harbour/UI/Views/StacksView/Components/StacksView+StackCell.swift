@@ -19,7 +19,6 @@ extension StacksView {
 		var stack: StackItem
 		var containers: [Container]
 		var filterAction: () -> Void
-		var setStackStateAction: ((Bool) -> Void)?
 
 		@ScaledMetric(relativeTo: .subheadline)
 		private var iconSize = 6
@@ -27,13 +26,11 @@ extension StacksView {
 		init(
 			_ stack: StackItem,
 			containers: [Container],
-			filterAction: @escaping () -> Void,
-			setStackStateAction: ((Bool) -> Void)?
+			filterAction: @escaping () -> Void
 		) {
 			self.stack = stack
 			self.containers = containers
 			self.filterAction = filterAction
-			self.setStackStateAction = setStackStateAction
 		}
 
 		private var isBeingRemoved: Bool {
@@ -134,9 +131,7 @@ extension StacksView {
 			.animation(.default, value: isBeingRemoved)
 			.contextMenu {
 				if let stack = stack.stack {
-					StackContextMenu(stack: stack) {
-						setStackStateAction?($0)
-					}
+					StackContextMenu(stack: stack)
 				}
 			}
 			.swipeActions(edge: .leading) {
@@ -148,7 +143,7 @@ extension StacksView {
 			.swipeActions(edge: .trailing) {
 				if let stack = stack.stack {
 					StackToggleButton(stack: stack) {
-						setStackStateAction?(!stack.isOn)
+						sceneDelegate.setStackState(stack, started: !stack.isOn)
 					}
 					.tint(isLoading ? .gray : (isOn ? .red : .green))
 					.disabled(isLoading)
@@ -176,7 +171,6 @@ private extension StacksView.StackCell {
 
 		var body: some View {
 			Button {
-				Haptics.generateIfEnabled(.light)
 				toggleAction()
 			} label: {
 				Label(
@@ -214,32 +208,27 @@ private extension StacksView.StackCell {
 		StacksView.StackCell(
 			.init(stack: .preview()),
 			containers: [.preview()],
-			filterAction: { },
-			setStackStateAction: { _ in }
+			filterAction: { }
 		)
 		StacksView.StackCell(
 			.init(stack: .preview()),
 			containers: [.preview(), .preview(state: .dead)],
-			filterAction: { },
-			setStackStateAction: { _ in }
+			filterAction: { }
 		)
 		StacksView.StackCell(
 			.init(stack: .preview(status: .inactive)),
 			containers: [],
-			filterAction: { },
-			setStackStateAction: { _ in }
+			filterAction: { }
 		)
 		StacksView.StackCell(
 			.init(label: "LimitedStack"),
 			containers: [.preview()],
-			filterAction: { },
-			setStackStateAction: { _ in }
+			filterAction: { }
 		)
 		StacksView.StackCell(
 			.init(label: "LimitedStack"),
 			containers: [.preview(), .preview(state: .dead)],
-			filterAction: { },
-			setStackStateAction: { _ in }
+			filterAction: { }
 		)
 	}
 }

@@ -36,8 +36,7 @@ struct StacksView: View {
 
 		StacksList(
 			stacks: stacks,
-			filterByStackNameAction: filterByStackName,
-			setStackStateAction: setStackState
+			filterByStackNameAction: filterByStackName
 		)
 		.scrollContentBackground(.hidden)
 #if os(iOS)
@@ -122,19 +121,6 @@ private extension StacksView {
 	func filterByStackName(_ stackName: String?) {
 		sceneDelegate.navigate(to: .containers)
 		sceneDelegate.selectedStackNameForContainersView = stackName
-	}
-
-	func setStackState(_ stack: Stack, started: Bool) {
-		Task {
-			do {
-				presentIndicator(.stackStartOrStop(stackName: stack.name, started: started, state: .loading))
-				try await viewModel.setStackState(stack, started: started)
-				presentIndicator(.stackStartOrStop(stackName: stack.name, started: started, state: .success))
-			} catch {
-				presentIndicator(.stackStartOrStop(stackName: stack.name, started: started, state: .failure(error)))
-				errorHandler(error, showIndicator: false)
-			}
-		}
 	}
 
 	func onKeyPress(_ keyPress: KeyPress) -> KeyPress.Result {

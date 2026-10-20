@@ -16,7 +16,6 @@ extension StacksView {
 		@Environment(PortainerStore.self) private var portainerStore
 		var stacks: [StacksView.StackItem]
 		var filterByStackNameAction: (String) -> Void
-		var setStackStateAction: (Stack, Bool) -> Void
 
 		var body: some View {
 			@Bindable var sceneDelegate = sceneDelegate
@@ -27,20 +26,18 @@ extension StacksView {
 					let containers = containersByStack[stackItem.name] ?? []
 
 					Group {
-						if let stack = stackItem.stack {
+						if stackItem.stack != nil {
 							StackCell(
 								stackItem,
 								containers: containers,
-								filterAction: { filterByStackNameAction(stackItem.name) },
-								setStackStateAction: { setStackStateAction(stack, $0) }
+								filterAction: { filterByStackNameAction(stackItem.name) }
 							)
 							.tag(StackDetailsView.NavigationItem(stackID: stackItem.id, stackName: stackItem.name))
 						} else {
 							StackCell(
 								stackItem,
 								containers: containers,
-								filterAction: { filterByStackNameAction(stackItem.name) },
-								setStackStateAction: nil
+								filterAction: { filterByStackNameAction(stackItem.name) }
 							)
 						}
 					}

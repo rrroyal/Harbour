@@ -108,11 +108,6 @@ extension StackDetailsView {
 			return task
 		}
 
-		func setStackState(_ stack: Stack, started: Bool) async throws {
-			_ = try await portainerStore.setStackState(stackID: stack.id, started: started, endpointID: stack.endpointID)
-			portainerStore.refreshContainers()
-		}
-
 		func createUserActivity(_ userActivity: NSUserActivity) {
 			guard let stack else { return }
 

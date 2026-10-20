@@ -16,7 +16,6 @@ struct StackDetailsView: View {
 	@Environment(PortainerStore.self) private var portainerStore
 	@Environment(SceneDelegate.self) private var sceneDelegate
 	@Environment(\.errorHandler) private var errorHandler
-	@Environment(\.presentIndicator) private var presentIndicator
 	@State private var viewModel: ViewModel
 
 	let navigationItem: NavigationItem
@@ -76,6 +75,12 @@ struct StackDetailsView: View {
 		.animation(nil, value: navigationItem)
 		.userActivity(HarbourUserActivityIdentifier.stackDetails, isActive: sceneDelegate.activeTab == .stacks) { userActivity in
 			viewModel.createUserActivity(userActivity)
+		}
+		// Lets the app menu act on the shown stack.
+		.focusedSceneValue(\.stack, sceneDelegate.activeTab == .stacks ? viewModel.stack : nil)
+		// Starting or stopping the stack, from any menu, updates it in the store.
+		.onChange(of: portainerStore.stacks.first { $0.id.description == navigationItem.stackID }?.status) {
+			fetch()
 		}
 		.task {
 			await fetch().value
@@ -327,10 +332,7 @@ private extension StackDetailsView {
 			}
 
 			if let stack = viewModel.stack {
-				StackContextMenu(
-					stack: stack,
-					setStackStateAction: { setStackState(stack, started: $0) }
-				)
+				StackContextMenu(stack: stack)
 			}
 		}
 	}
@@ -346,19 +348,6 @@ private extension StackDetailsView {
 				try await viewModel.getStack(stackID: Stack.ID(navigationItem.stackID) ?? -1).value
 			} catch {
 				errorHandler(error)
-			}
-		}
-	}
-
-	func setStackState(_ stack: Stack, started: Bool) {
-		Task {
-			do {
-				presentIndicator(.stackStartOrStop(stackName: stack.name, started: started, state: .loading))
-				try await viewModel.setStackState(stack, started: started)
-				presentIndicator(.stackStartOrStop(stackName: stack.name, started: started, state: .success))
-			} catch {
-				presentIndicator(.stackStartOrStop(stackName: stack.name, started: started, state: .failure(error)))
-				errorHandler(error, showIndicator: false)
 			}
 		}
 	}

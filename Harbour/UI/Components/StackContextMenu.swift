@@ -6,67 +6,106 @@
 //  Copyright © 2024 shameful. All rights reserved.
 //
 
-import CommonHaptics
 import PortainerKit
 import SwiftUI
 
 // MARK: - StackContextMenu
 
 struct StackContextMenu: View {
-	@Environment(SceneDelegate.self) private var sceneDelegate
+	/// Optional, as the app menu has no scene to act on while no window is focused.
+	@Environment(SceneDelegate.self) private var sceneDelegate: SceneDelegate?
 	@Environment(PortainerStore.self) private var portainerStore
-	var stack: Stack
-	var setStackStateAction: (Bool) -> Void
+	/// Stack to act on. Without one, there's nothing to act on, so all items are unavailable.
+	var stack: Stack?
+	/// Whether to show unavailable items disabled, as menu bar menus do, rather than hiding them, as context menus do.
+	var showsUnavailableItems = false
 
 	var body: some View {
+		let isEditable = !(stack?._isStored ?? true)
+		let portainerURL = stack.flatMap { PortainerDeeplink(baseURL: portainerStore.serverURL)?.stackURL(stack: $0) }
+
 		Group {
-			if !stack._isStored {
-				Button {
-					Haptics.generateIfEnabled(.light)
-					setStackStateAction(!stack.isOn)
-				} label: {
-					Label(
-						stack.isOn ? "StackContextMenu.Stop" : "StackContextMenu.Start",
-						systemImage: stack.isOn ? Stack.Status.inactive.icon : Stack.Status.active.icon
-					)
+			Section {
+				item(isAvailable: isEditable && !(stack?.isOn ?? true)) {
+					Button {
+						if let stack {
+							sceneDelegate?.setStackState(stack, started: true)
+						}
+					} label: {
+						Label("StackContextMenu.Start", systemImage: Stack.Status.active.icon)
+					}
+					.keyboardShortcut("s", modifiers: .command)
 				}
-				.keyboardShortcut("s", modifiers: stack.isOn ? [.command, .shift] : .command)
 
-				Divider()
-
-				Button {
-//					Haptics.generateIfEnabled(.sheetPresentation)
-					sceneDelegate.stackSheet = .editStack(stack)
-				} label: {
-					Label("Generic.Edit", systemImage: SFSymbol.edit)
+				item(isAvailable: isEditable && (stack?.isOn ?? false)) {
+					Button {
+						if let stack {
+							sceneDelegate?.setStackState(stack, started: false)
+						}
+					} label: {
+						Label("StackContextMenu.Stop", systemImage: Stack.Status.inactive.icon)
+					}
+					.keyboardShortcut("s", modifiers: [.command, .shift])
 				}
-				.keyboardShortcut("e", modifiers: .command)
-
-				Button {
-//					Haptics.generateIfEnabled(.sheetPresentation)
-					sceneDelegate.stackSheet = .editStackFile(stack)
-				} label: {
-					Label("StackContextMenu.EditStackFile", systemImage: "doc.text")
-				}
-				.keyboardShortcut("e", modifiers: [.command, .option])
-
-				Button(role: .destructive) {
-					Haptics.generateIfEnabled(.warning)
-					sceneDelegate.stackToRemove = stack
-				} label: {
-					Label("Generic.Remove", systemImage: SFSymbol.remove)
-				}
-				.keyboardShortcut(.delete, modifiers: .command)
-				.tint(.red)
 			}
 
-			if let portainerDeeplinkURL = PortainerDeeplink(baseURL: portainerStore.serverURL)?.stackURL(stack: stack) {
-				Divider()
+			Section {
+				item(isAvailable: isEditable) {
+					Button {
+						if let stack {
+							sceneDelegate?.stackSheet = .editStack(stack)
+						}
+					} label: {
+						Label("Generic.Edit", systemImage: SFSymbol.edit)
+					}
+					.keyboardShortcut("e", modifiers: .command)
+				}
 
-				ShareLink("Generic.SharePortainerURL", item: portainerDeeplinkURL)
-					.keyboardShortcut("u", modifiers: .command)
+				item(isAvailable: isEditable) {
+					Button {
+						if let stack {
+							sceneDelegate?.stackSheet = .editStackFile(stack)
+						}
+					} label: {
+						Label("StackContextMenu.EditStackFile", systemImage: "doc.text")
+					}
+					.keyboardShortcut("e", modifiers: [.command, .option])
+				}
+
+				item(isAvailable: isEditable) {
+					Button(role: .destructive) {
+						if let stack {
+							sceneDelegate?.confirmRemovingStack(stack)
+						}
+					} label: {
+						Label("Generic.Remove", systemImage: SFSymbol.remove)
+					}
+					.keyboardShortcut(.delete, modifiers: .command)
+					.tint(.red)
+				}
+			}
+
+			Section {
+				item(isAvailable: portainerURL != nil) {
+					if let portainerURL {
+						ShareLink("Generic.SharePortainerURL", item: portainerURL)
+					} else {
+						// Disabled placeholder, keeping the item in menus showing unavailable items.
+						Button("Generic.SharePortainerURL", systemImage: SFSymbol.share) { }
+					}
+				}
+				.keyboardShortcut("u", modifiers: .command)
 			}
 		}
 		.labelStyle(.titleAndIcon)
+	}
+
+	/// Shows `content` disabled when unavailable in menus showing unavailable items, and hides it otherwise.
+	@ViewBuilder
+	private func item(isAvailable: Bool, @ViewBuilder content: () -> some View) -> some View {
+		if isAvailable || showsUnavailableItems {
+			content()
+				.disabled(!isAvailable)
+		}
 	}
 }

@@ -15,4 +15,7 @@ extension FocusedValues {
 
 	/// Container shown by the focused scene, which the app menu's container commands act on.
 	@Entry var container: Container?
+
+	/// Stack shown by the focused scene, which the app menu's stack commands act on.
+	@Entry var stack: Stack?
 }

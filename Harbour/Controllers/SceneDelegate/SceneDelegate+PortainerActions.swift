@@ -67,6 +67,29 @@ extension SceneDelegate {
 		}
 	}
 
+	/// Starts or stops `stack`, presenting its progress.
+	func setStackState(_ stack: Stack, started: Bool) {
+		Haptics.generateIfEnabled(.light)
+
+		Task {
+			do {
+				presentIndicator(.stackStartOrStop(stackName: stack.name, started: started, state: .loading))
+				try await portainerStore.setStackState(stackID: stack.id, started: started, endpointID: stack.endpointID)
+				portainerStore.refreshContainers()
+				presentIndicator(.stackStartOrStop(stackName: stack.name, started: started, state: .success))
+			} catch {
+				presentIndicator(.stackStartOrStop(stackName: stack.name, started: started, state: .failure(error)))
+				handleError(error, showIndicator: false)
+			}
+		}
+	}
+
+	/// Asks to confirm removing `stack`, then removes it.
+	func confirmRemovingStack(_ stack: Stack) {
+		Haptics.generateIfEnabled(.warning)
+		stackToRemove = stack
+	}
+
 	func removeStack(_ stack: Stack) {
 		Task {
 			do {

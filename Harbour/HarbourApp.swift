@@ -51,9 +51,9 @@ struct HarbourApp: App {
 					preferences: preferences,
 					portainerStore: portainerStore
 				)
-					.task {
-						appDelegate.configure(appState: appState)
-					}
+				.task {
+					appDelegate.configure(appState: appState)
+				}
 				.task {
 					do {
 						try Tips.configure([
@@ -68,6 +68,8 @@ struct HarbourApp: App {
 		}
 		.commands {
 			PortainerCommands(portainerStore: portainerStore)
+			ContainerCommands(portainerStore: portainerStore)
+			StackCommands(portainerStore: portainerStore)
 		}
 		#if os(iOS)
 		.backgroundTask(.appRefresh(BackgroundHelper.TaskIdentifier.backgroundRefresh)) { [appState] in
@@ -103,10 +105,11 @@ extension HarbourApp {
 	struct PortainerCommands: Commands {
 		@FocusedValue(\.sceneDelegate) private var sceneDelegate
 		@FocusedValue(\.container) private var container
+		@FocusedValue(\.stack) private var stack
 		let portainerStore: PortainerStore
 
 		var body: some Commands {
-			CommandMenu("CommandMenu.Portainer") {
+			CommandGroup(after: .newItem) {
 				Button {
 					portainerStore.refreshEndpoints()
 					portainerStore.refreshContainers()
@@ -135,14 +138,56 @@ extension HarbourApp {
 							.foregroundStyle(.secondary)
 					}
 				}
+				.pickerStyle(.menu)
 				.disabled(portainerStore.endpoints.isEmpty)
+			}
+		}
+	}
 
-				Divider()
+	struct ContainerCommands: Commands {
+		@FocusedValue(\.sceneDelegate) private var sceneDelegate
+		@FocusedValue(\.container) private var container
+		let portainerStore: PortainerStore
 
-				// Always lists every item, disabling unavailable ones, as menu bar menus should.
-				ContainerContextMenu(container: container, showsUnavailableItems: true)
+		var body: some Commands {
+			if sceneDelegate?.activeTab == .containers {
+				CommandMenu("CommandMenu.Container") {
+					Group {
+//						Button {
+//						} label: {
+//							Label("CommandMenu.Container.NewContainer", systemImage: "plus")
+//						}
+//						.labelStyle(.titleAndIcon)
+
+						ContainerContextMenu(container: container, showsUnavailableItems: true)
+					}
 					.environment(portainerStore)
 					.environment(sceneDelegate)
+				}
+			}
+		}
+	}
+
+	struct StackCommands: Commands {
+		@FocusedValue(\.sceneDelegate) private var sceneDelegate
+		@FocusedValue(\.stack) private var stack
+		let portainerStore: PortainerStore
+
+		var body: some Commands {
+			if sceneDelegate?.activeTab == .stacks {
+				CommandMenu("CommandMenu.Stack") {
+					Group {
+//						Button {
+//						} label: {
+//							Label("CommandMenu.Stack.NewStack", systemImage: "plus")
+//						}
+//						.labelStyle(.titleAndIcon)
+
+						StackContextMenu(stack: stack, showsUnavailableItems: true)
+					}
+					.environment(portainerStore)
+					.environment(sceneDelegate)
+				}
 			}
 		}
 	}

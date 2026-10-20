@@ -93,11 +93,6 @@ extension StacksView {
 			fetchTask = task
 			return task
 		}
-
-		func setStackState(_ stack: Stack, started: Bool) async throws {
-			try await portainerStore.setStackState(stackID: stack.id, started: started, endpointID: stack.endpointID)
-			portainerStore.refreshContainers()
-		}
 	}
 }
 
