@@ -99,14 +99,6 @@ extension ContainersView.ListView {
 	}
 }
 
-// MARK: - ContainersView.ListView.ContainerCell+Identifiable
-
-extension ContainersView.ListView.ContainerCell: Identifiable {
-	nonisolated var id: String {
-		"\(Self.self).\(container.id)"
-	}
-}
-
 // MARK: - ContainersListView.ContainerCell+Equatable
 
 extension ContainersView.ListView.ContainerCell: @MainActor Equatable {

@@ -15,8 +15,7 @@ import PortainerKit
 extension SceneDelegate {
 	struct ExecutedContainerAction: Equatable {
 		let containerID: Container.ID
-		let action: ContainerAction
-		/// Distinguishes repeated executions of the same action.
+		/// Distinguishes repeated executions on the same container.
 		let id = UUID()
 	}
 }
@@ -36,7 +35,7 @@ extension SceneDelegate {
 				try await portainerStore.execute(action, on: container.id)
 				presentIndicator(.containerActionExecute(containerName: containerName, containerAction: action, state: .success))
 				portainerStore.refreshContainers(ids: [container.id])
-				lastExecutedContainerAction = .init(containerID: container.id, action: action)
+				lastExecutedContainerAction = .init(containerID: container.id)
 			} catch {
 				presentIndicator(.containerActionExecute(containerName: containerName, containerAction: action, state: .failure(error)))
 				handleError(error, showIndicator: false)

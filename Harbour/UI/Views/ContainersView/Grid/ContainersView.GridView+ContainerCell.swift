@@ -42,9 +42,6 @@ extension ContainersView.GridView {
 			.background(Color(nsColor: .windowBackgroundColor).opacity(0.1), in: background)
 			#endif
 			.contentShape(background)
-			#if os(iOS)
-			.contentShape(.contextMenuPreview, background)
-			#endif
 			.overlay {
 				if isSelected {
 					background.strokeBorder(Color.accentColor, lineWidth: 3)
@@ -121,14 +118,6 @@ extension ContainersView.GridView {
 	}
 }
 
-// MARK: - ContainersView.GridView.ContainerCell+Identifiable
-
-extension ContainersView.GridView.ContainerCell: Identifiable {
-	nonisolated var id: String {
-		"\(Self.self).\(container.id)"
-	}
-}
-
 // MARK: - ContainersView.GridView.ContainerCell+Equatable
 
 extension ContainersView.GridView.ContainerCell: @MainActor Equatable {
@@ -146,19 +135,15 @@ extension ContainersView.GridView.ContainerCell: @MainActor Equatable {
 // MARK: - Previews
 
 #Preview("Cell") {
-	Button(action: {}) {
-		ContainersView.GridView.ContainerCell(container: .preview())
-	}
-	.padding()
-	.frame(width: 168, height: 168)
-	.background(Color.groupedBackground)
+	ContainersView.GridView.ContainerCell(container: .preview())
+		.padding()
+		.frame(width: 168, height: 168)
+		.background(Color.groupedBackground)
 }
 
 #Preview("Cell (Removed)") {
-	Button(action: {}) {
-		ContainersView.GridView.ContainerCell(container: .preview(), isBeingRemoved: true)
-	}
-	.padding()
-	.frame(width: 168, height: 168)
-	.background(Color.groupedBackground)
+	ContainersView.GridView.ContainerCell(container: .preview(), isBeingRemoved: true)
+		.padding()
+		.frame(width: 168, height: 168)
+		.background(Color.groupedBackground)
 }
