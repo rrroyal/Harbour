@@ -73,8 +73,6 @@ extension ContainersView.GridView: UIViewRepresentable {
 		let collectionView = UICollectionView(frame: .zero, collectionViewLayout: layout)
 		collectionView.backgroundColor = .clear
 		collectionView.allowsFocus = true
-		// Styles the cells' `listCell()` backgrounds like the list layout's inset grouped cells.
-		collectionView.traitOverrides.listEnvironment = .insetGrouped
 		collectionView.delegate = context.coordinator
 
 		let coordinator = context.coordinator
@@ -88,10 +86,9 @@ extension ContainersView.GridView: UIViewRepresentable {
 				// System background, so that UIKit draws the highlighted, selected and focused states.
 				var background = UIBackgroundConfiguration.listCell().updated(for: state)
 				background.cornerRadius = ContainerCell.cornerRadius
-				if !state.isHighlighted && !state.isSelected {
-					// Resolved, as UIKit draws the dynamic color with the sidebar's translucent fill in a split view's sidebar.
-					background.backgroundColor = .secondarySystemGroupedBackground.resolvedColor(with: state.traitCollection)
-				}
+				let color = state.isHighlighted || state.isSelected ? background.backgroundColor : .secondarySystemGroupedBackground
+				// Resolved, as UIKit draws dynamic colors with the sidebar's translucent fills in a split view's sidebar.
+				background.backgroundColor = color?.resolvedColor(with: state.traitCollection)
 				cell.backgroundConfiguration = background
 			}
 		}

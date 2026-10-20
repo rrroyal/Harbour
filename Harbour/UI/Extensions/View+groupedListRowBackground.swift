@@ -11,10 +11,8 @@ import SwiftUI
 // MARK: - View+groupedListRowBackground
 
 extension View {
-	/// Gives a grouped list's row the standard grouped cell background in a split view's sidebar,
-	/// where rows otherwise get the sidebar's translucent fill.
-	///
-	/// Selected rows keep the system background, which draws their selection.
+	/// Gives a grouped list's row the standard grouped cell backgrounds in a split view's sidebar,
+	/// where rows otherwise get the sidebar's translucent fills.
 	func groupedListRowBackground(isSelected: Bool) -> some View {
 		modifier(GroupedListRowBackgroundModifier(isSelected: isSelected))
 	}
@@ -29,8 +27,9 @@ private struct GroupedListRowBackgroundModifier: ViewModifier {
 	func body(content: Content) -> some View {
 		#if os(iOS)
 		// Only in the sidebar, as a custom background also hides the row's highlight while pressed.
+		// `systemGray4` is what UIKit draws selected grouped cells with, which a custom background replaces.
 		content
-			.listRowBackground(isInSidebar && !isSelected ? Color.secondaryGroupedBackground : nil)
+			.listRowBackground(isInSidebar ? (isSelected ? Color(uiColor: .systemGray4) : Color.secondaryGroupedBackground) : nil)
 		#else
 		content
 		#endif
