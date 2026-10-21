@@ -35,7 +35,6 @@ private extension SettingsView.OtherSection {
 	struct FooterView: View {
 		@Environment(SettingsView.ViewModel.self) var viewModel
 
-		// swiftlint:disable:next force_unwrapping
 		private let githubURL = URL(string: "https://github.com/rrroyal/Harbour")!
 
 		var body: some View {

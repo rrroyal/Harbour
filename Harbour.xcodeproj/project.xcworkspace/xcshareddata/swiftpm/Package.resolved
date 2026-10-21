@@ -7,7 +7,7 @@
       "location" : "https://github.com/rrroyal/CommonsKit",
       "state" : {
         "branch" : "main",
-        "revision" : "e10eedb3bf2a8562fe46ae4a07a18370b82ecbb2"
+        "revision" : "fae56ad32a89e1856132982104e5586614b39cff"
       }
     },
     {
@@ -16,7 +16,7 @@
       "location" : "https://github.com/rrroyal/IndicatorsKit",
       "state" : {
         "branch" : "develop",
-        "revision" : "e2348d6ca204cfe5881ae32160c2c027b4554ffe"
+        "revision" : "d57f4b8e7c6db781f0ce06a374c9d3e1e7e1e610"
       }
     },
     {
@@ -42,8 +42,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/lukepistrol/SwiftLintPlugin",
       "state" : {
-        "revision" : "a3877065a7d72ee40e1fa64e13b9e33e846c667c",
-        "version" : "0.63.1"
+        "revision" : "b384a67cf45d9989aed5aab23e226cbc7bc2cd54",
+        "version" : "0.65.0"
       }
     },
     {

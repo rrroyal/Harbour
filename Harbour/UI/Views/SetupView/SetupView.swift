@@ -27,7 +27,6 @@ struct SetupView: View {
 
 	private let urlPlaceholder: String = "https://172.17.0.2"
 	private let tokenPlaceholder: String = "ptr_********************************************"
-	// swiftlint:disable:next force_unwrapping
 	private let howToLoginURL = URL(string: "https://harbour.shameful.xyz/docs/setup")!
 
 	var body: some View {
