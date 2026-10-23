@@ -207,6 +207,9 @@ private extension StacksView {
 			.keyboardShortcut(",", modifiers: .command)
 #endif
 		}
+#if os(iOS)
+		._matchedTransitionSource(id: SettingsView.id, in: namespace)
+#endif
 	}
 
 	struct BackgroundPlaceholder: View {

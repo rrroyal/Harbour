@@ -23,6 +23,7 @@ struct ContainersView: View {
 	@Environment(\.errorHandler) private var errorHandler
 	@State private var viewModel: ViewModel
 	@FocusState private var isFocused: Bool
+	@Namespace private var namespace
 
 	init(portainerStore: PortainerStore) {
 		_viewModel = State(initialValue: ViewModel(portainerStore: portainerStore))
@@ -184,6 +185,9 @@ private extension ContainersView {
 				.labelStyle(.titleAndIcon)
 				#endif
 		}
+		#if os(iOS)
+		._matchedTransitionSource(id: SettingsView.id, in: namespace)
+		#endif
 
 		/*
 		#if os(iOS)
