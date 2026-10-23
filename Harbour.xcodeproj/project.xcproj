@@ -16,7 +16,7 @@
       "kind": "remote",
       "repository": "https://github.com/rrroyal/IndicatorsKit",
       "version": {
-        "branch": "develop",
+        "branch": "main",
       },
     }, {
       "kind": "remote",

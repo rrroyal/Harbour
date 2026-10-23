@@ -15,8 +15,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/rrroyal/IndicatorsKit",
       "state" : {
-        "branch" : "develop",
-        "revision" : "d57f4b8e7c6db781f0ce06a374c9d3e1e7e1e610"
+        "branch" : "main",
+        "revision" : "065331d59fadfad73b3e43cce578825bb5953825"
       }
     },
     {
