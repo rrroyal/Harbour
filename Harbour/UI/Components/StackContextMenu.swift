@@ -71,7 +71,9 @@ struct StackContextMenu: View {
 					}
 					.keyboardShortcut("e", modifiers: [.command, .option])
 				}
+			}
 
+			Section {
 				item(isAvailable: isEditable) {
 					Button(role: .destructive) {
 						if let stack {
@@ -101,7 +103,7 @@ struct StackContextMenu: View {
 	}
 
 	/// Shows `content` disabled when unavailable in menus showing unavailable items, and hides it otherwise.
-	@ViewBuilder
+	@ViewBuilder @inline(always)
 	private func item(isAvailable: Bool, @ViewBuilder content: () -> some View) -> some View {
 		if isAvailable || showsUnavailableItems {
 			content()
