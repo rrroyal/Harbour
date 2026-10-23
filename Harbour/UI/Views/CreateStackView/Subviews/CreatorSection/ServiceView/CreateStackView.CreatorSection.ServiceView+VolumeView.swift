@@ -1,5 +1,5 @@
 //
-//  CreateStackCreatorView.ServiceView+VolumeView.swift
+//  CreateStackView.CreatorSection.ServiceView+VolumeView.swift
 //  Harbour
 //
 //  Created by royal on 14/06/2026.
@@ -8,12 +8,12 @@
 
 import SwiftUI
 
-extension CreateStackCreatorView.ServiceView {
+extension CreateStackView.CreatorSection.ServiceView {
 	struct VolumeView: View {
 		@Environment(\.dismiss) private var dismiss
 
-		var entry: CreateStackCreatorView.ViewModel.Service.Volume?
-		var onSave: (CreateStackCreatorView.ViewModel.Service.Volume) -> Void
+		var entry: CreateStackView.CreatorSection.ViewModel.Service.Volume?
+		var onSave: (CreateStackView.CreatorSection.ViewModel.Service.Volume) -> Void
 		var removeAction: () -> Void
 
 		@State private var source: String
@@ -21,8 +21,8 @@ extension CreateStackCreatorView.ServiceView {
 		@FocusState private var focusedField: Field?
 
 		init(
-			entry: CreateStackCreatorView.ViewModel.Service.Volume?,
-			onSave: @escaping (CreateStackCreatorView.ViewModel.Service.Volume) -> Void,
+			entry: CreateStackView.CreatorSection.ViewModel.Service.Volume?,
+			onSave: @escaping (CreateStackView.CreatorSection.ViewModel.Service.Volume) -> Void,
 			removeAction: @escaping () -> Void
 		) {
 			self.entry = entry
@@ -40,7 +40,7 @@ extension CreateStackCreatorView.ServiceView {
 						text: $source
 					)
 					.focused($focusedField, equals: .source)
-					.modifier(CreateStackCreatorView.TextFieldViewModifier())
+					.modifier(CreateStackView.CreatorSection.TextFieldViewModifier())
 					.submitLabel(.next)
 					.onSubmit {
 						focusedField = .target
@@ -57,7 +57,7 @@ extension CreateStackCreatorView.ServiceView {
 						text: $target
 					)
 					.focused($focusedField, equals: .target)
-					.modifier(CreateStackCreatorView.TextFieldViewModifier())
+					.modifier(CreateStackView.CreatorSection.TextFieldViewModifier())
 					.submitLabel(.done)
 					.onSubmit {
 						focusedField = nil
@@ -113,7 +113,7 @@ extension CreateStackCreatorView.ServiceView {
 
 // MARK: - Helpers
 
-private extension CreateStackCreatorView.ServiceView.VolumeView {
+private extension CreateStackView.CreatorSection.ServiceView.VolumeView {
 	var canSave: Bool {
 		!source.isReallyEmpty && !target.isReallyEmpty
 	}
@@ -121,7 +121,7 @@ private extension CreateStackCreatorView.ServiceView.VolumeView {
 
 // MARK: - Actions
 
-private extension CreateStackCreatorView.ServiceView.VolumeView {
+private extension CreateStackView.CreatorSection.ServiceView.VolumeView {
 	func saveEntry() {
 		guard canSave else { return}
 
@@ -132,7 +132,7 @@ private extension CreateStackCreatorView.ServiceView.VolumeView {
 			.trimmingCharacters(in: .whitespacesAndNewlines)
 			.replacingOccurrences(of: " ", with: "-")
 
-		let entry = CreateStackCreatorView.ViewModel.Service.Volume(
+		let entry = CreateStackView.CreatorSection.ViewModel.Service.Volume(
 			source: source,
 			target: target
 		)
@@ -144,7 +144,7 @@ private extension CreateStackCreatorView.ServiceView.VolumeView {
 
 // MARK: - Subtypes
 
-private extension CreateStackCreatorView.ServiceView.VolumeView {
+private extension CreateStackView.CreatorSection.ServiceView.VolumeView {
 	enum Field {
 		case source
 		case target

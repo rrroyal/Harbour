@@ -1,5 +1,5 @@
 //
-//  CreateStackCreatorView.swift
+//  CreateStackView+CreatorSection.swift
 //  Harbour
 //
 //  Created by royal on 14/06/2026.
@@ -9,22 +9,26 @@
 import CommonHaptics
 import SwiftUI
 
-/// Sections of ``CreateStackView`` for building the stack with the creator.
-struct CreateStackCreatorView: View {
-	@Environment(CreateStackCreatorView.ViewModel.self) private var viewModel
+// MARK: - CreateStackView+CreatorSection
 
-	var body: some View {
-		if viewModel.isStackFileLoaded {
-			ServicesSection()
-			EnvironmentSection()
-			NetworksSection()
+extension CreateStackView {
+	/// Sections of ``CreateStackView`` for building the stack with the creator.
+	struct CreatorSection: View {
+		@Environment(CreateStackView.CreatorSection.ViewModel.self) private var viewModel
+
+		var body: some View {
+			if viewModel.isStackFileLoaded {
+				ServicesSection()
+				EnvironmentSection()
+				NetworksSection()
+			}
 		}
 	}
 }
 
-// MARK: - CreateStackCreatorView+PresentationsViewModifier
+// MARK: - CreateStackView.CreatorSection+PresentationsViewModifier
 
-extension CreateStackCreatorView {
+extension CreateStackView.CreatorSection {
 	/// Sheets and alerts presented by the creator's sections.
 	struct PresentationsViewModifier: ViewModifier {
 		@Environment(\.dismiss) private var dismiss
@@ -123,9 +127,9 @@ extension CreateStackCreatorView {
 
 // MARK: - ServicesSection
 
-private extension CreateStackCreatorView {
+private extension CreateStackView.CreatorSection {
 	struct ServicesSection: View {
-		@Environment(CreateStackCreatorView.ViewModel.self) private var viewModel
+		@Environment(CreateStackView.CreatorSection.ViewModel.self) private var viewModel
 
 		var body: some View {
 			NormalizedSection {
@@ -167,7 +171,7 @@ private extension CreateStackCreatorView {
 					Label("CreateStackCreatorView.ServiceView.Title.Add", systemImage: SFSymbol.plus)
 						.fullWidth(alignment: .leading)
 				}
-				.modifier(CreateStackCreatorView.RequiredValueViewModifier(hasValue: !viewModel.services.isEmpty))
+				.modifier(CreateStackView.CreatorSection.RequiredValueViewModifier(hasValue: !viewModel.services.isEmpty))
 			} header: {
 				Text("CreateStackView.ComposeCreator.Services")
 			} footer: {
@@ -180,9 +184,9 @@ private extension CreateStackCreatorView {
 
 // MARK: - EnvironmentSection
 
-private extension CreateStackCreatorView {
+private extension CreateStackView.CreatorSection {
 	struct EnvironmentSection: View {
-		@Environment(CreateStackCreatorView.ViewModel.self) private var viewModel
+		@Environment(CreateStackView.CreatorSection.ViewModel.self) private var viewModel
 
 		var body: some View {
 			let environmentSorted = viewModel.stackEnvironment.sorted()
@@ -247,9 +251,9 @@ private extension CreateStackCreatorView {
 
 // MARK: - NetworksSection
 
-private extension CreateStackCreatorView {
+private extension CreateStackView.CreatorSection {
 	struct NetworksSection: View {
-		@Environment(CreateStackCreatorView.ViewModel.self) private var viewModel
+		@Environment(CreateStackView.CreatorSection.ViewModel.self) private var viewModel
 
 		var body: some View {
 			NormalizedSection {
@@ -308,7 +312,7 @@ private extension CreateStackCreatorView {
 	let portainerStore = PortainerStore(preferences: preferences)
 
 	Form {
-		CreateStackCreatorView()
+		CreateStackView.CreatorSection()
 	}
-	.environment(CreateStackCreatorView.ViewModel(portainerStore: portainerStore))
+	.environment(CreateStackView.CreatorSection.ViewModel(portainerStore: portainerStore))
 }

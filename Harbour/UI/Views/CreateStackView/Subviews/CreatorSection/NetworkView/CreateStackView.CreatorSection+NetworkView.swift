@@ -1,5 +1,5 @@
 //
-//  CreateStackCreatorView+NetworkView.swift
+//  CreateStackView.CreatorSection+NetworkView.swift
 //  Harbour
 //
 //  Created by royal on 14/06/2026.
@@ -8,10 +8,10 @@
 
 import SwiftUI
 
-extension CreateStackCreatorView {
+extension CreateStackView.CreatorSection {
 	struct NetworkView: View {
 		@Environment(\.dismiss) private var dismiss
-		@Environment(CreateStackCreatorView.ViewModel.self) private var viewModel
+		@Environment(CreateStackView.CreatorSection.ViewModel.self) private var viewModel
 
 		var network: ViewModel.Network?
 		var onDidSave: ((ViewModel.Network) -> Void)?
@@ -91,7 +91,7 @@ extension CreateStackCreatorView {
 
 // MARK: - Helpers
 
-private extension CreateStackCreatorView.NetworkView {
+private extension CreateStackView.CreatorSection.NetworkView {
 	var isNameTaken: Bool {
 		viewModel.isNetworkNameTaken(name, excluding: network?.id)
 	}
@@ -103,11 +103,11 @@ private extension CreateStackCreatorView.NetworkView {
 
 // MARK: - Actions
 
-private extension CreateStackCreatorView.NetworkView {
+private extension CreateStackView.CreatorSection.NetworkView {
 	func saveNetwork() {
 		guard canSave else { return }
 
-		let entry = CreateStackCreatorView.ViewModel.Network(
+		let entry = CreateStackView.CreatorSection.ViewModel.Network(
 			name: name
 				.trimmingCharacters(in: .whitespacesAndNewlines)
 				.replacingOccurrences(of: " ", with: "-"),
@@ -122,7 +122,7 @@ private extension CreateStackCreatorView.NetworkView {
 
 // MARK: - Subtypes
 
-private extension CreateStackCreatorView.NetworkView {
+private extension CreateStackView.CreatorSection.NetworkView {
 	enum Field {
 		case name
 	}
@@ -130,7 +130,7 @@ private extension CreateStackCreatorView.NetworkView {
 
 // MARK: - Subviews
 
-private extension CreateStackCreatorView.NetworkView {
+private extension CreateStackView.CreatorSection.NetworkView {
 	struct NameSection: View {
 		@Binding var name: String
 		let isNameTaken: Bool
@@ -144,7 +144,7 @@ private extension CreateStackCreatorView.NetworkView {
 					text: $name.replacing(" ", with: "-")
 				)
 				.focused($focusedField, equals: .name)
-				.modifier(CreateStackCreatorView.TextFieldViewModifier())
+				.modifier(CreateStackView.CreatorSection.TextFieldViewModifier())
 				.submitLabel(.done)
 				.onSubmit {
 					focusedField = nil
@@ -180,17 +180,17 @@ private extension CreateStackCreatorView.NetworkView {
 	let preferences = Preferences()
 	let portainerStore = PortainerStore(preferences: preferences)
 	NavigationStack {
-		CreateStackCreatorView.NetworkView(network: nil)
+		CreateStackView.CreatorSection.NetworkView(network: nil)
 	}
-	.environment(CreateStackCreatorView.ViewModel(portainerStore: portainerStore))
+	.environment(CreateStackView.CreatorSection.ViewModel(portainerStore: portainerStore))
 }
 
 #Preview("Edit Network") {
 	let preferences = Preferences()
 	let portainerStore = PortainerStore(preferences: preferences)
-	let network = CreateStackCreatorView.ViewModel.Network(name: "my-network", external: true)
+	let network = CreateStackView.CreatorSection.ViewModel.Network(name: "my-network", external: true)
 	NavigationStack {
-		CreateStackCreatorView.NetworkView(network: network)
+		CreateStackView.CreatorSection.NetworkView(network: network)
 	}
-	.environment(CreateStackCreatorView.ViewModel(portainerStore: portainerStore))
+	.environment(CreateStackView.CreatorSection.ViewModel(portainerStore: portainerStore))
 }

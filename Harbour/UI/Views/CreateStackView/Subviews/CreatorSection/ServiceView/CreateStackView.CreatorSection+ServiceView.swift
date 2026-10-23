@@ -1,5 +1,5 @@
 //
-//  CreateStackCreatorView+ServiceView.swift
+//  CreateStackView.CreatorSection+ServiceView.swift
 //  Harbour
 //
 //  Created by royal on 14/06/2026.
@@ -8,9 +8,9 @@
 
 import SwiftUI
 
-extension CreateStackCreatorView {
+extension CreateStackView.CreatorSection {
 	struct ServiceView: View {
-		@Environment(CreateStackCreatorView.ViewModel.self) private var viewModel
+		@Environment(CreateStackView.CreatorSection.ViewModel.self) private var viewModel
 		@Environment(\.dismiss) private var dismiss
 
 		var service: ViewModel.Service?
@@ -149,7 +149,7 @@ extension CreateStackCreatorView {
 
 // MARK: - Helpers
 
-private extension CreateStackCreatorView.ServiceView {
+private extension CreateStackView.CreatorSection.ServiceView {
 	var isServiceNameTaken: Bool {
 		viewModel.isServiceNameTaken(editedService.serviceName, excluding: service?.id)
 	}
@@ -161,7 +161,7 @@ private extension CreateStackCreatorView.ServiceView {
 
 // MARK: - Actions
 
-private extension CreateStackCreatorView.ServiceView {
+private extension CreateStackView.CreatorSection.ServiceView {
 	func saveService() {
 		guard canSave else { return }
 
@@ -179,7 +179,7 @@ private extension CreateStackCreatorView.ServiceView {
 
 // MARK: - Types
 
-extension CreateStackCreatorView.ServiceView {
+extension CreateStackView.CreatorSection.ServiceView {
 	enum Field {
 		case serviceName
 		case containerName
@@ -189,7 +189,7 @@ extension CreateStackCreatorView.ServiceView {
 
 // MARK: - Subviews
 
-private extension CreateStackCreatorView.ServiceView {
+private extension CreateStackView.CreatorSection.ServiceView {
 	@ViewBuilder
 	func sheetContent(for sheet: Sheet) -> some View {
 		Group {
@@ -221,7 +221,7 @@ private extension CreateStackCreatorView.ServiceView {
 				}
 			}
 		}
-		.modifier(CreateStackCreatorView.StyledSheetViewModifier())
+		.modifier(CreateStackView.CreatorSection.StyledSheetViewModifier())
 	}
 }
 
@@ -231,15 +231,15 @@ private extension CreateStackCreatorView.ServiceView {
 	let preferences = Preferences()
 	let portainerStore = PortainerStore(preferences: preferences)
 	NavigationStack {
-		CreateStackCreatorView.ServiceView(service: nil)
+		CreateStackView.CreatorSection.ServiceView(service: nil)
 	}
-	.environment(CreateStackCreatorView.ViewModel(portainerStore: portainerStore))
+	.environment(CreateStackView.CreatorSection.ViewModel(portainerStore: portainerStore))
 }
 
 #Preview("Edit Service") {
 	let preferences = Preferences()
 	let portainerStore = PortainerStore(preferences: preferences)
-	let service = CreateStackCreatorView.ViewModel.Service(
+	let service = CreateStackView.CreatorSection.ViewModel.Service(
 		serviceName: "nginx",
 		image: "nginx:latest",
 		environment: [
@@ -262,7 +262,7 @@ private extension CreateStackCreatorView.ServiceView {
 	)
 
 	NavigationStack {
-		CreateStackCreatorView.ServiceView(service: service)
+		CreateStackView.CreatorSection.ServiceView(service: service)
 	}
-	.environment(CreateStackCreatorView.ViewModel(portainerStore: portainerStore))
+	.environment(CreateStackView.CreatorSection.ViewModel(portainerStore: portainerStore))
 }

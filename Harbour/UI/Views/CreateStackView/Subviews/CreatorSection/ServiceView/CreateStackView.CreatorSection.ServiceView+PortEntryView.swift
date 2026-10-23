@@ -1,5 +1,5 @@
 //
-//  CreateStackCreatorView.ServiceView+PortEntryView.swift
+//  CreateStackView.CreatorSection.ServiceView+PortEntryView.swift
 //  Harbour
 //
 //  Created by royal on 14/06/2026.
@@ -8,24 +8,24 @@
 
 import SwiftUI
 
-extension CreateStackCreatorView.ServiceView {
+extension CreateStackView.CreatorSection.ServiceView {
 	struct PortEntryView: View {
 		@Environment(\.dismiss) private var dismiss
 
-		var entry: CreateStackCreatorView.ViewModel.Service.PortEntry?
-		var onSave: (CreateStackCreatorView.ViewModel.Service.PortEntry) -> Void
+		var entry: CreateStackView.CreatorSection.ViewModel.Service.PortEntry?
+		var onSave: (CreateStackView.CreatorSection.ViewModel.Service.PortEntry) -> Void
 		var removeAction: () -> Void
 
 		@State private var hostPort: UInt16?
 		@State private var containerPort: UInt16?
-		@State private var proto: CreateStackCreatorView.ViewModel.Service.PortEntry.Proto
+		@State private var proto: CreateStackView.CreatorSection.ViewModel.Service.PortEntry.Proto
 		@FocusState private var focusedField: Field?
 
 		private let numberFormatter = NumberFormatter()
 
 		init(
-			entry: CreateStackCreatorView.ViewModel.Service.PortEntry?,
-			onSave: @escaping (CreateStackCreatorView.ViewModel.Service.PortEntry) -> Void,
+			entry: CreateStackView.CreatorSection.ViewModel.Service.PortEntry?,
+			onSave: @escaping (CreateStackView.CreatorSection.ViewModel.Service.PortEntry) -> Void,
 			removeAction: @escaping () -> Void
 		) {
 			self.entry = entry
@@ -45,7 +45,7 @@ extension CreateStackCreatorView.ServiceView {
 						formatter: numberFormatter
 					)
 					.focused($focusedField, equals: .hostPort)
-					.modifier(CreateStackCreatorView.TextFieldViewModifier())
+					.modifier(CreateStackView.CreatorSection.TextFieldViewModifier())
 					#if os(iOS)
 					.keyboardType(.numberPad)
 					.submitLabel(.next)
@@ -66,7 +66,7 @@ extension CreateStackCreatorView.ServiceView {
 						formatter: numberFormatter
 					)
 					.focused($focusedField, equals: .containerPort)
-					.modifier(CreateStackCreatorView.TextFieldViewModifier())
+					.modifier(CreateStackView.CreatorSection.TextFieldViewModifier())
 					#if os(iOS)
 					.keyboardType(.numberPad)
 					.submitLabel(.done)
@@ -83,7 +83,7 @@ extension CreateStackCreatorView.ServiceView {
 			.scrollDismissesKeyboard(.interactively)
 			.safeAreaInset(edge: .top) {
 				Picker("CreateStackCreatorView.ServiceView.PortEntryView.Protocol", selection: $proto) {
-					ForEach(CreateStackCreatorView.ViewModel.Service.PortEntry.Proto.allCases, id: \.self) { p in
+					ForEach(CreateStackView.CreatorSection.ViewModel.Service.PortEntry.Proto.allCases, id: \.self) { p in
 						Text(p.rawValue.uppercased())
 							.tag(p)
 					}
@@ -134,7 +134,7 @@ extension CreateStackCreatorView.ServiceView {
 
 // MARK: - Helpers
 
-private extension CreateStackCreatorView.ServiceView.PortEntryView {
+private extension CreateStackView.CreatorSection.ServiceView.PortEntryView {
 	var canSave: Bool {
 		hostPort ?? 0 > 0 && containerPort ?? 0 > 0
 	}
@@ -142,11 +142,11 @@ private extension CreateStackCreatorView.ServiceView.PortEntryView {
 
 // MARK: - Actions
 
-private extension CreateStackCreatorView.ServiceView.PortEntryView {
+private extension CreateStackView.CreatorSection.ServiceView.PortEntryView {
 	func saveEntry() {
 		guard canSave, let hostPort, let containerPort else { return }
 
-		let entry = CreateStackCreatorView.ViewModel.Service.PortEntry(
+		let entry = CreateStackView.CreatorSection.ViewModel.Service.PortEntry(
 			hostPort: hostPort,
 			containerPort: containerPort,
 			proto: proto
@@ -159,7 +159,7 @@ private extension CreateStackCreatorView.ServiceView.PortEntryView {
 
 // MARK: - Subtypes
 
-private extension CreateStackCreatorView.ServiceView.PortEntryView {
+private extension CreateStackView.CreatorSection.ServiceView.PortEntryView {
 	enum Field {
 		case hostPort
 		case containerPort
@@ -169,7 +169,7 @@ private extension CreateStackCreatorView.ServiceView.PortEntryView {
 // MARK: - Previews
 
 #Preview("Create") {
-	CreateStackCreatorView.ServiceView.PortEntryView(
+	CreateStackView.CreatorSection.ServiceView.PortEntryView(
 		entry: nil,
 		onSave: { _ in },
 		removeAction: { }
@@ -177,7 +177,7 @@ private extension CreateStackCreatorView.ServiceView.PortEntryView {
 }
 
 #Preview("Edit") {
-	CreateStackCreatorView.ServiceView.PortEntryView(
+	CreateStackView.CreatorSection.ServiceView.PortEntryView(
 		entry: .init(hostPort: 8080, containerPort: 80, proto: .tcp),
 		onSave: { _ in },
 		removeAction: { }

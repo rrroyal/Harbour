@@ -1,5 +1,5 @@
 //
-//  CreateStackCreatorView+ViewModifiers.swift
+//  CreateStackView.CreatorSection+ViewModifiers.swift
 //  Harbour
 //
 //  Created by royal on 15/06/2026.
@@ -8,7 +8,7 @@
 
 import SwiftUI
 
-extension CreateStackCreatorView {
+extension CreateStackView.CreatorSection {
 	struct StyledSheetViewModifier: ViewModifier {
 		let presentationDetents: Set<PresentationDetent>
 
@@ -28,7 +28,7 @@ extension CreateStackCreatorView {
 	}
 }
 
-extension CreateStackCreatorView {
+extension CreateStackView.CreatorSection {
 	struct TextFieldViewModifier: ViewModifier {
 		func body(content: Content) -> some View {
 			content
@@ -42,7 +42,7 @@ extension CreateStackCreatorView {
 	}
 }
 
-extension CreateStackCreatorView {
+extension CreateStackView.CreatorSection {
 	struct RequiredValueViewModifier: ViewModifier {
 		let hasValue: Bool
 

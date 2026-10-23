@@ -1,5 +1,5 @@
 //
-//  CreateStackManualView+ViewModel.swift
+//  CreateStackView.ManualSection+ViewModel.swift
 //  Harbour
 //
 //  Created by royal on 14/04/2024.
@@ -11,9 +11,9 @@ import Foundation
 import OSLog
 import PortainerKit
 
-// MARK: - CreateStackManualView+ViewModel
+// MARK: - CreateStackView.ManualSection+ViewModel
 
-extension CreateStackManualView {
+extension CreateStackView.ManualSection {
 	@Observable @MainActor
 	final class ViewModel {
 		private let portainerStore: PortainerStore
@@ -21,7 +21,7 @@ extension CreateStackManualView {
 		private(set) var fetchStackFileTask: Task<Void, Swift.Error>?
 		private(set) var fetchStackFileError: Swift.Error?
 
-		let logger = Logger(.view(CreateStackManualView.self))
+		let logger = Logger(.view(CreateStackView.ManualSection.self))
 
 		var isFileImportSheetPresented = false
 		var isTextEditorSheetPresented = false
@@ -178,9 +178,9 @@ extension CreateStackManualView {
 	}
 }
 
-// MARK: - CreateStackManualView.ViewModel+Snapshot
+// MARK: - CreateStackView.ManualSection.ViewModel+Snapshot
 
-private extension CreateStackManualView.ViewModel {
+private extension CreateStackView.ManualSection.ViewModel {
 	struct Snapshot: Equatable {
 		var stackName: String
 		var stackFileContent: String?
@@ -188,9 +188,9 @@ private extension CreateStackManualView.ViewModel {
 	}
 }
 
-// MARK: - CreateStackManualView.ViewModel+Error
+// MARK: - CreateStackView.ManualSection.ViewModel+Error
 
-extension CreateStackManualView.ViewModel {
+extension CreateStackView.ManualSection.ViewModel {
 	enum Error: LocalizedError {
 		case unableToAccessFile
 		case unableToReadFile

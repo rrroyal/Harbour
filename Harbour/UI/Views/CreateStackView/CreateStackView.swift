@@ -19,8 +19,8 @@ struct CreateStackView: View {
 	@Environment(AppState.self) private var appState
 	@Environment(\.dismiss) private var dismiss
 	@State private var mode: Mode
-	@State private var creatorViewModel: CreateStackCreatorView.ViewModel
-	@State private var manualViewModel: CreateStackManualView.ViewModel
+	@State private var creatorViewModel: CreatorSection.ViewModel
+	@State private var manualViewModel: ManualSection.ViewModel
 	@State private var isSubmitting = false
 	@State private var submitError: Error?
 	private let actionID: ActionQueue.Action.ID?
@@ -34,8 +34,8 @@ struct CreateStackView: View {
 		actionID: ActionQueue.Action.ID? = nil,
 		failure: ActionQueue.Failure? = nil
 	) {
-		let creatorViewModel = CreateStackCreatorView.ViewModel(portainerStore: portainerStore)
-		let manualViewModel = CreateStackManualView.ViewModel(portainerStore: portainerStore)
+		let creatorViewModel = CreatorSection.ViewModel(portainerStore: portainerStore)
+		let manualViewModel = ManualSection.ViewModel(portainerStore: portainerStore)
 		var mode = mode
 
 		switch draft {
@@ -72,19 +72,19 @@ struct CreateStackView: View {
 
 			switch mode {
 			case .creator:
-				CreateStackCreatorView()
+				CreatorSection()
 			case .manual:
-				CreateStackManualView()
+				ManualSection()
 			}
 		}
 		.formStyle(.grouped)
 		.scrollDismissesKeyboard(.interactively)
-		.modifier(CreateStackCreatorView.PresentationsViewModifier(
+		.modifier(CreatorSection.PresentationsViewModifier(
 			viewModel: creatorViewModel,
 			submitAction: { submitStack(pullImage: $0) },
 			editStackFileAction: { switchMode(to: .manual) }
 		))
-		.modifier(CreateStackManualView.PresentationsViewModifier(viewModel: manualViewModel))
+		.modifier(ManualSection.PresentationsViewModifier(viewModel: manualViewModel))
 		.toolbar {
 			ToolbarItem(placement: .primaryAction) {
 				CreateButton(
@@ -260,8 +260,8 @@ private extension CreateStackView {
 					"CreateStackView.Name",
 					text: $name.replacing(" ", with: "-")
 				)
-				.modifier(CreateStackCreatorView.TextFieldViewModifier())
-				.modifier(CreateStackCreatorView.RequiredValueViewModifier(hasValue: !name.isReallyEmpty))
+				.modifier(CreatorSection.TextFieldViewModifier())
+				.modifier(CreatorSection.RequiredValueViewModifier(hasValue: !name.isReallyEmpty))
 				.submitLabel(.done)
 				.disabled(!isEditable)
 				.foregroundStyle(isEditable ? .primary : .secondary)

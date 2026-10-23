@@ -1,5 +1,5 @@
 //
-//  CreateStackCreatorView.ServiceView+Sheets.swift
+//  CreateStackView.CreatorSection.ServiceView+Sheets.swift
 //  Harbour
 //
 //  Created by royal on 14/06/2026.
@@ -9,13 +9,13 @@
 import Foundation
 import SwiftUI
 
-extension CreateStackCreatorView.ServiceView {
+extension CreateStackView.CreatorSection.ServiceView {
 	enum Sheet: Identifiable {
 		case editEnvironment(KeyValueEntry?)
 		case editLabel(KeyValueEntry?)
-		case editVolume(CreateStackCreatorView.ViewModel.Service.Volume?)
-		case editPort(CreateStackCreatorView.ViewModel.Service.PortEntry?)
-		case editNetwork(CreateStackCreatorView.ViewModel.Network?)
+		case editVolume(CreateStackView.CreatorSection.ViewModel.Service.Volume?)
+		case editPort(CreateStackView.CreatorSection.ViewModel.Service.PortEntry?)
+		case editNetwork(CreateStackView.CreatorSection.ViewModel.Network?)
 
 		var id: String {
 			switch self {
@@ -31,7 +31,7 @@ extension CreateStackCreatorView.ServiceView {
 
 // MARK: - EditEnvironmentSheetContentView
 
-extension CreateStackCreatorView.ServiceView {
+extension CreateStackView.CreatorSection.ServiceView {
 	struct EditEnvironmentSheetContentView: View {
 		var entry: KeyValueEntry?
 		@Binding var environment: [KeyValueEntry]
@@ -68,7 +68,7 @@ extension CreateStackCreatorView.ServiceView {
 
 // MARK: - EditLabelSheetContentView
 
-extension CreateStackCreatorView.ServiceView {
+extension CreateStackView.CreatorSection.ServiceView {
 	struct EditLabelSheetContentView: View {
 		var entry: KeyValueEntry?
 		@Binding var labels: [KeyValueEntry]
@@ -103,16 +103,16 @@ extension CreateStackCreatorView.ServiceView {
 
 // MARK: - EditVolumeSheetContentView
 
-extension CreateStackCreatorView.ServiceView {
+extension CreateStackView.CreatorSection.ServiceView {
 	struct EditVolumeSheetContentView: View {
-		typealias Volume = CreateStackCreatorView.ViewModel.Service.Volume
+		typealias Volume = CreateStackView.CreatorSection.ViewModel.Service.Volume
 
 		var volume: Volume?
 		@Binding var volumes: [Volume]
 
 		var body: some View {
 			NavigationStack {
-				CreateStackCreatorView.ServiceView.VolumeView(entry: volume) { newVolume in
+				CreateStackView.CreatorSection.ServiceView.VolumeView(entry: volume) { newVolume in
 					if let volume, let index = volumes.firstIndex(of: volume) {
 						volumes[index] = newVolume
 					} else {
@@ -135,16 +135,16 @@ extension CreateStackCreatorView.ServiceView {
 
 // MARK: - EditPortSheetContentView
 
-extension CreateStackCreatorView.ServiceView {
+extension CreateStackView.CreatorSection.ServiceView {
 	struct EditPortSheetContentView: View {
-		typealias PortEntry = CreateStackCreatorView.ViewModel.Service.PortEntry
+		typealias PortEntry = CreateStackView.CreatorSection.ViewModel.Service.PortEntry
 
 		var port: PortEntry?
 		@Binding var ports: [PortEntry]
 
 		var body: some View {
 			NavigationStack {
-				CreateStackCreatorView.ServiceView.PortEntryView(entry: port) { newPort in
+				CreateStackView.CreatorSection.ServiceView.PortEntryView(entry: port) { newPort in
 					if let port, let index = ports.firstIndex(of: port) {
 						ports[index] = newPort
 					} else {
@@ -167,16 +167,16 @@ extension CreateStackCreatorView.ServiceView {
 
 // MARK: - EditNetworkSheetContentView
 
-extension CreateStackCreatorView.ServiceView {
+extension CreateStackView.CreatorSection.ServiceView {
 	struct EditNetworkSheetContentView: View {
-		typealias Network = CreateStackCreatorView.ViewModel.Network
+		typealias Network = CreateStackView.CreatorSection.ViewModel.Network
 
 		var network: Network?
 		let onDidSave: ((Network) -> Void)?
 
 		var body: some View {
 			NavigationStack {
-				CreateStackCreatorView.NetworkView(network: network, onDidSave: onDidSave)
+				CreateStackView.CreatorSection.NetworkView(network: network, onDidSave: onDidSave)
 				#if os(iOS)
 				.navigationBarTitleDisplayMode(.inline)
 				#endif

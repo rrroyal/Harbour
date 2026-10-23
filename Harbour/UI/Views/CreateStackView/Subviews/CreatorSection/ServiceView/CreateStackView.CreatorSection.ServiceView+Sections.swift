@@ -1,5 +1,5 @@
 //
-//  CreateStackCreatorView.ServiceView+Sections.swift
+//  CreateStackView.CreatorSection.ServiceView+Sections.swift
 //  Harbour
 //
 //  Created by royal on 15/06/2026.
@@ -8,13 +8,13 @@
 
 import SwiftUI
 
-extension CreateStackCreatorView.ServiceView {
+extension CreateStackView.CreatorSection.ServiceView {
 	// MARK: - GeneralSection
 
 	struct GeneralSection: View {
-		@Binding var service: CreateStackCreatorView.ViewModel.Service
+		@Binding var service: CreateStackView.CreatorSection.ViewModel.Service
 		var isServiceNameTaken: Bool
-		@FocusState.Binding var focusedField: CreateStackCreatorView.ServiceView.Field?
+		@FocusState.Binding var focusedField: CreateStackView.CreatorSection.ServiceView.Field?
 
 		var body: some View {
 			Group {
@@ -24,8 +24,8 @@ extension CreateStackCreatorView.ServiceView {
 						text: $service.serviceName.replacing(" ", with: "-")
 					)
 					.focused($focusedField, equals: .serviceName)
-					.modifier(CreateStackCreatorView.TextFieldViewModifier())
-					.modifier(CreateStackCreatorView.RequiredValueViewModifier(hasValue: !service.serviceName.isReallyEmpty))
+					.modifier(CreateStackView.CreatorSection.TextFieldViewModifier())
+					.modifier(CreateStackView.CreatorSection.RequiredValueViewModifier(hasValue: !service.serviceName.isReallyEmpty))
 					.submitLabel(.next)
 					.onSubmit {
 						focusedField = .image
@@ -45,8 +45,8 @@ extension CreateStackCreatorView.ServiceView {
 						text: $service.image.replacing(" ", with: "-")
 					)
 					.focused($focusedField, equals: .image)
-					.modifier(CreateStackCreatorView.TextFieldViewModifier())
-					.modifier(CreateStackCreatorView.RequiredValueViewModifier(hasValue: !service.image.isReallyEmpty))
+					.modifier(CreateStackView.CreatorSection.TextFieldViewModifier())
+					.modifier(CreateStackView.CreatorSection.RequiredValueViewModifier(hasValue: !service.image.isReallyEmpty))
 					.submitLabel(.next)
 					.onSubmit {
 						focusedField = .containerName
@@ -61,7 +61,7 @@ extension CreateStackCreatorView.ServiceView {
 						text: $service.containerName.unwrapping(default: "")
 					)
 					.focused($focusedField, equals: .containerName)
-					.modifier(CreateStackCreatorView.TextFieldViewModifier())
+					.modifier(CreateStackView.CreatorSection.TextFieldViewModifier())
 					.submitLabel(.done)
 					.onSubmit {
 						focusedField = nil
@@ -72,29 +72,29 @@ extension CreateStackCreatorView.ServiceView {
 
 				NormalizedSection {
 					Picker(selection: $service.networkMode) {
-						ForEach(CreateStackCreatorView.ViewModel.Service.NetworkMode.allCases) { mode in
+						ForEach(CreateStackView.CreatorSection.ViewModel.Service.NetworkMode.allCases) { mode in
 							Label(mode.title, systemImage: mode.symbolName)
-								.tag(mode as CreateStackCreatorView.ViewModel.Service.NetworkMode?)
+								.tag(mode as CreateStackView.CreatorSection.ViewModel.Service.NetworkMode?)
 						}
 
 						Divider()
 
 						Text("Generic.Unspecified")
-							.tag(nil as CreateStackCreatorView.ViewModel.Service.NetworkMode?)
+							.tag(nil as CreateStackView.CreatorSection.ViewModel.Service.NetworkMode?)
 					} label: {
 						Text("CreateStackCreatorView.ServiceView.GeneralSection.Options.NetworkMode")
 					}
 
 					Picker(selection: $service.restartPolicy) {
-						ForEach(CreateStackCreatorView.ViewModel.Service.RestartPolicy.allCases) { policy in
+						ForEach(CreateStackView.CreatorSection.ViewModel.Service.RestartPolicy.allCases) { policy in
 							Label(policy.title, systemImage: policy.symbolName)
-								.tag(policy as CreateStackCreatorView.ViewModel.Service.RestartPolicy?)
+								.tag(policy as CreateStackView.CreatorSection.ViewModel.Service.RestartPolicy?)
 						}
 
 						Divider()
 
 						Text("Generic.Unspecified")
-							.tag(nil as CreateStackCreatorView.ViewModel.Service.RestartPolicy?)
+							.tag(nil as CreateStackView.CreatorSection.ViewModel.Service.RestartPolicy?)
 					} label: {
 						Text("CreateStackCreatorView.ServiceView.GeneralSection.Options.Restart")
 					}
@@ -151,10 +151,10 @@ extension CreateStackCreatorView.ServiceView {
 	// MARK: - VolumesSection
 
 	struct VolumesSection: View {
-		@Binding var volumes: [CreateStackCreatorView.ViewModel.Service.Volume]
+		@Binding var volumes: [CreateStackView.CreatorSection.ViewModel.Service.Volume]
 		var onAdd: () -> Void
-		var onEdit: (CreateStackCreatorView.ViewModel.Service.Volume) -> Void
-		var onRemove: (CreateStackCreatorView.ViewModel.Service.Volume) -> Void
+		var onEdit: (CreateStackView.CreatorSection.ViewModel.Service.Volume) -> Void
+		var onRemove: (CreateStackView.CreatorSection.ViewModel.Service.Volume) -> Void
 
 		var body: some View {
 			NormalizedSection {
@@ -198,10 +198,10 @@ extension CreateStackCreatorView.ServiceView {
 	// MARK: - PortsSection
 
 	struct PortsSection: View {
-		@Binding var ports: [CreateStackCreatorView.ViewModel.Service.PortEntry]
+		@Binding var ports: [CreateStackView.CreatorSection.ViewModel.Service.PortEntry]
 		var onAdd: () -> Void
-		var onEdit: (CreateStackCreatorView.ViewModel.Service.PortEntry) -> Void
-		var onRemove: (CreateStackCreatorView.ViewModel.Service.PortEntry) -> Void
+		var onEdit: (CreateStackView.CreatorSection.ViewModel.Service.PortEntry) -> Void
+		var onRemove: (CreateStackView.CreatorSection.ViewModel.Service.PortEntry) -> Void
 
 		var body: some View {
 			NormalizedSection {
@@ -247,11 +247,11 @@ extension CreateStackCreatorView.ServiceView {
 	// MARK: - NetworksSection
 
 	struct NetworksSection: View {
-		@Binding var selectedNetworkIDs: Set<CreateStackCreatorView.ViewModel.Network.ID>
-		var availableNetworks: [CreateStackCreatorView.ViewModel.Network]
+		@Binding var selectedNetworkIDs: Set<CreateStackView.CreatorSection.ViewModel.Network.ID>
+		var availableNetworks: [CreateStackView.CreatorSection.ViewModel.Network]
 		var onAdd: () -> Void
-		var onEdit: (CreateStackCreatorView.ViewModel.Network) -> Void
-		var onRemove: (CreateStackCreatorView.ViewModel.Network) -> Void
+		var onEdit: (CreateStackView.CreatorSection.ViewModel.Network) -> Void
+		var onRemove: (CreateStackView.CreatorSection.ViewModel.Network) -> Void
 
 		var body: some View {
 			NormalizedSection {
@@ -309,9 +309,9 @@ extension CreateStackCreatorView.ServiceView {
 	}
 }
 
-// MARK: - CreateStackCreatorView.ViewModel.Service.NetworkMode+title
+// MARK: - CreateStackView.CreatorSection.ViewModel.Service.NetworkMode+title
 
-extension CreateStackCreatorView.ViewModel.Service.NetworkMode {
+extension CreateStackView.CreatorSection.ViewModel.Service.NetworkMode {
 	var title: LocalizedStringKey {
 		switch self {
 		case .bridge:
@@ -335,9 +335,9 @@ extension CreateStackCreatorView.ViewModel.Service.NetworkMode {
 	}
 }
 
-// MARK: - CreateStackCreatorView.ViewModel.Service.RestartPolicy+title
+// MARK: - CreateStackView.CreatorSection.ViewModel.Service.RestartPolicy+title
 
-extension CreateStackCreatorView.ViewModel.Service.RestartPolicy {
+extension CreateStackView.CreatorSection.ViewModel.Service.RestartPolicy {
 	var title: LocalizedStringKey {
 		switch self {
 		case .always:

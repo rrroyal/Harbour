@@ -1,5 +1,5 @@
 //
-//  CreateStackCreatorView+ViewModel.swift
+//  CreateStackView.CreatorSection+ViewModel.swift
 //  Harbour
 //
 //  Created by royal on 14/06/2026.
@@ -9,9 +9,9 @@
 import Foundation
 import PortainerKit
 
-// MARK: - CreateStackCreatorView+ViewModel
+// MARK: - CreateStackView.CreatorSection+ViewModel
 
-extension CreateStackCreatorView {
+extension CreateStackView.CreatorSection {
 	@Observable @MainActor
 	final class ViewModel {
 		private let portainerStore: PortainerStore
@@ -261,9 +261,9 @@ extension CreateStackCreatorView {
 	}
 }
 
-// MARK: - CreateStackCreatorView.ViewModel+Snapshot
+// MARK: - CreateStackView.CreatorSection.ViewModel+Snapshot
 
-private extension CreateStackCreatorView.ViewModel {
+private extension CreateStackView.CreatorSection.ViewModel {
 	struct Snapshot: Equatable {
 		var stackName: String
 		var stackEnvironment: [KeyValueEntry]

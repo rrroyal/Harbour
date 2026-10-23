@@ -1,5 +1,5 @@
 //
-//  CreateStackManualView+StackFileSection.swift
+//  CreateStackView.ManualSection+StackFileSection.swift
 //  Harbour
 //
 //  Created by royal on 15/04/2024.
@@ -10,9 +10,9 @@ import CommonHaptics
 import SwiftUI
 import UniformTypeIdentifiers
 
-extension CreateStackManualView {
+extension CreateStackView.ManualSection {
 	struct StackFileSection: View {
-		@Environment(CreateStackManualView.ViewModel.self) private var viewModel
+		@Environment(CreateStackView.ManualSection.ViewModel.self) private var viewModel
 		@Environment(\.errorHandler) private var errorHandler
 		var allowedContentTypes: [UTType]
 
@@ -55,7 +55,7 @@ extension CreateStackManualView {
 
 // MARK: - Actions
 
-private extension CreateStackManualView.StackFileSection {
+private extension CreateStackView.ManualSection.StackFileSection {
 	func onItemsDrop(_ items: [NSItemProvider]) -> Bool {
 		let item = items.first { $0.hasItemConformingToTypeIdentifier(UTType.yaml.identifier) }
 		guard let item else { return false }
@@ -68,7 +68,7 @@ private extension CreateStackManualView.StackFileSection {
 				}
 
 				guard let url else {
-					throw CreateStackManualView.ViewModel.Error.unableToAccessFile
+					throw CreateStackView.ManualSection.ViewModel.Error.unableToAccessFile
 				}
 
 				#if os(iOS)
@@ -76,7 +76,7 @@ private extension CreateStackManualView.StackFileSection {
 				#elseif os(macOS)
 				let securityScopedResource = false
 				#endif
-				return try CreateStackManualView.ViewModel.readStackFile(at: url, securityScopedResource: securityScopedResource)
+				return try CreateStackView.ManualSection.ViewModel.readStackFile(at: url, securityScopedResource: securityScopedResource)
 			}
 
 			Task { @MainActor in
@@ -95,9 +95,9 @@ private extension CreateStackManualView.StackFileSection {
 
 // MARK: - Subviews
 
-private extension CreateStackManualView.StackFileSection {
+private extension CreateStackView.ManualSection.StackFileSection {
 	struct ViewForFileContent: View {
-		@Environment(CreateStackManualView.ViewModel.self) private var viewModel
+		@Environment(CreateStackView.ManualSection.ViewModel.self) private var viewModel
 		var stackFileContent: String
 
 		var body: some View {
@@ -149,7 +149,7 @@ private extension CreateStackManualView.StackFileSection {
 	}
 
 	struct ViewForLoading: View {
-		@Environment(CreateStackManualView.ViewModel.self) private var viewModel
+		@Environment(CreateStackView.ManualSection.ViewModel.self) private var viewModel
 
 		var body: some View {
 			ProgressView()
@@ -171,7 +171,7 @@ private extension CreateStackManualView.StackFileSection {
 	}
 
 	struct ViewForEmpty: View {
-		@Environment(CreateStackManualView.ViewModel.self) private var viewModel
+		@Environment(CreateStackView.ManualSection.ViewModel.self) private var viewModel
 
 		var body: some View {
 			Group {
@@ -226,9 +226,9 @@ private extension CreateStackManualView.StackFileSection {
 	let preferences = Preferences()
 	let portainerStore = PortainerStore(preferences: preferences)
 	Form {
-		CreateStackManualView.StackFileSection(
+		CreateStackView.ManualSection.StackFileSection(
 			allowedContentTypes: []
 		)
 	}
-	.environment(CreateStackManualView.ViewModel(portainerStore: portainerStore))
+	.environment(CreateStackView.ManualSection.ViewModel(portainerStore: portainerStore))
 }

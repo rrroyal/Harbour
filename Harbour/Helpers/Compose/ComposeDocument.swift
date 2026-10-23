@@ -18,8 +18,8 @@ import Yams
 /// but the whole document is rewritten: comments and anchors are removed, aliases are replaced with copies
 /// of the anchored values, and flow collections (`[a, b]`) become block collections. See ``losesFormatting``.
 struct ComposeDocument {
-	typealias Service = CreateStackCreatorView.ViewModel.Service
-	typealias Network = CreateStackCreatorView.ViewModel.Network
+	typealias Service = CreateStackView.CreatorSection.ViewModel.Service
+	typealias Network = CreateStackView.CreatorSection.ViewModel.Network
 
 	/// The original YAML string this document was created from.
 	let originalYAML: String?

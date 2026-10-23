@@ -1,5 +1,5 @@
 //
-//  CreateStackManualView.swift
+//  CreateStackView+ManualSection.swift
 //  Harbour
 //
 //  Created by royal on 14/04/2024.
@@ -10,25 +10,27 @@ import CommonHaptics
 import SwiftUI
 import UniformTypeIdentifiers
 
-// MARK: - CreateStackManualView
+// MARK: - CreateStackView+ManualSection
 
-/// Sections of ``CreateStackView`` for editing the stack file manually.
-struct CreateStackManualView: View {
-	static let allowedContentTypes: [UTType] = [
-		.yaml,
-		.text,
-		.plainText
-	]
+extension CreateStackView {
+	/// Sections of ``CreateStackView`` for editing the stack file manually.
+	struct ManualSection: View {
+		static let allowedContentTypes: [UTType] = [
+			.yaml,
+			.text,
+			.plainText
+		]
 
-	var body: some View {
-		StackFileSection(allowedContentTypes: Self.allowedContentTypes)
-		StackEnvironmentSection()
+		var body: some View {
+			StackFileSection(allowedContentTypes: Self.allowedContentTypes)
+			StackEnvironmentSection()
+		}
 	}
 }
 
-// MARK: - CreateStackManualView+PresentationsViewModifier
+// MARK: - CreateStackView.ManualSection+PresentationsViewModifier
 
-extension CreateStackManualView {
+extension CreateStackView.ManualSection {
 	/// Sheets presented by the manual editor's sections.
 	struct PresentationsViewModifier: ViewModifier {
 		@Environment(\.errorHandler) private var errorHandler
@@ -36,7 +38,7 @@ extension CreateStackManualView {
 
 		func body(content: Content) -> some View {
 			content
-				.fileImporter(isPresented: $viewModel.isFileImportSheetPresented, allowedContentTypes: CreateStackManualView.allowedContentTypes) { result in
+				.fileImporter(isPresented: $viewModel.isFileImportSheetPresented, allowedContentTypes: CreateStackView.ManualSection.allowedContentTypes) { result in
 					handleStackFileResult(result)
 				}
 				.sheet(isPresented: $viewModel.isEnvironmentEntrySheetPresented) {
@@ -100,7 +102,7 @@ extension CreateStackManualView {
 	let preferences = Preferences()
 	let portainerStore = PortainerStore(preferences: preferences)
 	Form {
-		CreateStackManualView()
+		CreateStackView.ManualSection()
 	}
-	.environment(CreateStackManualView.ViewModel(portainerStore: portainerStore))
+	.environment(CreateStackView.ManualSection.ViewModel(portainerStore: portainerStore))
 }

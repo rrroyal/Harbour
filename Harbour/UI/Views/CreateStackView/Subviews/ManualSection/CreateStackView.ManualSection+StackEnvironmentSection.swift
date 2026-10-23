@@ -1,5 +1,5 @@
 //
-//  CreateStackManualView+StackEnvironmentSection.swift
+//  CreateStackView.ManualSection+StackEnvironmentSection.swift
 //  Harbour
 //
 //  Created by royal on 15/04/2024.
@@ -10,9 +10,9 @@ import CommonHaptics
 import PortainerKit
 import SwiftUI
 
-extension CreateStackManualView {
+extension CreateStackView.ManualSection {
 	struct StackEnvironmentSection: View {
-		@Environment(CreateStackManualView.ViewModel.self) private var viewModel
+		@Environment(CreateStackView.ManualSection.ViewModel.self) private var viewModel
 
 		var environmentSorted: [KeyValueEntry] {
 			viewModel.stackEnvironment.sorted()
@@ -70,7 +70,7 @@ extension CreateStackManualView {
 
 // MARK: - Subviews
 
-private extension CreateStackManualView.StackEnvironmentSection {
+private extension CreateStackView.ManualSection.StackEnvironmentSection {
 	struct AddButton: View {
 		let action: () -> Void
 
@@ -102,6 +102,6 @@ private extension CreateStackManualView.StackEnvironmentSection {
 #Preview {
 	let preferences = Preferences()
 	let portainerStore = PortainerStore(preferences: preferences)
-	CreateStackManualView.StackEnvironmentSection()
-		.environment(CreateStackManualView.ViewModel(portainerStore: portainerStore))
+	CreateStackView.ManualSection.StackEnvironmentSection()
+		.environment(CreateStackView.ManualSection.ViewModel(portainerStore: portainerStore))
 }
