@@ -1215,6 +1215,16 @@
         }
       }
     },
+    "ContainerLogsView.Search.Options" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search Options"
+          }
+        }
+      }
+    },
     "ContainerLogsView.Title" : {
       "localizations" : {
         "en" : {

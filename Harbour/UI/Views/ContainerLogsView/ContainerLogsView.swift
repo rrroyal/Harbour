@@ -39,7 +39,6 @@ struct ContainerLogsView: View {
 							SeparatedView(
 								logs: logs,
 								scrollProxy: scrollProxy,
-								includeTimestamps: preferences.clIncludeTimestamps,
 								searchText: viewModel.isSearchVisible ? viewModel.searchText : ""
 							)
 						} else {
@@ -84,14 +83,13 @@ struct ContainerLogsView: View {
 						}
 						.labelStyle(.titleAndIcon)
 					} label: {
-						Image(systemName: "text.magnifyingglass")
+						Label("ContainerLogsView.Search.Options", systemImage: "text.magnifyingglass")
+							.labelStyle(.iconOnly)
 							.fontWeight(.semibold)
-							.padding(4)
 					}
 					.menuStyle(.button)
 					.buttonStyle(.plain)
-					.foregroundStyle(.tertiary)
-					.padding(-4)
+					.foregroundStyle(.primary)
 				} doneAction: {
 					viewModel.isSearchVisible = false
 					isSearchFocused = false
@@ -115,7 +113,7 @@ struct ContainerLogsView: View {
 		}
 		.viewStateBackground(viewModel.viewState, backgroundColor: .groupedBackground)
 		.animation(.default, value: viewModel.viewState)
-		.animation(.default, value: viewModel.logs)
+		.animation(.default, value: viewModel.logs?.count)
 		.animation(.default, value: viewModel.isSearchVisible)
 		.animation(.default, value: viewModel.isSearchFilteringLines)
 		.animation(.default, value: preferences.clSeparateLines)

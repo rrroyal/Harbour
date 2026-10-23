@@ -33,27 +33,23 @@ extension ContainerLogsView {
 
 		var lineCount = 100
 
-		var searchText: String = ""
-		var isSearchVisible = false
-		var isSearchFilteringLines = false
-
-		var logs: [String]? {
-			viewState.value?
-				.split(whereSeparator: \.isNewline)
-				.filter {
-					(isSearchVisible && isSearchFilteringLines && !searchText.isEmpty) ? $0.localizedCaseInsensitiveContains(searchText) : true
-				}
-				.map { String($0) }
+		var searchText: String = "" {
+			didSet { updateFilteredLogs() }
+		}
+		var isSearchVisible = false {
+			didSet { updateFilteredLogs() }
+		}
+		var isSearchFilteringLines = false {
+			didSet { updateFilteredLogs() }
 		}
 
-		var searchOccurences: Int? {
-			guard isSearchVisible, !searchText.isEmpty else { return nil }
-			guard let logs else { return nil }
-			let searchTextLowercased = searchText.lowercased()
-			return logs.reduce(into: 0) { result, line in
-				result += line.lowercased().components(separatedBy: searchTextLowercased).count - 1
-			}
-		}
+		/// All log entries of the last fetch, parsed once per fetch.
+		private var entries: [LogEntry]?
+
+		/// Log entries filtered by the current search.
+		private(set) var logs: [LogEntry]?
+
+		private(set) var searchOccurences: Int?
 
 		var isLoading: Bool {
 			viewState.isLoading
@@ -86,20 +82,27 @@ extension ContainerLogsView {
 				self.viewState = viewState.reloading
 
 				do {
+					let includeTimestamps = preferences.clIncludeTimestamps
 					// https://github.com/portainer/portainer/blob/8bb5129be039c3e606fb1dcc5b31e5f5022b5a7e/app/docker/helpers/logHelper/formatLogs.ts#L124
 					let logs = try await portainerStore.fetchContainerLogs(
 						for: containerID,
 						tail: .limit(lineCount),
-						timestamps: preferences.clIncludeTimestamps
+						timestamps: includeTimestamps
 					)
 
-					Task.detached {
+					let (logsParsed, entries) = await Task.detached {
 						let logsParsed = ANSIParser.trim(logs)
-						guard !Task.isCancelled else { return }
-						await MainActor.run {
-							self.viewState = .success(logsParsed)
-						}
-					}
+						let entries = logsParsed
+							.split(whereSeparator: \.isNewline)
+							.enumerated()
+							.map { LogEntry(line: $0, string: String($1), includeTimestamps: includeTimestamps) }
+						return (logsParsed, entries)
+					}.value
+					try Task.checkCancellation()
+
+					self.entries = entries
+					updateFilteredLogs()
+					self.viewState = .success(logsParsed)
 				} catch {
 					guard !error.isCancellationError else { return }
 					self.viewState = .failure(error)
@@ -109,5 +112,81 @@ extension ContainerLogsView {
 			self.fetchTask = task
 			return task
 		}
+
+		private func updateFilteredLogs() {
+			let isSearching = isSearchVisible && !searchText.isEmpty
+
+			if isSearching && isSearchFilteringLines {
+				logs = entries?.filter { $0.string.localizedCaseInsensitiveContains(searchText) }
+			} else {
+				logs = entries
+			}
+
+			if isSearching, let logs {
+				searchOccurences = logs.reduce(0) { $0 + $1.string.occurrences(of: searchText) }
+			} else {
+				searchOccurences = nil
+			}
+		}
+	}
+}
+
+// MARK: - ContainerLogsView+LogEntry
+
+extension ContainerLogsView {
+	struct LogEntry: Hashable, Identifiable {
+		nonisolated(unsafe) private static let formatter: ISO8601DateFormatter = {
+			let formatter = ISO8601DateFormatter()
+			formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+			return formatter
+		}()
+
+		var line: Int
+		/// Full line, as received.
+		var string: String
+		/// Line without the timestamp.
+		var content: String
+		var date: Date?
+
+		var id: Int {
+			line
+		}
+
+		init(line: Int, string: String, includeTimestamps: Bool) {
+			self.line = line
+			self.string = string
+
+			if includeTimestamps {
+				let split = string
+					.trimmingCharacters(in: .whitespacesAndNewlines)
+					.split(separator: " ", maxSplits: 1)
+				let timestamp = split.first.map { String($0).trimmingCharacters(in: .whitespacesAndNewlines) } ?? ""
+
+				self.date = Self.formatter.date(from: timestamp)
+
+				if split.count == 2 {
+					self.content = String(split[1])
+				} else if self.date != nil {
+					self.content = ""
+				} else {
+					self.content = string
+				}
+			} else {
+				self.content = string
+			}
+		}
+	}
+}
+
+private extension String {
+	/// Case-insensitive count of non-overlapping occurrences of `searchText`.
+	func occurrences(of searchText: String) -> Int {
+		var count = 0
+		var searchRange = startIndex..<endIndex
+		while let range = range(of: searchText, options: .caseInsensitive, range: searchRange) {
+			count += 1
+			searchRange = range.upperBound..<endIndex
+		}
+		return count
 	}
 }
