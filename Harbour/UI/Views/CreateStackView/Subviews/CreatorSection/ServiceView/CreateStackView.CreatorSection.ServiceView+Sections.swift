@@ -31,10 +31,10 @@ extension CreateStackView.CreatorSection.ServiceView {
 						focusedField = .image
 					}
 				} header: {
-					Text("CreateStackCreatorView.ServiceView.GeneralSection.ServiceName.Header")
+					Text("CreateStackView.CreatorSection.ServiceView.GeneralSection.ServiceName.Header")
 				} footer: {
 					if isServiceNameTaken {
-						Text("CreateStackCreatorView.ServiceView.GeneralSection.ServiceName.Taken")
+						Text("CreateStackView.CreatorSection.ServiceView.GeneralSection.ServiceName.Taken")
 							.foregroundStyle(.red)
 					}
 				}
@@ -52,7 +52,7 @@ extension CreateStackView.CreatorSection.ServiceView {
 						focusedField = .containerName
 					}
 				} header: {
-					Text("CreateStackCreatorView.ServiceView.GeneralSection.Image.Header")
+					Text("CreateStackView.CreatorSection.ServiceView.GeneralSection.Image.Header")
 				}
 
 				NormalizedSection {
@@ -67,7 +67,7 @@ extension CreateStackView.CreatorSection.ServiceView {
 						focusedField = nil
 					}
 				} header: {
-					Text("CreateStackCreatorView.ServiceView.GeneralSection.ContainerName.Header")
+					Text("CreateStackView.CreatorSection.ServiceView.GeneralSection.ContainerName.Header")
 				}
 
 				NormalizedSection {
@@ -82,7 +82,7 @@ extension CreateStackView.CreatorSection.ServiceView {
 						Text("Generic.Unspecified")
 							.tag(nil as CreateStackView.CreatorSection.ViewModel.Service.NetworkMode?)
 					} label: {
-						Text("CreateStackCreatorView.ServiceView.GeneralSection.Options.NetworkMode")
+						Text("CreateStackView.CreatorSection.ServiceView.GeneralSection.Options.NetworkMode")
 					}
 
 					Picker(selection: $service.restartPolicy) {
@@ -96,10 +96,10 @@ extension CreateStackView.CreatorSection.ServiceView {
 						Text("Generic.Unspecified")
 							.tag(nil as CreateStackView.CreatorSection.ViewModel.Service.RestartPolicy?)
 					} label: {
-						Text("CreateStackCreatorView.ServiceView.GeneralSection.Options.Restart")
+						Text("CreateStackView.CreatorSection.ServiceView.GeneralSection.Options.Restart")
 					}
 				} header: {
-					Text("CreateStackCreatorView.ServiceView.GeneralSection.Options.Header")
+					Text("CreateStackView.CreatorSection.ServiceView.GeneralSection.Options.Header")
 				}
 			}
 		}
@@ -187,10 +187,10 @@ extension CreateStackView.CreatorSection.ServiceView {
 				}
 
 				Button(action: onAdd) {
-					Label("CreateStackCreatorView.ServiceView.Volume.Add.Title", systemImage: SFSymbol.plus)
+					Label("CreateStackView.CreatorSection.ServiceView.Volume.Add.Title", systemImage: SFSymbol.plus)
 				}
 			} header: {
-				Text("CreateStackCreatorView.ServiceView.VolumesSection.Header")
+				Text("CreateStackView.CreatorSection.ServiceView.VolumesSection.Header")
 			}
 		}
 	}
@@ -214,7 +214,7 @@ extension CreateStackView.CreatorSection.ServiceView {
 								.fontDesign(.monospaced)
 								.multilineTextAlignment(.trailing)
 						} label: {
-							Text("CreateStackCreatorView.ServiceView.PortsSection.Port \(String(port.hostPort)) \(String(port.containerPort))")
+							Text("CreateStackView.CreatorSection.ServiceView.PortsSection.Port \(String(port.hostPort)) \(String(port.containerPort))")
 						}
 					}
 					.fontDesign(.monospaced)
@@ -236,10 +236,10 @@ extension CreateStackView.CreatorSection.ServiceView {
 				}
 
 				Button(action: onAdd) {
-					Label("CreateStackCreatorView.ServiceView.PortEntry.Add.Title", systemImage: SFSymbol.plus)
+					Label("CreateStackView.CreatorSection.ServiceView.PortEntry.Add.Title", systemImage: SFSymbol.plus)
 				}
 			} header: {
-				Text("CreateStackCreatorView.ServiceView.PortsSection.Header")
+				Text("CreateStackView.CreatorSection.ServiceView.PortsSection.Header")
 			}
 		}
 	}
@@ -300,10 +300,10 @@ extension CreateStackView.CreatorSection.ServiceView {
 				}
 
 				Button(action: onAdd) {
-					Label("CreateStackCreatorView.ServiceView.Network.Add.Title", systemImage: SFSymbol.plus)
+					Label("CreateStackView.CreatorSection.ServiceView.Network.Add.Title", systemImage: SFSymbol.plus)
 				}
 			} header: {
-				Text("CreateStackCreatorView.ServiceView.NetworksSection.Header")
+				Text("CreateStackView.CreatorSection.ServiceView.NetworksSection.Header")
 			}
 		}
 	}
@@ -315,11 +315,11 @@ extension CreateStackView.CreatorSection.ViewModel.Service.NetworkMode {
 	var title: LocalizedStringKey {
 		switch self {
 		case .bridge:
-			"CreateStackCreatorView.ServiceView.NetworkMode.Bridge"
+			"CreateStackView.CreatorSection.ServiceView.NetworkMode.Bridge"
 		case .host:
-			"CreateStackCreatorView.ServiceView.NetworkMode.Host"
+			"CreateStackView.CreatorSection.ServiceView.NetworkMode.Host"
 		case .none:
-			"CreateStackCreatorView.ServiceView.NetworkMode.None"
+			"CreateStackView.CreatorSection.ServiceView.NetworkMode.None"
 		}
 	}
 
@@ -341,13 +341,13 @@ extension CreateStackView.CreatorSection.ViewModel.Service.RestartPolicy {
 	var title: LocalizedStringKey {
 		switch self {
 		case .always:
-			"CreateStackCreatorView.ServiceView.RestartPolicy.Always"
+			"CreateStackView.CreatorSection.ServiceView.RestartPolicy.Always"
 		case .onFailure:
-			"CreateStackCreatorView.ServiceView.RestartPolicy.OnFailure"
+			"CreateStackView.CreatorSection.ServiceView.RestartPolicy.OnFailure"
 		case .unlessStopped:
-			"CreateStackCreatorView.ServiceView.RestartPolicy.UnlessStopped"
+			"CreateStackView.CreatorSection.ServiceView.RestartPolicy.UnlessStopped"
 		case .no:
-			"CreateStackCreatorView.ServiceView.RestartPolicy.No"
+			"CreateStackView.CreatorSection.ServiceView.RestartPolicy.No"
 		}
 	}
 

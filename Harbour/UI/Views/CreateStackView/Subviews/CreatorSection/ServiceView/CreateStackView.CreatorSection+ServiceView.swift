@@ -44,7 +44,7 @@ extension CreateStackView.CreatorSection {
 
 				KeyValueSection(
 					entries: editedService.environment,
-					header: "CreateStackCreatorView.ServiceView.EnvironmentSection.Header",
+					header: "CreateStackView.CreatorSection.ServiceView.EnvironmentSection.Header",
 					addLabel: "CreateStackView.AddEnvironmentValue",
 					onAdd: { presentedSheet = .editEnvironment(nil) },
 					onEdit: { presentedSheet = .editEnvironment($0) },
@@ -55,8 +55,8 @@ extension CreateStackView.CreatorSection {
 
 				KeyValueSection(
 					entries: editedService.labels,
-					header: "CreateStackCreatorView.ServiceView.LabelsSection.Header",
-					addLabel: "CreateStackCreatorView.ServiceView.Labels.Add.Title",
+					header: "CreateStackView.CreatorSection.ServiceView.LabelsSection.Header",
+					addLabel: "CreateStackView.CreatorSection.ServiceView.Labels.Add.Title",
 					onAdd: { presentedSheet = .editLabel(nil) },
 					onEdit: { presentedSheet = .editLabel($0) },
 					onRemove: { entry in
@@ -98,7 +98,7 @@ extension CreateStackView.CreatorSection {
 			}
 			.formStyle(.grouped)
 			.scrollDismissesKeyboard(.interactively)
-			.navigationTitle(service != nil ? "CreateStackCreatorView.ServiceView.Title.Edit" : "CreateStackCreatorView.ServiceView.Title.Add")
+			.navigationTitle(service != nil ? "CreateStackView.CreatorSection.ServiceView.Title.Edit" : "CreateStackView.CreatorSection.ServiceView.Title.Add")
 			#if os(iOS)
 			.navigationBarTitleDisplayMode(.inline)
 			#endif

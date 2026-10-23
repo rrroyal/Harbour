@@ -64,7 +64,7 @@ extension CreateStackView.CreatorSection {
 					.allowsHitTesting(false)
 //					.animation(.default, value: hasValue)
 				}
-				.accessibilityValue(Text("CreateStackCreatorView.RequiredField"), isEnabled: !hasValue)
+				.accessibilityValue(Text("CreateStackView.CreatorSection.RequiredField"), isEnabled: !hasValue)
 		}
 	}
 }

@@ -94,7 +94,7 @@ extension CreateStackView.CreatorSection.ServiceView {
 				#if os(iOS)
 				.navigationBarTitleDisplayMode(.inline)
 				#endif
-				.navigationTitle(entry != nil ? "CreateStackCreatorView.ServiceView.Labels.Edit.Title" : "CreateStackCreatorView.ServiceView.Labels.Add.Title")
+				.navigationTitle(entry != nil ? "CreateStackView.CreatorSection.ServiceView.Labels.Edit.Title" : "CreateStackView.CreatorSection.ServiceView.Labels.Add.Title")
 				.addingCloseButton()
 			}
 		}
@@ -126,7 +126,7 @@ extension CreateStackView.CreatorSection.ServiceView {
 				#if os(iOS)
 				.navigationBarTitleDisplayMode(.inline)
 				#endif
-				.navigationTitle(volume != nil ? "CreateStackCreatorView.ServiceView.Volume.Edit.Title" : "CreateStackCreatorView.ServiceView.Volume.Add.Title")
+				.navigationTitle(volume != nil ? "CreateStackView.CreatorSection.ServiceView.Volume.Edit.Title" : "CreateStackView.CreatorSection.ServiceView.Volume.Add.Title")
 				.addingCloseButton()
 			}
 		}
@@ -158,7 +158,7 @@ extension CreateStackView.CreatorSection.ServiceView {
 				#if os(iOS)
 				.navigationBarTitleDisplayMode(.inline)
 				#endif
-				.navigationTitle(port != nil ? "CreateStackCreatorView.ServiceView.PortEntry.Edit.Title" : "CreateStackCreatorView.ServiceView.PortEntry.Add.Title")
+				.navigationTitle(port != nil ? "CreateStackView.CreatorSection.ServiceView.PortEntry.Edit.Title" : "CreateStackView.CreatorSection.ServiceView.PortEntry.Add.Title")
 				.addingCloseButton()
 			}
 		}
@@ -180,7 +180,7 @@ extension CreateStackView.CreatorSection.ServiceView {
 				#if os(iOS)
 				.navigationBarTitleDisplayMode(.inline)
 				#endif
-				.navigationTitle(network != nil ? "CreateStackCreatorView.ServiceView.Network.Edit.Title" : "CreateStackCreatorView.ServiceView.Network.Add.Title")
+				.navigationTitle(network != nil ? "CreateStackView.CreatorSection.ServiceView.Network.Edit.Title" : "CreateStackView.CreatorSection.ServiceView.Network.Add.Title")
 				.addingCloseButton()
 			}
 		}

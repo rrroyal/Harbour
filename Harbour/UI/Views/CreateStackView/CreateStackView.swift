@@ -285,7 +285,7 @@ private extension CreateStackView {
 			Button(action: action) {
 				switch mode {
 				case .creator:
-					Label("CreateStackCreatorView.EditStackFile", systemImage: "doc.text")
+					Label("CreateStackView.CreatorSection.EditStackFile", systemImage: "doc.text")
 				case .manual:
 					Label("StacksView.CreateStack.Creator", systemImage: "wand.and.sparkles")
 				}

@@ -46,9 +46,9 @@ extension CreateStackView.CreatorSection.ServiceView {
 						focusedField = .target
 					}
 				} header: {
-					Text("CreateStackCreatorView.ServiceView.VolumeView.Source.Header")
+					Text("CreateStackView.CreatorSection.ServiceView.VolumeView.Source.Header")
 				} footer: {
-					Text("CreateStackCreatorView.ServiceView.VolumeView.Source.Footer")
+					Text("CreateStackView.CreatorSection.ServiceView.VolumeView.Source.Footer")
 				}
 
 				NormalizedSection {
@@ -66,9 +66,9 @@ extension CreateStackView.CreatorSection.ServiceView {
 						}
 					}
 				} header: {
-					Text("CreateStackCreatorView.ServiceView.VolumeView.Target.Header")
+					Text("CreateStackView.CreatorSection.ServiceView.VolumeView.Target.Header")
 				} footer: {
-					Text("CreateStackCreatorView.ServiceView.VolumeView.Target.Footer")
+					Text("CreateStackView.CreatorSection.ServiceView.VolumeView.Target.Footer")
 				}
 			}
 			.formStyle(.grouped)

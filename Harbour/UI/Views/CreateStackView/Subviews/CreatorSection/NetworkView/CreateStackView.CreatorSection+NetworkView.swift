@@ -46,7 +46,7 @@ extension CreateStackView.CreatorSection {
 			.formStyle(.grouped)
 			.scrollDisabled(true)
 			.scrollDismissesKeyboard(.interactively)
-			.navigationTitle(network != nil ? "CreateStackCreatorView.NetworkView.Title.Edit" : "CreateStackCreatorView.NetworkView.Title.Add")
+			.navigationTitle(network != nil ? "CreateStackView.CreatorSection.NetworkView.Title.Edit" : "CreateStackView.CreatorSection.NetworkView.Title.Add")
 			#if os(iOS)
 			.navigationBarTitleDisplayMode(.inline)
 			#endif
@@ -151,10 +151,10 @@ private extension CreateStackView.CreatorSection.NetworkView {
 					onSubmit()
 				}
 			} header: {
-				Text("CreateStackCreatorView.NetworkView.NameSection.Header")
+				Text("CreateStackView.CreatorSection.NetworkView.NameSection.Header")
 			} footer: {
 				if isNameTaken {
-					Text("CreateStackCreatorView.NetworkView.NameSection.Taken")
+					Text("CreateStackView.CreatorSection.NetworkView.NameSection.Taken")
 						.foregroundStyle(.red)
 				}
 			}
@@ -166,9 +166,9 @@ private extension CreateStackView.CreatorSection.NetworkView {
 
 		var body: some View {
 			NormalizedSection {
-				Toggle("CreateStackCreatorView.NetworkView.ExternalToggleSection.External", isOn: $external)
+				Toggle("CreateStackView.CreatorSection.NetworkView.ExternalToggleSection.External", isOn: $external)
 			} footer: {
-				Text("CreateStackCreatorView.NetworkView.ExternalToggleSection.Footer")
+				Text("CreateStackView.CreatorSection.NetworkView.ExternalToggleSection.Footer")
 			}
 		}
 	}

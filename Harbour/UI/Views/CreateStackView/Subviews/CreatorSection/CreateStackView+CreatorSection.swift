@@ -69,7 +69,7 @@ extension CreateStackView.CreatorSection {
 					.modifier(StyledSheetViewModifier())
 				}
 				.alert(
-					isStackFileInvalid ? "CreateStackCreatorView.Alert.ReadStackFileFailed" : "CreateStackCreatorView.Alert.LoadStackFileFailed",
+					isStackFileInvalid ? "CreateStackView.CreatorSection.Alert.ReadStackFileFailed" : "CreateStackView.CreatorSection.Alert.LoadStackFileFailed",
 					isPresented: .init(
 						get: { viewModel.fetchStackFileError != nil },
 						set: { if !$0 { viewModel.fetchStackFileError = nil } }
@@ -84,7 +84,7 @@ extension CreateStackView.CreatorSection {
 						.keyboardShortcut(.defaultAction)
 					}
 
-					Button("CreateStackCreatorView.EditStackFile", action: editStackFileAction)
+					Button("CreateStackView.CreatorSection.EditStackFile", action: editStackFileAction)
 						.keyboardShortcut(isStackFileInvalid ? .defaultAction : nil)
 
 					Button("Generic.Cancel", role: .cancel) {
@@ -95,23 +95,23 @@ extension CreateStackView.CreatorSection {
 					Text(error.localizedDescription)
 				}
 				.alert(
-					"CreateStackCreatorView.Alert.FormattingLoss.Title",
+					"CreateStackView.CreatorSection.Alert.FormattingLoss.Title",
 					isPresented: .init(
 						get: { viewModel.formattingLossConfirmationPullImage != nil },
 						set: { if !$0 { viewModel.formattingLossConfirmationPullImage = nil } }
 					),
 					presenting: viewModel.formattingLossConfirmationPullImage
 				) { pullImage in
-					Button("CreateStackCreatorView.Alert.FormattingLoss.SaveAnyway") {
+					Button("CreateStackView.CreatorSection.Alert.FormattingLoss.SaveAnyway") {
 						viewModel.isFormattingLossConfirmed = true
 						submitAction(pullImage)
 					}
 
-					Button("CreateStackCreatorView.EditStackFile", action: editStackFileAction)
+					Button("CreateStackView.CreatorSection.EditStackFile", action: editStackFileAction)
 
 					Button("Generic.Cancel", role: .cancel) { }
 				} message: { _ in
-					Text("CreateStackCreatorView.Alert.FormattingLoss.Message")
+					Text("CreateStackView.CreatorSection.Alert.FormattingLoss.Message")
 				}
 				.overlay {
 					if viewModel.isFetchingStackFile {
@@ -168,7 +168,7 @@ private extension CreateStackView.CreatorSection {
 				Button {
 					viewModel.serviceEditorMode = .add
 				} label: {
-					Label("CreateStackCreatorView.ServiceView.Title.Add", systemImage: SFSymbol.plus)
+					Label("CreateStackView.CreatorSection.ServiceView.Title.Add", systemImage: SFSymbol.plus)
 						.fullWidth(alignment: .leading)
 				}
 				.modifier(CreateStackView.CreatorSection.RequiredValueViewModifier(hasValue: !viewModel.services.isEmpty))
@@ -232,13 +232,13 @@ private extension CreateStackView.CreatorSection {
 						.fullWidth(alignment: .leading)
 				}
 			} header: {
-				Text("CreateStackCreatorView.EnvironmentSection.Header")
+				Text("CreateStackView.CreatorSection.EnvironmentSection.Header")
 			} footer: {
 				let randomKey = viewModel.stackEnvironment.randomElement()?.key
 				let loc: LocalizedStringResource = if let randomKey {
-					"CreateStackCreatorView.EnvironmentSection.FooterWithKey \(randomKey)"
+					"CreateStackView.CreatorSection.EnvironmentSection.FooterWithKey \(randomKey)"
 				} else {
-					"CreateStackCreatorView.EnvironmentSection.Footer"
+					"CreateStackView.CreatorSection.EnvironmentSection.Footer"
 				}
 				Text(loc)
 					.contentTransition(.opacity)
@@ -292,7 +292,7 @@ private extension CreateStackView.CreatorSection {
 				Button {
 					viewModel.networkEditorMode = .add
 				} label: {
-					Label("CreateStackCreatorView.NetworkView.Title.Add", systemImage: SFSymbol.plus)
+					Label("CreateStackView.CreatorSection.NetworkView.Title.Add", systemImage: SFSymbol.plus)
 						.fullWidth(alignment: .leading)
 				}
 			} header: {

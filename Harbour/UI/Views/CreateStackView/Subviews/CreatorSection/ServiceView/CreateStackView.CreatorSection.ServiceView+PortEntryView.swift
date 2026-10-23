@@ -54,9 +54,9 @@ extension CreateStackView.CreatorSection.ServiceView {
 						focusedField = .containerPort
 					}
 				} header: {
-					Text("CreateStackCreatorView.ServiceView.PortEntryView.Host.Header")
+					Text("CreateStackView.CreatorSection.ServiceView.PortEntryView.Host.Header")
 				} footer: {
-					Text("CreateStackCreatorView.ServiceView.PortEntryView.Host.Footer")
+					Text("CreateStackView.CreatorSection.ServiceView.PortEntryView.Host.Footer")
 				}
 
 				NormalizedSection {
@@ -73,16 +73,16 @@ extension CreateStackView.CreatorSection.ServiceView {
 					#endif
 					.onSubmit { focusedField = nil }
 				} header: {
-					Text("CreateStackCreatorView.ServiceView.PortEntryView.Container.Header")
+					Text("CreateStackView.CreatorSection.ServiceView.PortEntryView.Container.Header")
 				} footer: {
-					Text("CreateStackCreatorView.ServiceView.PortEntryView.Container.Footer")
+					Text("CreateStackView.CreatorSection.ServiceView.PortEntryView.Container.Footer")
 				}
 			}
 			.formStyle(.grouped)
 			.scrollDisabled(true)
 			.scrollDismissesKeyboard(.interactively)
 			.safeAreaInset(edge: .top) {
-				Picker("CreateStackCreatorView.ServiceView.PortEntryView.Protocol", selection: $proto) {
+				Picker("CreateStackView.CreatorSection.ServiceView.PortEntryView.Protocol", selection: $proto) {
 					ForEach(CreateStackView.CreatorSection.ViewModel.Service.PortEntry.Proto.allCases, id: \.self) { p in
 						Text(p.rawValue.uppercased())
 							.tag(p)
