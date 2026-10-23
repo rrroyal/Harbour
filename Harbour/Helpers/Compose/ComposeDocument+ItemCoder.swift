@@ -145,8 +145,8 @@ extension ComposeDocument {
 		return nil
 	}
 
-	/// Keeps only the last pair for each key - new items replace hidden (unsupported) items with the same key,
-	/// which would otherwise produce a mapping with duplicate keys.
+	/// Keeps only the last pair for each key, so the mapping never has duplicate keys -
+	/// e.g. a new environment variable replaces a hidden one without a value. Editors reject other duplicate names.
 	static func removingDuplicateKeys(_ pairs: [Pair]) -> [Pair] {
 		var seenKeys = Set<String>()
 		let unique = pairs.reversed().filter { pair in

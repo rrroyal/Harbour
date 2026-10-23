@@ -396,31 +396,25 @@ struct ComposeDocumentTests {
 		#expect(try scalar(in: yaml, at: "services", "web", "networks", "edge", "aliases", 0) == "web")
 	}
 
-	@Test("New items replace hidden items with the same key")
+	@Test("Values replace hidden environment variables with the same key")
 	func replacesHiddenItemsWithSameKey() throws {
 		let document = try ComposeDocument(yaml: ComposeFixtures.full)
 
 		var services = document.services
 		services[0].environment.append(KeyValueEntry(key: "PASSTHROUGH", value: "set"))
-		services.append(Service(
-			serviceName: "db",
-			image: "postgres",
-			environment: [],
-			labels: [],
-			volumes: [],
-			ports: [],
-			networks: []
-		))
 
 		let yaml = try document.yaml(services: services, networks: document.networks)
 
 		let environment = try #require(try node(in: yaml, at: "services", "web", "environment")?.mapping)
 		#expect(environment.compactMap(\.key.scalarString).filter { $0 == "PASSTHROUGH" }.count == 1)
 		#expect(environment.value(forKey: "PASSTHROUGH")?.scalarString == "set")
+	}
 
-		let servicesNode = try #require(try node(in: yaml, at: "services")?.mapping)
-		#expect(servicesNode.compactMap(\.key.scalarString).filter { $0 == "db" }.count == 1)
-		#expect(try scalar(in: yaml, at: "services", "db", "image") == "postgres")
+	@Test("Lists names of hidden services and networks")
+	func listsHiddenNames() throws {
+		let document = try ComposeDocument(yaml: ComposeFixtures.full)
+		#expect(document.serviceNames == ["web", "db", "cache"])
+		#expect(document.networkNames == ["frontend", "proxy"])
 	}
 
 	@Test("Unsets values inherited from merged mappings")
@@ -574,6 +568,22 @@ struct CreateStackCreatorViewModelTests {
 		let yaml = try viewModel.generateStackFileContent()
 		#expect(try scalar(in: yaml, at: "networks", "edge", "driver") == "bridge")
 		#expect(try scalar(in: yaml, at: "services", "web", "networks", "edge", "aliases", 0) == "web")
+	}
+
+	@Test("Rejects names used by other or hidden items")
+	func rejectsTakenNames() throws {
+		let viewModel = try makeViewModel()
+
+		// `db` is hidden - it has no image
+		#expect(viewModel.isServiceNameTaken("db", excluding: nil))
+		#expect(viewModel.isServiceNameTaken("web", excluding: "cache"))
+		#expect(viewModel.isServiceNameTaken("web", excluding: nil))
+		#expect(!viewModel.isServiceNameTaken("web", excluding: "web"))
+		#expect(!viewModel.isServiceNameTaken("new", excluding: nil))
+
+		#expect(viewModel.isNetworkNameTaken("proxy", excluding: "frontend"))
+		#expect(!viewModel.isNetworkNameTaken("frontend", excluding: "frontend"))
+		#expect(!viewModel.isNetworkNameTaken("new", excluding: nil))
 	}
 
 	@Test("Removing a network removes it from services")

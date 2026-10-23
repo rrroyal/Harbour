@@ -111,7 +111,12 @@ struct CreateStackManualView: View {
 		} content: {
 			let oldEntry = viewModel.editedEnvironmentEntry
 			NavigationStack {
-				KeyValueEditView(entry: oldEntry) { newEntry in
+				KeyValueEditView(
+					entry: oldEntry,
+					validateKey: { key in
+						viewModel.stackEnvironment.contains { $0 != oldEntry && $0.key == key } ? "KeyValueEditView.Key.Taken" : nil
+					}
+				) { newEntry in
 					viewModel.editEnvironmentEntry(old: oldEntry, new: newEntry)
 				} removeAction: {
 					if let oldEntry {

@@ -16,6 +16,10 @@ struct KeyValueEditView: View {
 	@Environment(\.dismiss) private var dismiss
 	let entry: KeyValueEntry?
 	let suggestions: Suggestions
+	/// Returns a message explaining why the key is invalid, or `nil` if it's valid.
+	let validateKey: (String) -> LocalizedStringResource?
+	/// Returns a message explaining why the value is invalid, or `nil` if it's valid.
+	let validateValue: (String) -> LocalizedStringResource?
 	let fontDesign: Font.Design
 	let saveAction: (KeyValueEntry) -> Void
 	let removeAction: () -> Void
@@ -27,6 +31,8 @@ struct KeyValueEditView: View {
 	init(
 		entry: KeyValueEntry?,
 		suggestions: Suggestions = .init(),
+		validateKey: @escaping (String) -> LocalizedStringResource? = { _ in nil },
+		validateValue: @escaping (String) -> LocalizedStringResource? = { _ in nil },
 		fontDesign: Font.Design = .monospaced,
 		saveAction: @escaping (KeyValueEntry) -> Void,
 		removeAction: @escaping () -> Void
@@ -35,6 +41,8 @@ struct KeyValueEditView: View {
 		self.key = entry?.key ?? ""
 		self.value = entry?.value ?? ""
 		self.suggestions = suggestions
+		self.validateKey = validateKey
+		self.validateValue = validateValue
 		self.fontDesign = fontDesign
 		self.saveAction = saveAction
 		self.removeAction = removeAction
@@ -55,6 +63,11 @@ struct KeyValueEditView: View {
 				Text("KeyValueEditView.Key")
 					.fontDesign(.default)
 			} footer: {
+				if let keyError {
+					Text(keyError)
+						.foregroundStyle(.red)
+						.fontDesign(.default)
+				}
 				if !suggestions.key.isEmpty {
 					SuggestionsRow(suggestions: suggestions.key) {
 						selectSuggestion($0, for: $key)
@@ -79,6 +92,11 @@ struct KeyValueEditView: View {
 				Text("KeyValueEditView.Value")
 					.fontDesign(.default)
 			} footer: {
+				if let valueError {
+					Text(valueError)
+						.foregroundStyle(.red)
+						.fontDesign(.default)
+				}
 				if !suggestions.value.isEmpty {
 					SuggestionsRow(suggestions: suggestions.value) {
 						selectSuggestion($0, for: $value)
@@ -123,8 +141,16 @@ extension KeyValueEditView {
 // MARK: - Helpers
 
 private extension KeyValueEditView {
+	var keyError: LocalizedStringResource? {
+		validateKey(key.trimmingCharacters(in: .whitespacesAndNewlines))
+	}
+
+	var valueError: LocalizedStringResource? {
+		validateValue(value.trimmingCharacters(in: .whitespacesAndNewlines))
+	}
+
 	var canSave: Bool {
-		!key.isReallyEmpty && !value.isReallyEmpty
+		!key.isReallyEmpty && !value.isReallyEmpty && keyError == nil && valueError == nil
 	}
 }
 

@@ -32,12 +32,20 @@ struct ComposeDocument {
 	/// Services that can be represented by ``Service``.
 	let services: [Service]
 
+	/// Names of all services in the document, including ones that can't be represented by ``Service``.
+	let serviceNames: Set<String>
+
+	/// Names of all top-level networks in the document, including ones that can't be represented by ``Network``.
+	let networkNames: Set<String>
+
 	/// Creates an empty document.
 	init() {
 		self.originalYAML = nil
 		self.root = Node.Mapping([])
 		self.networks = []
 		self.services = []
+		self.serviceNames = []
+		self.networkNames = []
 	}
 
 	/// Creates a document by parsing the provided YAML string.
@@ -70,6 +78,13 @@ struct ComposeDocument {
 		self.root = root
 		self.networks = networks
 		self.services = Self.parseServices(root.value(forKey: Key.services), declaredNetworks: networks)
+		self.serviceNames = Self.keys(of: root.value(forKey: Key.services))
+		self.networkNames = Self.keys(of: root.value(forKey: Key.networks))
+	}
+
+	private static func keys(of node: Node?) -> Set<String> {
+		guard case .mapping(let mapping) = node else { return [] }
+		return Set(mapping.compactMap(\.key.scalarString))
 	}
 }
 

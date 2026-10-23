@@ -41,7 +41,10 @@ extension CreateStackCreatorView.ServiceView {
 			NavigationStack {
 				KeyValueEditView(
 					entry: entry,
-					suggestions: suggestions
+					suggestions: suggestions,
+					validateKey: { key in
+						environment.contains { $0 != entry && $0.key == key } ? "KeyValueEditView.Key.Taken" : nil
+					}
 				) { newEntry in
 					if let entry, let index = environment.firstIndex(of: entry) {
 						environment[index] = newEntry
@@ -72,7 +75,12 @@ extension CreateStackCreatorView.ServiceView {
 
 		var body: some View {
 			NavigationStack {
-				KeyValueEditView(entry: entry) { newEntry in
+				KeyValueEditView(
+					entry: entry,
+					validateKey: { key in
+						labels.contains { $0 != entry && $0.key == key } ? "KeyValueEditView.Key.Taken" : nil
+					}
+				) { newEntry in
 					if let entry, let index = labels.firstIndex(of: entry) {
 						labels[index] = newEntry
 					} else {

@@ -1607,6 +1607,17 @@
         }
       }
     },
+    "CreateStackCreatorView.NetworkView.NameSection.Taken" : {
+      "comment" : "Shown below the network name field when another network in the stack already uses the name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A network with this name already exists in this stack."
+          }
+        }
+      }
+    },
     "CreateStackCreatorView.NetworkView.Title.Add" : {
       "localizations" : {
         "en" : {
@@ -1705,6 +1716,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Service Name"
+          }
+        }
+      }
+    },
+    "CreateStackCreatorView.ServiceView.GeneralSection.ServiceName.Taken" : {
+      "comment" : "Shown below the service name field when another service in the stack already uses the name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A service with this name already exists in this stack."
           }
         }
       }
@@ -3281,6 +3303,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Key"
+          }
+        }
+      }
+    },
+    "KeyValueEditView.Key.Taken" : {
+      "comment" : "Shown below the key field when another entry already uses the key.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This key is already used."
           }
         }
       }

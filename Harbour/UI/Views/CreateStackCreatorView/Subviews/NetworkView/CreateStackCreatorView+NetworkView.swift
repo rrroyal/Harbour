@@ -35,6 +35,7 @@ extension CreateStackCreatorView {
 			Form {
 				NameSection(
 					name: $name,
+					isNameTaken: isNameTaken,
 					focusedField: $focusedField,
 					onSubmit: saveNetwork
 				)
@@ -93,8 +94,12 @@ extension CreateStackCreatorView {
 // MARK: - Helpers
 
 private extension CreateStackCreatorView.NetworkView {
+	var isNameTaken: Bool {
+		viewModel.isNetworkNameTaken(name, excluding: network?.id)
+	}
+
 	var canSave: Bool {
-		!name.isReallyEmpty
+		!name.isReallyEmpty && !isNameTaken
 	}
 }
 
@@ -130,6 +135,7 @@ private extension CreateStackCreatorView.NetworkView {
 private extension CreateStackCreatorView.NetworkView {
 	struct NameSection: View {
 		@Binding var name: String
+		let isNameTaken: Bool
 		@FocusState.Binding var focusedField: Field?
 		let onSubmit: () -> Void
 
@@ -149,6 +155,11 @@ private extension CreateStackCreatorView.NetworkView {
 				}
 			} header: {
 				Text("CreateStackCreatorView.NetworkView.NameSection.Header")
+			} footer: {
+				if isNameTaken {
+					Text("CreateStackCreatorView.NetworkView.NameSection.Taken")
+						.foregroundStyle(.red)
+				}
 			}
 		}
 	}

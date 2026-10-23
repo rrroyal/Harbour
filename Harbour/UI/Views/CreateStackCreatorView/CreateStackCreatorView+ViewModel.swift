@@ -42,6 +42,12 @@ extension CreateStackCreatorView {
 		@ObservationIgnored
 		private var renames = ComposeDocument.Renames()
 
+		/// Names of services and networks in ``baseStackFileContent`` that the creator can't represent.
+		@ObservationIgnored
+		private var hiddenServiceNames: Set<String> = []
+		@ObservationIgnored
+		private var hiddenNetworkNames: Set<String> = []
+
 		init(portainerStore: PortainerStore) {
 			self.portainerStore = portainerStore
 		}
@@ -71,6 +77,18 @@ extension CreateStackCreatorView {
 		var serviceEditorMode: AddOrEdit<Service>?
 		var networkEditorMode: AddOrEdit<Network>?
 		var environmentEditorMode: AddOrEdit<KeyValueEntry>?
+
+		/// Whether the name is used by another service, including ones hidden in the creator.
+		func isServiceNameTaken(_ name: String, excluding originalID: Service.ID?) -> Bool {
+			let name = ComposeDocument.normalizedIdentifier(name)
+			return hiddenServiceNames.contains(name) || services.contains { $0.id != originalID && $0.serviceName == name }
+		}
+
+		/// Whether the name is used by another network, including ones hidden in the creator.
+		func isNetworkNameTaken(_ name: String, excluding originalID: Network.ID?) -> Bool {
+			let name = ComposeDocument.normalizedIdentifier(name)
+			return hiddenNetworkNames.contains(name) || networks.contains { $0.id != originalID && $0.name == name }
+		}
 
 		/// Saves the service, replacing the service with `originalID` (or its own ID) if it exists.
 		func saveService(_ service: Service, replacing originalID: Service.ID? = nil) {
@@ -153,6 +171,7 @@ extension CreateStackCreatorView {
 			// The generated stack file contains everything the creator doesn't support - use it as a base
 			baseStackFileContent = draft.stackFileContent
 			renames = .init()
+			setHiddenNames(from: try? ComposeDocument(yaml: draft.stackFileContent))
 		}
 
 		/// Fetches the stack file of the edited stack, and loads its services and networks.
@@ -186,6 +205,12 @@ extension CreateStackCreatorView {
 			services = document.services
 			networks = document.networks
 			renames = .init()
+			setHiddenNames(from: document)
+		}
+
+		private func setHiddenNames(from document: ComposeDocument?) {
+			hiddenServiceNames = document.map { $0.serviceNames.subtracting($0.services.map(\.serviceName)) } ?? []
+			hiddenNetworkNames = document.map { $0.networkNames.subtracting($0.networks.map(\.name)) } ?? []
 		}
 
 		/// Generates the stack file, applying changes to ``baseStackFileContent`` (if available).

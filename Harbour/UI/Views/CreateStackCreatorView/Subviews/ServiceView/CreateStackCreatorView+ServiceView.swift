@@ -39,6 +39,7 @@ extension CreateStackCreatorView {
 			Form {
 				GeneralSection(
 					service: $editedService,
+					isServiceNameTaken: isServiceNameTaken,
 					focusedField: $focusedField
 				)
 
@@ -148,8 +149,12 @@ extension CreateStackCreatorView {
 // MARK: - Helpers
 
 private extension CreateStackCreatorView.ServiceView {
+	var isServiceNameTaken: Bool {
+		viewModel.isServiceNameTaken(editedService.serviceName, excluding: service?.id)
+	}
+
 	var canSave: Bool {
-		!editedService.serviceName.isReallyEmpty && !editedService.image.isReallyEmpty
+		!editedService.serviceName.isReallyEmpty && !editedService.image.isReallyEmpty && !isServiceNameTaken
 	}
 }
 

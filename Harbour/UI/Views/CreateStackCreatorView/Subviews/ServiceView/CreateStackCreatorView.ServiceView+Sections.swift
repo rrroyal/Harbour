@@ -13,6 +13,7 @@ extension CreateStackCreatorView.ServiceView {
 
 	struct GeneralSection: View {
 		@Binding var service: CreateStackCreatorView.ViewModel.Service
+		var isServiceNameTaken: Bool
 		@FocusState.Binding var focusedField: CreateStackCreatorView.ServiceView.Field?
 
 		var body: some View {
@@ -32,6 +33,11 @@ extension CreateStackCreatorView.ServiceView {
 					}
 				} header: {
 					Text("CreateStackCreatorView.ServiceView.GeneralSection.ServiceName.Header")
+				} footer: {
+					if isServiceNameTaken {
+						Text("CreateStackCreatorView.ServiceView.GeneralSection.ServiceName.Taken")
+							.foregroundStyle(.red)
+					}
 				}
 
 				NormalizedSection {
