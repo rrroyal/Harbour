@@ -14,12 +14,17 @@ import SwiftUI
 extension CreateStackView {
 	/// Sections of ``CreateStackView`` for building the stack with the creator.
 	struct CreatorSection: View {
-		@Environment(CreateStackView.CreatorSection.ViewModel.self) private var viewModel
+		@Environment(CreateStackView.ViewModel.self) private var viewModel
 
 		var body: some View {
+			@Bindable var viewModel = viewModel
+
 			if viewModel.isStackFileLoaded {
 				ServicesSection()
-				EnvironmentSection()
+				CreateStackView.EnvironmentSection(
+					stackEnvironment: $viewModel.stackEnvironment,
+					environmentEditorMode: $viewModel.environmentEditorMode
+				)
 				NetworksSection()
 			}
 		}
@@ -32,15 +37,21 @@ extension CreateStackView.CreatorSection {
 	/// Sheets and alerts presented by the creator's sections.
 	struct PresentationsViewModifier: ViewModifier {
 		@Environment(\.dismiss) private var dismiss
-		@Bindable var viewModel: ViewModel
+		@Bindable var viewModel: CreateStackView.ViewModel
 		/// Submits the stack again, after confirming that its comments and anchors will be removed.
 		let submitAction: (_ pullImage: Bool) -> Void
 		/// Switches to editing the stack file manually.
 		let editStackFileAction: () -> Void
 
+		/// Error loading the stack file for the creator - presented only in the creator mode.
+		private var loadStackFileError: Error? {
+			guard viewModel.mode == .creator else { return nil }
+			return viewModel.fetchStackFileError ?? viewModel.parseStackFileError
+		}
+
 		/// Whether the stack file was fetched, but couldn't be parsed.
 		private var isStackFileInvalid: Bool {
-			viewModel.fetchStackFileError is ComposeDocument.Error
+			viewModel.fetchStackFileError == nil && viewModel.parseStackFileError != nil
 		}
 
 		func body(content: Content) -> some View {
@@ -60,21 +71,18 @@ extension CreateStackView.CreatorSection {
 					)
 					.modifier(StyledSheetViewModifier())
 				}
-				.sheet(item: $viewModel.environmentEditorMode) { mode in
-					ServiceView.EditEnvironmentSheetContentView(
-						entry: mode.unwrapped,
-						environment: $viewModel.stackEnvironment,
-						suggestions: .init()
-					)
-					.modifier(StyledSheetViewModifier())
-				}
 				.alert(
 					isStackFileInvalid ? "CreateStackView.CreatorSection.Alert.ReadStackFileFailed" : "CreateStackView.CreatorSection.Alert.LoadStackFileFailed",
 					isPresented: .init(
-						get: { viewModel.fetchStackFileError != nil },
-						set: { if !$0 { viewModel.fetchStackFileError = nil } }
+						get: { loadStackFileError != nil },
+						set: {
+							if !$0 {
+								viewModel.fetchStackFileError = nil
+								viewModel.parseStackFileError = nil
+							}
+						}
 					),
-					presenting: viewModel.fetchStackFileError
+					presenting: loadStackFileError
 				) { _ in
 					// Fetching the stack file again won't fix an invalid one
 					if !isStackFileInvalid {
@@ -114,7 +122,7 @@ extension CreateStackView.CreatorSection {
 					Text("CreateStackView.CreatorSection.Alert.FormattingLoss.Message")
 				}
 				.overlay {
-					if viewModel.isFetchingStackFile {
+					if viewModel.mode == .creator && viewModel.isFetchingStackFile {
 						ProgressView("CreateStackView.FetchingStackFile")
 					}
 				}
@@ -129,7 +137,7 @@ extension CreateStackView.CreatorSection {
 
 private extension CreateStackView.CreatorSection {
 	struct ServicesSection: View {
-		@Environment(CreateStackView.CreatorSection.ViewModel.self) private var viewModel
+		@Environment(CreateStackView.ViewModel.self) private var viewModel
 
 		var body: some View {
 			NormalizedSection {
@@ -141,21 +149,21 @@ private extension CreateStackView.CreatorSection {
 							.fontDesign(.monospaced)
 							.fullWidth(alignment: .leading)
 					}
-					//					.contextMenu {
-					//						Button {
-					//							viewModel.serviceEditorMode = .edit(service)
-					//						} label: {
-					//							Label("Generic.Edit", systemImage: SFSymbol.edit)
-					//						}
-					//						.labelStyle(.titleAndIcon)
-					//
-					//						Button(role: .destructive) {
-					//							viewModel.removeService(service)
-					//						} label: {
-					//							Label("Generic.Remove", systemImage: SFSymbol.remove)
-					//						}
-					//						.labelStyle(.titleAndIcon)
-					//					}
+//					.contextMenu {
+//						Button {
+//							viewModel.serviceEditorMode = .edit(service)
+//						} label: {
+//							Label("Generic.Edit", systemImage: SFSymbol.edit)
+//						}
+//						.labelStyle(.titleAndIcon)
+//
+//						Button(role: .destructive) {
+//							viewModel.removeService(service)
+//						} label: {
+//							Label("Generic.Remove", systemImage: SFSymbol.remove)
+//						}
+//						.labelStyle(.titleAndIcon)
+//					}
 					.swipeActions(edge: .trailing) {
 						Button(role: .destructive) {
 							viewModel.removeService(service)
@@ -182,78 +190,11 @@ private extension CreateStackView.CreatorSection {
 	}
 }
 
-// MARK: - EnvironmentSection
-
-private extension CreateStackView.CreatorSection {
-	struct EnvironmentSection: View {
-		@Environment(CreateStackView.CreatorSection.ViewModel.self) private var viewModel
-
-		var body: some View {
-			let environmentSorted = viewModel.stackEnvironment.sorted()
-
-			NormalizedSection {
-				ForEach(environmentSorted) { entry in
-					Button {
-						viewModel.environmentEditorMode = .edit(entry)
-					} label: {
-						LabeledContent {
-							Text(entry.value)
-								.multilineTextAlignment(.trailing)
-						} label: {
-							Text(entry.key)
-						}
-						.fullWidth(alignment: .leading)
-					}
-					.fontDesign(.monospaced)
-					//					.contextMenu {
-					//						Button(role: .destructive) {
-					//							Haptics.generateIfEnabled(.light)
-					//							viewModel.stackEnvironment.removeAll { $0 == entry }
-					//						} label: {
-					//							Label("Generic.Remove", systemImage: SFSymbol.remove)
-					//						}
-					//						.labelStyle(.titleAndIcon)
-					//						.tint(.red)
-					//					}
-					.swipeActions(edge: .trailing) {
-						Button(role: .destructive) {
-							Haptics.generateIfEnabled(.light)
-							viewModel.stackEnvironment.removeAll { $0 == entry }
-						} label: {
-							Label("Generic.Remove", systemImage: SFSymbol.remove)
-						}
-					}
-				}
-
-				Button {
-					viewModel.environmentEditorMode = .add
-				} label: {
-					Label("CreateStackView.AddEnvironmentValue", systemImage: SFSymbol.plus)
-						.fullWidth(alignment: .leading)
-				}
-			} header: {
-				Text("CreateStackView.CreatorSection.EnvironmentSection.Header")
-			} footer: {
-				let randomKey = viewModel.stackEnvironment.randomElement()?.key
-				let loc: LocalizedStringResource = if let randomKey {
-					"CreateStackView.CreatorSection.EnvironmentSection.FooterWithKey \(randomKey)"
-				} else {
-					"CreateStackView.CreatorSection.EnvironmentSection.Footer"
-				}
-				Text(loc)
-					.contentTransition(.opacity)
-					.animation(.default, value: randomKey)
-			}
-			.animation(.default, value: environmentSorted)
-		}
-	}
-}
-
 // MARK: - NetworksSection
 
 private extension CreateStackView.CreatorSection {
 	struct NetworksSection: View {
-		@Environment(CreateStackView.CreatorSection.ViewModel.self) private var viewModel
+		@Environment(CreateStackView.ViewModel.self) private var viewModel
 
 		var body: some View {
 			NormalizedSection {
@@ -265,21 +206,21 @@ private extension CreateStackView.CreatorSection {
 							.fontDesign(.monospaced)
 							.fullWidth(alignment: .leading)
 					}
-					//					.contextMenu {
-					//						Button {
-					//							viewModel.networkEditorMode = .edit(network)
-					//						} label: {
-					//							Label("Generic.Edit", systemImage: SFSymbol.edit)
-					//						}
-					//						.labelStyle(.titleAndIcon)
-					//
-					//						Button(role: .destructive) {
-					//							viewModel.removeNetwork(network)
-					//						} label: {
-					//							Label("Generic.Remove", systemImage: SFSymbol.remove)
-					//						}
-					//						.labelStyle(.titleAndIcon)
-					//					}
+//					.contextMenu {
+//						Button {
+//							viewModel.networkEditorMode = .edit(network)
+//						} label: {
+//							Label("Generic.Edit", systemImage: SFSymbol.edit)
+//						}
+//						.labelStyle(.titleAndIcon)
+//
+//						Button(role: .destructive) {
+//							viewModel.removeNetwork(network)
+//						} label: {
+//							Label("Generic.Remove", systemImage: SFSymbol.remove)
+//						}
+//						.labelStyle(.titleAndIcon)
+//					}
 					.swipeActions(edge: .trailing) {
 						Button(role: .destructive) {
 							viewModel.removeNetwork(network)
@@ -314,5 +255,5 @@ private extension CreateStackView.CreatorSection {
 	Form {
 		CreateStackView.CreatorSection()
 	}
-	.environment(CreateStackView.CreatorSection.ViewModel(portainerStore: portainerStore))
+	.environment(CreateStackView.ViewModel(portainerStore: portainerStore))
 }

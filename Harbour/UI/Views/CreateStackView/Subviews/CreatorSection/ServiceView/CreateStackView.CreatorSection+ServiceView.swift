@@ -10,19 +10,19 @@ import SwiftUI
 
 extension CreateStackView.CreatorSection {
 	struct ServiceView: View {
-		@Environment(CreateStackView.CreatorSection.ViewModel.self) private var viewModel
+		@Environment(CreateStackView.ViewModel.self) private var viewModel
 		@Environment(\.dismiss) private var dismiss
 
-		var service: ViewModel.Service?
+		var service: CreateStackView.ViewModel.Service?
 
-		@State private var editedService: ViewModel.Service
+		@State private var editedService: CreateStackView.ViewModel.Service
 		@State private var presentedSheet: Sheet?
 		@FocusState private var focusedField: Field?
 
-		init(service: ViewModel.Service?) {
+		init(service: CreateStackView.ViewModel.Service?) {
 			self.service = service
 			self._editedService = State(
-				initialValue: service ?? ViewModel.Service(
+				initialValue: service ?? .init(
 					serviceName: "",
 					image: "",
 					environment: [],
@@ -233,13 +233,13 @@ private extension CreateStackView.CreatorSection.ServiceView {
 	NavigationStack {
 		CreateStackView.CreatorSection.ServiceView(service: nil)
 	}
-	.environment(CreateStackView.CreatorSection.ViewModel(portainerStore: portainerStore))
+	.environment(CreateStackView.ViewModel(portainerStore: portainerStore))
 }
 
 #Preview("Edit Service") {
 	let preferences = Preferences()
 	let portainerStore = PortainerStore(preferences: preferences)
-	let service = CreateStackView.CreatorSection.ViewModel.Service(
+	let service = CreateStackView.ViewModel.Service(
 		serviceName: "nginx",
 		image: "nginx:latest",
 		environment: [
@@ -264,5 +264,5 @@ private extension CreateStackView.CreatorSection.ServiceView {
 	NavigationStack {
 		CreateStackView.CreatorSection.ServiceView(service: service)
 	}
-	.environment(CreateStackView.CreatorSection.ViewModel(portainerStore: portainerStore))
+	.environment(CreateStackView.ViewModel(portainerStore: portainerStore))
 }

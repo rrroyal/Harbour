@@ -53,23 +53,12 @@ struct StackContextMenu: View {
 				item(isAvailable: isEditable) {
 					Button {
 						if let stack {
-							sceneDelegate?.stackSheet = .editStack(stack)
+							sceneDelegate?.stackSheet = .edit(stack)
 						}
 					} label: {
 						Label("Generic.Edit", systemImage: SFSymbol.edit)
 					}
 					.keyboardShortcut("e", modifiers: .command)
-				}
-
-				item(isAvailable: isEditable) {
-					Button {
-						if let stack {
-							sceneDelegate?.stackSheet = .editStackFile(stack)
-						}
-					} label: {
-						Label("StackContextMenu.EditStackFile", systemImage: "doc.text")
-					}
-					.keyboardShortcut("e", modifiers: [.command, .option])
 				}
 			}
 

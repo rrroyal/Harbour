@@ -12,7 +12,7 @@ import UniformTypeIdentifiers
 
 extension CreateStackView.ManualSection {
 	struct StackFileSection: View {
-		@Environment(CreateStackView.ManualSection.ViewModel.self) private var viewModel
+		@Environment(CreateStackView.ViewModel.self) private var viewModel
 		@Environment(\.errorHandler) private var errorHandler
 		var allowedContentTypes: [UTType]
 
@@ -68,7 +68,7 @@ private extension CreateStackView.ManualSection.StackFileSection {
 				}
 
 				guard let url else {
-					throw CreateStackView.ManualSection.ViewModel.Error.unableToAccessFile
+					throw CreateStackView.ViewModel.Error.unableToAccessFile
 				}
 
 				#if os(iOS)
@@ -76,7 +76,7 @@ private extension CreateStackView.ManualSection.StackFileSection {
 				#elseif os(macOS)
 				let securityScopedResource = false
 				#endif
-				return try CreateStackView.ManualSection.ViewModel.readStackFile(at: url, securityScopedResource: securityScopedResource)
+				return try CreateStackView.ViewModel.readStackFile(at: url, securityScopedResource: securityScopedResource)
 			}
 
 			Task { @MainActor in
@@ -97,7 +97,7 @@ private extension CreateStackView.ManualSection.StackFileSection {
 
 private extension CreateStackView.ManualSection.StackFileSection {
 	struct ViewForFileContent: View {
-		@Environment(CreateStackView.ManualSection.ViewModel.self) private var viewModel
+		@Environment(CreateStackView.ViewModel.self) private var viewModel
 		var stackFileContent: String
 
 		var body: some View {
@@ -149,7 +149,7 @@ private extension CreateStackView.ManualSection.StackFileSection {
 	}
 
 	struct ViewForLoading: View {
-		@Environment(CreateStackView.ManualSection.ViewModel.self) private var viewModel
+		@Environment(CreateStackView.ViewModel.self) private var viewModel
 
 		var body: some View {
 			ProgressView()
@@ -171,7 +171,7 @@ private extension CreateStackView.ManualSection.StackFileSection {
 	}
 
 	struct ViewForEmpty: View {
-		@Environment(CreateStackView.ManualSection.ViewModel.self) private var viewModel
+		@Environment(CreateStackView.ViewModel.self) private var viewModel
 
 		var body: some View {
 			Group {
@@ -202,10 +202,10 @@ private extension CreateStackView.ManualSection.StackFileSection {
 						.fullWidth(alignment: .leading)
 				}
 
-				if let stackID = viewModel.stackID {
+				if !viewModel.shouldCreateNewStack {
 					Button {
 						Haptics.generateIfEnabled(.light)
-						viewModel.fetchStackFile(for: stackID)
+						viewModel.fetchStackFile(replacingStackFileContent: true)
 					} label: {
 						Label("CreateStackView.StackFile.Fetch", systemImage: "arrow.down.document")
 							.fullWidth(alignment: .leading)
@@ -230,5 +230,5 @@ private extension CreateStackView.ManualSection.StackFileSection {
 			allowedContentTypes: []
 		)
 	}
-	.environment(CreateStackView.ManualSection.ViewModel(portainerStore: portainerStore))
+	.environment(CreateStackView.ViewModel(portainerStore: portainerStore))
 }

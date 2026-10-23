@@ -100,8 +100,8 @@ extension QueuedAction {
 			var endpointID: Endpoint.ID
 			var name: String
 			var environment: [KeyValueEntry]
-			var services: [CreateStackView.CreatorSection.ViewModel.Service]
-			var networks: [CreateStackView.CreatorSection.ViewModel.Network]
+			var services: [CreateStackView.ViewModel.Service]
+			var networks: [CreateStackView.ViewModel.Network]
 			var stackFileContent: String
 			var pullImage: Bool = false
 		}

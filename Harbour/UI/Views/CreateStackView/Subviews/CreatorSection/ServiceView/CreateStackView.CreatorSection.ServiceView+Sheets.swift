@@ -13,9 +13,9 @@ extension CreateStackView.CreatorSection.ServiceView {
 	enum Sheet: Identifiable {
 		case editEnvironment(KeyValueEntry?)
 		case editLabel(KeyValueEntry?)
-		case editVolume(CreateStackView.CreatorSection.ViewModel.Service.Volume?)
-		case editPort(CreateStackView.CreatorSection.ViewModel.Service.PortEntry?)
-		case editNetwork(CreateStackView.CreatorSection.ViewModel.Network?)
+		case editVolume(CreateStackView.ViewModel.Service.Volume?)
+		case editPort(CreateStackView.ViewModel.Service.PortEntry?)
+		case editNetwork(CreateStackView.ViewModel.Network?)
 
 		var id: String {
 			switch self {
@@ -105,7 +105,7 @@ extension CreateStackView.CreatorSection.ServiceView {
 
 extension CreateStackView.CreatorSection.ServiceView {
 	struct EditVolumeSheetContentView: View {
-		typealias Volume = CreateStackView.CreatorSection.ViewModel.Service.Volume
+		typealias Volume = CreateStackView.ViewModel.Service.Volume
 
 		var volume: Volume?
 		@Binding var volumes: [Volume]
@@ -137,7 +137,7 @@ extension CreateStackView.CreatorSection.ServiceView {
 
 extension CreateStackView.CreatorSection.ServiceView {
 	struct EditPortSheetContentView: View {
-		typealias PortEntry = CreateStackView.CreatorSection.ViewModel.Service.PortEntry
+		typealias PortEntry = CreateStackView.ViewModel.Service.PortEntry
 
 		var port: PortEntry?
 		@Binding var ports: [PortEntry]
@@ -169,7 +169,7 @@ extension CreateStackView.CreatorSection.ServiceView {
 
 extension CreateStackView.CreatorSection.ServiceView {
 	struct EditNetworkSheetContentView: View {
-		typealias Network = CreateStackView.CreatorSection.ViewModel.Network
+		typealias Network = CreateStackView.ViewModel.Network
 
 		var network: Network?
 		let onDidSave: ((Network) -> Void)?

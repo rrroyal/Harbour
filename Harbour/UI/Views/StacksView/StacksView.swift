@@ -71,20 +71,13 @@ struct StacksView: View {
 		.animation(.default, value: appState.actionQueueToolbarSnapshot)
 		.sheet(item: $sceneDelegate.stackSheet) { sheet in
 			switch sheet {
-			case .editStack(let stack):
-				SheetContentView(stack: stack, mode: .creator)
-			case .editStackFile(let stack):
-				SheetContentView(stack: stack, mode: .manual)
-			case .manual:
-				SheetContentView(stack: nil, mode: .manual)
-#if os(iOS)
-					.navigationTransition(.zoom(sourceID: CreateStackView.id, in: namespace))
-#endif
-			case .creator:
+			case .create:
 				SheetContentView(stack: nil, mode: .creator)
 #if os(iOS)
 					.navigationTransition(.zoom(sourceID: CreateStackView.id, in: namespace))
 #endif
+			case .edit(let stack):
+				SheetContentView(stack: stack, mode: .creator)
 			}
 		}
 		.onChange(of: sceneDelegate.selectedStackNameForStacksView) { _, stackName in
@@ -125,12 +118,11 @@ private extension StacksView {
 
 	func onKeyPress(_ keyPress: KeyPress) -> KeyPress.Result {
 		switch keyPress.key {
-			// ⌘F
 		case "f" where keyPress.modifiers.contains(.command):
 			viewModel.isSearchActive = true
 			return .handled
 		case "n" where keyPress.modifiers.contains(.command):
-			sceneDelegate.stackSheet = .manual
+			sceneDelegate.stackSheet = .create
 			return .handled
 		default:
 			return .ignored
@@ -166,7 +158,7 @@ private extension StacksView {
 				Label("StacksView.CreateStack", systemImage: SFSymbol.plus)
 			} primaryAction: {
 				// Open the new creator by default
-				sceneDelegate.stackSheet = .creator
+				sceneDelegate.stackSheet = .create
 			}
 			.disabled(!portainerStore.isSetup)
 		}

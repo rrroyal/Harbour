@@ -544,14 +544,14 @@ extension ComposeDocumentTests {
 
 // MARK: - CreatorSectionViewModelTests
 
-@Suite("CreateStackView.CreatorSection.ViewModel")
+@Suite("CreateStackView.ViewModel")
 @MainActor
 struct CreatorSectionViewModelTests {
 	typealias Service = ComposeDocument.Service
 	typealias Network = ComposeDocument.Network
 
-	private func makeViewModel() throws -> CreateStackView.CreatorSection.ViewModel {
-		let viewModel = CreateStackView.CreatorSection.ViewModel(portainerStore: PortainerStore(preferences: Preferences()))
+	private func makeViewModel() throws -> CreateStackView.ViewModel {
+		let viewModel = CreateStackView.ViewModel(portainerStore: PortainerStore(preferences: Preferences()))
 		try viewModel.loadStackFile(ComposeFixtures.full)
 		return viewModel
 	}

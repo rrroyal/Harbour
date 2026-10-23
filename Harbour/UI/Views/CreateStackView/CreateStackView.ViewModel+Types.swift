@@ -1,5 +1,5 @@
 //
-//  CreateStackView.CreatorSection.ViewModel+Types.swift
+//  CreateStackView.ViewModel+Types.swift
 //  Harbour
 //
 //  Created by royal on 14/06/2026.
@@ -9,7 +9,7 @@
 import Foundation
 import PortainerKit
 
-extension CreateStackView.CreatorSection.ViewModel {
+extension CreateStackView.ViewModel {
 		struct Service: Codable, Identifiable, Hashable, Sendable {
 		var id: String { serviceName }
 
@@ -33,7 +33,7 @@ extension CreateStackView.CreatorSection.ViewModel {
 	}
 }
 
-extension CreateStackView.CreatorSection.ViewModel.Service {
+extension CreateStackView.ViewModel.Service {
 	mutating func removeEnvironmentEntry(_ entry: KeyValueEntry) {
 		environment.removeAll { $0 == entry }
 	}
@@ -50,12 +50,12 @@ extension CreateStackView.CreatorSection.ViewModel.Service {
 		ports.removeAll { $0 == port }
 	}
 
-	mutating func removeNetwork(_ network: CreateStackView.CreatorSection.ViewModel.Network) {
+	mutating func removeNetwork(_ network: CreateStackView.ViewModel.Network) {
 		networks.removeAll { $0 == network }
 	}
 }
 
-extension CreateStackView.CreatorSection.ViewModel.Service {
+extension CreateStackView.ViewModel.Service {
 		struct Volume: Codable, Identifiable, Hashable, Sendable {
 		/// Container path - must be unique within a service
 		var id: String { target }

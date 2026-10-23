@@ -14,13 +14,11 @@ import SwiftUI
 
 /// Creates or updates a stack, either with the creator or by editing its stack file manually.
 ///
-/// Both modes share the stack name - switching between them replaces the rest of the sections, keeping their state.
+/// Both modes edit the same stack - switching between them replaces the mode-specific sections, keeping their state.
 struct CreateStackView: View {
 	@Environment(AppState.self) private var appState
 	@Environment(\.dismiss) private var dismiss
-	@State private var mode: Mode
-	@State private var creatorViewModel: CreatorSection.ViewModel
-	@State private var manualViewModel: ManualSection.ViewModel
+	@State private var viewModel: ViewModel
 	@State private var isSubmitting = false
 	@State private var submitError: Error?
 	private let actionID: ActionQueue.Action.ID?
@@ -34,31 +32,14 @@ struct CreateStackView: View {
 		actionID: ActionQueue.Action.ID? = nil,
 		failure: ActionQueue.Failure? = nil
 	) {
-		let creatorViewModel = CreatorSection.ViewModel(portainerStore: portainerStore)
-		let manualViewModel = ManualSection.ViewModel(portainerStore: portainerStore)
-		var mode = mode
-
-		switch draft {
-		case .creator(let draft)?:
-			mode = .creator
-			creatorViewModel.restore(from: draft)
-			manualViewModel.serverURL = draft.serverURL
-			manualViewModel.configure(stackID: draft.stackID, endpointID: draft.endpointID, name: draft.name, environment: draft.environment)
-		case .manual(let draft)?:
-			mode = .manual
-			manualViewModel.restore(from: draft)
-			creatorViewModel.serverURL = draft.serverURL
-			creatorViewModel.configure(stackID: draft.stackID, endpointID: draft.endpointID, name: draft.name, environment: draft.environment)
-		case nil:
-			if let existingStack {
-				creatorViewModel.configure(existingStack: existingStack)
-				manualViewModel.configure(existingStack: existingStack)
-			}
+		let viewModel = ViewModel(portainerStore: portainerStore, mode: mode)
+		if let draft {
+			viewModel.restore(from: draft)
+		} else if let existingStack {
+			viewModel.configure(existingStack: existingStack)
 		}
 
-		self._mode = .init(initialValue: mode)
-		self._creatorViewModel = .init(initialValue: creatorViewModel)
-		self._manualViewModel = .init(initialValue: manualViewModel)
+		self._viewModel = .init(initialValue: viewModel)
 		self.actionID = actionID
 		self.failure = failure
 	}
@@ -66,11 +47,11 @@ struct CreateStackView: View {
 	var body: some View {
 		Form {
 			NameSection(
-				name: mode == .creator ? $creatorViewModel.stackName : $manualViewModel.stackName,
-				isEditable: shouldCreateNewStack
+				name: $viewModel.stackName,
+				isEditable: viewModel.shouldCreateNewStack
 			)
 
-			switch mode {
+			switch viewModel.mode {
 			case .creator:
 				CreatorSection()
 			case .manual:
@@ -80,11 +61,19 @@ struct CreateStackView: View {
 		.formStyle(.grouped)
 		.scrollDismissesKeyboard(.interactively)
 		.modifier(CreatorSection.PresentationsViewModifier(
-			viewModel: creatorViewModel,
+			viewModel: viewModel,
 			submitAction: { submitStack(pullImage: $0) },
-			editStackFileAction: { switchMode(to: .manual) }
+			editStackFileAction: { viewModel.mode = .manual }
 		))
-		.modifier(ManualSection.PresentationsViewModifier(viewModel: manualViewModel))
+		.modifier(ManualSection.PresentationsViewModifier(viewModel: viewModel))
+		.sheet(item: $viewModel.environmentEditorMode) { mode in
+			CreatorSection.ServiceView.EditEnvironmentSheetContentView(
+				entry: mode.unwrapped,
+				environment: $viewModel.stackEnvironment,
+				suggestions: .init()
+			)
+			.modifier(CreatorSection.StyledSheetViewModifier())
+		}
 		.toolbar {
 			ToolbarItem(placement: .primaryAction) {
 				CreateButton(
@@ -105,7 +94,7 @@ struct CreateStackView: View {
 		.actionFailureAlert(
 			submissionFailedAlertTitle,
 			failure: failure,
-			retryAction: canCreateStack ? { submitStack() } : nil
+			retryAction: viewModel.canCreateStack ? { submitStack() } : nil
 		)
 		.alert(
 			Text(submissionFailedAlertTitle),
@@ -119,17 +108,20 @@ struct CreateStackView: View {
 		} message: { error in
 			Text(error.localizedDescription)
 		}
-		.environment(creatorViewModel)
-		.environment(manualViewModel)
-		.navigationTitle(shouldCreateNewStack ? "CreateStackView.Title.Create" : "CreateStackView.Title.Update")
+		.environment(viewModel)
+		.navigationTitle(viewModel.shouldCreateNewStack ? "CreateStackView.Title.Create" : "CreateStackView.Title.Update")
 		#if os(iOS)
 		.navigationBarTitleDisplayMode(.inline)
 		#endif
-		.addingCloseButton(hasChanges: creatorViewModel.hasChanges || manualViewModel.hasChanges)
+		.addingCloseButton(hasChanges: viewModel.hasChanges)
 		.animation(.default, value: isSubmitting)
-		.animation(.default, value: mode)
-		.task(id: mode) {
-			await fetchStackFileIfNeeded()
+		.animation(.default, value: viewModel.mode)
+		.animation(.default, value: viewModel.stackEnvironment)
+		.task {
+			// Existing stacks need their stack file - both for editing it manually and for the creator
+			if !viewModel.shouldCreateNewStack && !viewModel.isFetchingStackFile && (viewModel.stackFileContent == nil || !viewModel.isStackFileLoaded) {
+				await viewModel.fetchStackFile()?.value
+			}
 		}
 	}
 }
@@ -148,29 +140,11 @@ extension CreateStackView {
 // MARK: - CreateStackView+Helpers
 
 private extension CreateStackView {
-	var shouldCreateNewStack: Bool {
-		creatorViewModel.shouldCreateNewStack
-	}
-
-	var stackName: String {
-		switch mode {
-		case .creator: creatorViewModel.stackName
-		case .manual: manualViewModel.stackName
-		}
-	}
-
-	var canCreateStack: Bool {
-		switch mode {
-		case .creator: creatorViewModel.canCreateStack
-		case .manual: manualViewModel.canCreateStack
-		}
-	}
-
 	var submissionFailedAlertTitle: LocalizedStringResource {
-		if shouldCreateNewStack {
-			"CreateStackView.Alert.CreateFailed \(stackName)"
+		if viewModel.shouldCreateNewStack {
+			"CreateStackView.Alert.CreateFailed \(viewModel.stackName)"
 		} else {
-			"CreateStackView.Alert.UpdateFailed \(stackName)"
+			"CreateStackView.Alert.UpdateFailed \(viewModel.stackName)"
 		}
 	}
 }
@@ -178,50 +152,19 @@ private extension CreateStackView {
 // MARK: - CreateStackView+Actions
 
 private extension CreateStackView {
-	func switchMode(to newMode: Mode) {
-		guard newMode != mode else { return }
-		Haptics.generateIfEnabled(.selectionChanged)
-
-		// Keep the name - the rest of the sections are replaced
-		switch newMode {
-		case .creator: creatorViewModel.stackName = manualViewModel.stackName
-		case .manual: manualViewModel.stackName = creatorViewModel.stackName
-		}
-		mode = newMode
-	}
-
-	/// Fetches the stack file of an existing stack for the current mode, if it hasn't been loaded yet.
-	func fetchStackFileIfNeeded() async {
-		switch mode {
-		case .creator:
-			if !creatorViewModel.isStackFileLoaded && !creatorViewModel.isFetchingStackFile {
-				await creatorViewModel.fetchStackFile()?.value
-			}
-		case .manual:
-			if let stackID = manualViewModel.stackID, manualViewModel.stackFileContent == nil, !manualViewModel.isFetchingStackFile {
-				try? await manualViewModel.fetchStackFile(for: stackID).value
-			}
-		}
-	}
-
 	func submitStack(pullImage: Bool? = nil) {
-		guard !isSubmitting, canCreateStack else { return }
+		guard !isSubmitting, viewModel.canCreateStack else { return }
 
+		let pullImage = pullImage ?? viewModel.pullImage
 		let action: QueuedAction.Stack
 		do {
-			switch mode {
-			case .creator:
-				let pullImage = pullImage ?? creatorViewModel.pullImage
-				guard let draft = try creatorViewModel.actionDraft(pullImage: pullImage) else { return }
-				if !creatorViewModel.isFormattingLossConfirmed && creatorViewModel.losesFormatting(saving: draft.stackFileContent) {
-					creatorViewModel.formattingLossConfirmationPullImage = pullImage
-					return
-				}
-				action = .creator(draft)
-			case .manual:
-				guard let draft = manualViewModel.actionDraft(pullImage: pullImage ?? manualViewModel.pullImage) else { return }
-				action = .manual(draft)
+			guard let draft = try viewModel.actionDraft(pullImage: pullImage) else { return }
+			if case .creator(let creatorDraft) = draft,
+			   !viewModel.isFormattingLossConfirmed && viewModel.losesFormatting(saving: creatorDraft.stackFileContent) {
+				viewModel.formattingLossConfirmationPullImage = pullImage
+				return
 			}
+			action = draft
 		} catch {
 			Haptics.generateIfEnabled(.error)
 			submitError = error
@@ -349,7 +292,7 @@ extension CreateStackView {
 
 #Preview {
 	let preferences = Preferences()
-	let portainerStore = PortainerStore(preferences: preferences)
+	let portainerStore = PortainerStore.preview()
 
 	NavigationStack {
 		CreateStackView(portainerStore: portainerStore)

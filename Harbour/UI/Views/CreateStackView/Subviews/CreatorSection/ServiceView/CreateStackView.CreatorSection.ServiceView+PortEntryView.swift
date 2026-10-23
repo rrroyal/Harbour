@@ -12,20 +12,20 @@ extension CreateStackView.CreatorSection.ServiceView {
 	struct PortEntryView: View {
 		@Environment(\.dismiss) private var dismiss
 
-		var entry: CreateStackView.CreatorSection.ViewModel.Service.PortEntry?
-		var onSave: (CreateStackView.CreatorSection.ViewModel.Service.PortEntry) -> Void
+		var entry: CreateStackView.ViewModel.Service.PortEntry?
+		var onSave: (CreateStackView.ViewModel.Service.PortEntry) -> Void
 		var removeAction: () -> Void
 
 		@State private var hostPort: UInt16?
 		@State private var containerPort: UInt16?
-		@State private var proto: CreateStackView.CreatorSection.ViewModel.Service.PortEntry.Proto
+		@State private var proto: CreateStackView.ViewModel.Service.PortEntry.Proto
 		@FocusState private var focusedField: Field?
 
 		private let numberFormatter = NumberFormatter()
 
 		init(
-			entry: CreateStackView.CreatorSection.ViewModel.Service.PortEntry?,
-			onSave: @escaping (CreateStackView.CreatorSection.ViewModel.Service.PortEntry) -> Void,
+			entry: CreateStackView.ViewModel.Service.PortEntry?,
+			onSave: @escaping (CreateStackView.ViewModel.Service.PortEntry) -> Void,
 			removeAction: @escaping () -> Void
 		) {
 			self.entry = entry
@@ -83,7 +83,7 @@ extension CreateStackView.CreatorSection.ServiceView {
 			.scrollDismissesKeyboard(.interactively)
 			.safeAreaInset(edge: .top) {
 				Picker("CreateStackView.CreatorSection.ServiceView.PortEntryView.Protocol", selection: $proto) {
-					ForEach(CreateStackView.CreatorSection.ViewModel.Service.PortEntry.Proto.allCases, id: \.self) { p in
+					ForEach(CreateStackView.ViewModel.Service.PortEntry.Proto.allCases, id: \.self) { p in
 						Text(p.rawValue.uppercased())
 							.tag(p)
 					}
@@ -146,7 +146,7 @@ private extension CreateStackView.CreatorSection.ServiceView.PortEntryView {
 	func saveEntry() {
 		guard canSave, let hostPort, let containerPort else { return }
 
-		let entry = CreateStackView.CreatorSection.ViewModel.Service.PortEntry(
+		let entry = CreateStackView.ViewModel.Service.PortEntry(
 			hostPort: hostPort,
 			containerPort: containerPort,
 			proto: proto

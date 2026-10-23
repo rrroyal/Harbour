@@ -15,6 +15,8 @@ import UniformTypeIdentifiers
 extension CreateStackView {
 	/// Sections of ``CreateStackView`` for editing the stack file manually.
 	struct ManualSection: View {
+		@Environment(CreateStackView.ViewModel.self) private var viewModel
+
 		static let allowedContentTypes: [UTType] = [
 			.yaml,
 			.text,
@@ -22,8 +24,13 @@ extension CreateStackView {
 		]
 
 		var body: some View {
+			@Bindable var viewModel = viewModel
+
 			StackFileSection(allowedContentTypes: Self.allowedContentTypes)
-			StackEnvironmentSection()
+			CreateStackView.EnvironmentSection(
+				stackEnvironment: $viewModel.stackEnvironment,
+				environmentEditorMode: $viewModel.environmentEditorMode
+			)
 		}
 	}
 }
@@ -34,40 +41,12 @@ extension CreateStackView.ManualSection {
 	/// Sheets presented by the manual editor's sections.
 	struct PresentationsViewModifier: ViewModifier {
 		@Environment(\.errorHandler) private var errorHandler
-		@Bindable var viewModel: ViewModel
+		@Bindable var viewModel: CreateStackView.ViewModel
 
 		func body(content: Content) -> some View {
 			content
 				.fileImporter(isPresented: $viewModel.isFileImportSheetPresented, allowedContentTypes: CreateStackView.ManualSection.allowedContentTypes) { result in
 					handleStackFileResult(result)
-				}
-				.sheet(isPresented: $viewModel.isEnvironmentEntrySheetPresented) {
-					viewModel.editedEnvironmentEntry = nil
-				} content: {
-					let oldEntry = viewModel.editedEnvironmentEntry
-					NavigationStack {
-						KeyValueEditView(
-							entry: oldEntry,
-							validateKey: { key in
-								viewModel.stackEnvironment.contains { $0 != oldEntry && $0.key == key } ? "KeyValueEditView.Key.Taken" : nil
-							}
-						) { newEntry in
-							viewModel.editEnvironmentEntry(old: oldEntry, new: newEntry)
-						} removeAction: {
-							if let oldEntry {
-								viewModel.editEnvironmentEntry(old: oldEntry, new: nil)
-							}
-						}
-						#if os(iOS)
-						.navigationBarTitleDisplayMode(.inline)
-						#endif
-						.navigationTitle(oldEntry != nil ? "CreateStackView.EditEnvironmentValue" : "CreateStackView.AddEnvironmentValue")
-						.addingCloseButton()
-					}
-					.presentationDetents([.medium, .large])
-					.presentationSizing(.fitted)
-					.presentationDragIndicator(.hidden)
-					.presentationContentInteraction(.resizes)
 				}
 				.sheet(isPresented: $viewModel.isTextEditorSheetPresented) {
 					TextEditorView(
@@ -81,13 +60,12 @@ extension CreateStackView.ManualSection {
 				.animation(.default, value: viewModel.isFetchingStackFile)
 				.animation(.default, value: viewModel.fetchStackFileError?.localizedDescription)
 				.animation(.default, value: viewModel.stackFileContent)
-				.animation(.default, value: viewModel.stackEnvironment)
 		}
 
 		private func handleStackFileResult(_ result: Result<URL, Error>) {
 			do {
 				let url = try result.get()
-				try viewModel.loadStackFile(at: url, securityScopedResource: true)
+				try viewModel.importStackFile(at: url, securityScopedResource: true)
 				Haptics.generateIfEnabled(.selectionChanged)
 			} catch {
 				errorHandler(error)
@@ -104,5 +82,5 @@ extension CreateStackView.ManualSection {
 	Form {
 		CreateStackView.ManualSection()
 	}
-	.environment(CreateStackView.ManualSection.ViewModel(portainerStore: portainerStore))
+	.environment(CreateStackView.ViewModel(portainerStore: portainerStore, mode: .manual))
 }

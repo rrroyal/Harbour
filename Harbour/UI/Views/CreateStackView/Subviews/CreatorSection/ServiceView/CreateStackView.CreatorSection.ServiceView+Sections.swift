@@ -12,7 +12,7 @@ extension CreateStackView.CreatorSection.ServiceView {
 	// MARK: - GeneralSection
 
 	struct GeneralSection: View {
-		@Binding var service: CreateStackView.CreatorSection.ViewModel.Service
+		@Binding var service: CreateStackView.ViewModel.Service
 		var isServiceNameTaken: Bool
 		@FocusState.Binding var focusedField: CreateStackView.CreatorSection.ServiceView.Field?
 
@@ -72,31 +72,35 @@ extension CreateStackView.CreatorSection.ServiceView {
 
 				NormalizedSection {
 					Picker(selection: $service.networkMode) {
-						ForEach(CreateStackView.CreatorSection.ViewModel.Service.NetworkMode.allCases) { mode in
+						ForEach(CreateStackView.ViewModel.Service.NetworkMode.allCases) { mode in
 							Label(mode.title, systemImage: mode.symbolName)
-								.tag(mode as CreateStackView.CreatorSection.ViewModel.Service.NetworkMode?)
+								.tag(mode as CreateStackView.ViewModel.Service.NetworkMode?)
 						}
 
 						Divider()
 
 						Text("Generic.Unspecified")
-							.tag(nil as CreateStackView.CreatorSection.ViewModel.Service.NetworkMode?)
+							.tag(nil as CreateStackView.ViewModel.Service.NetworkMode?)
 					} label: {
 						Text("CreateStackView.CreatorSection.ServiceView.GeneralSection.Options.NetworkMode")
+					} currentValueLabel: {
+						Text(service.networkMode?.title ?? "Generic.Unspecified")
 					}
 
 					Picker(selection: $service.restartPolicy) {
-						ForEach(CreateStackView.CreatorSection.ViewModel.Service.RestartPolicy.allCases) { policy in
+						ForEach(CreateStackView.ViewModel.Service.RestartPolicy.allCases) { policy in
 							Label(policy.title, systemImage: policy.symbolName)
-								.tag(policy as CreateStackView.CreatorSection.ViewModel.Service.RestartPolicy?)
+								.tag(policy as CreateStackView.ViewModel.Service.RestartPolicy?)
 						}
 
 						Divider()
 
 						Text("Generic.Unspecified")
-							.tag(nil as CreateStackView.CreatorSection.ViewModel.Service.RestartPolicy?)
+							.tag(nil as CreateStackView.ViewModel.Service.RestartPolicy?)
 					} label: {
 						Text("CreateStackView.CreatorSection.ServiceView.GeneralSection.Options.Restart")
+					} currentValueLabel: {
+						Text(service.restartPolicy?.title ?? "Generic.Unspecified")
 					}
 				} header: {
 					Text("CreateStackView.CreatorSection.ServiceView.GeneralSection.Options.Header")
@@ -151,10 +155,10 @@ extension CreateStackView.CreatorSection.ServiceView {
 	// MARK: - VolumesSection
 
 	struct VolumesSection: View {
-		@Binding var volumes: [CreateStackView.CreatorSection.ViewModel.Service.Volume]
+		@Binding var volumes: [CreateStackView.ViewModel.Service.Volume]
 		var onAdd: () -> Void
-		var onEdit: (CreateStackView.CreatorSection.ViewModel.Service.Volume) -> Void
-		var onRemove: (CreateStackView.CreatorSection.ViewModel.Service.Volume) -> Void
+		var onEdit: (CreateStackView.ViewModel.Service.Volume) -> Void
+		var onRemove: (CreateStackView.ViewModel.Service.Volume) -> Void
 
 		var body: some View {
 			NormalizedSection {
@@ -198,10 +202,10 @@ extension CreateStackView.CreatorSection.ServiceView {
 	// MARK: - PortsSection
 
 	struct PortsSection: View {
-		@Binding var ports: [CreateStackView.CreatorSection.ViewModel.Service.PortEntry]
+		@Binding var ports: [CreateStackView.ViewModel.Service.PortEntry]
 		var onAdd: () -> Void
-		var onEdit: (CreateStackView.CreatorSection.ViewModel.Service.PortEntry) -> Void
-		var onRemove: (CreateStackView.CreatorSection.ViewModel.Service.PortEntry) -> Void
+		var onEdit: (CreateStackView.ViewModel.Service.PortEntry) -> Void
+		var onRemove: (CreateStackView.ViewModel.Service.PortEntry) -> Void
 
 		var body: some View {
 			NormalizedSection {
@@ -210,11 +214,11 @@ extension CreateStackView.CreatorSection.ServiceView {
 						onEdit(port)
 					} label: {
 						LabeledContent {
-							Text(verbatim: "\(port.hostPort):\(port.containerPort)/\(port.proto.rawValue)")
+							Text(port.proto.rawValue)
 								.fontDesign(.monospaced)
 								.multilineTextAlignment(.trailing)
 						} label: {
-							Text("CreateStackView.CreatorSection.ServiceView.PortsSection.Port \(String(port.hostPort)) \(String(port.containerPort))")
+							Text(verbatim: "\(port.hostPort):\(port.containerPort)")
 						}
 					}
 					.fontDesign(.monospaced)
@@ -247,11 +251,11 @@ extension CreateStackView.CreatorSection.ServiceView {
 	// MARK: - NetworksSection
 
 	struct NetworksSection: View {
-		@Binding var selectedNetworkIDs: Set<CreateStackView.CreatorSection.ViewModel.Network.ID>
-		var availableNetworks: [CreateStackView.CreatorSection.ViewModel.Network]
+		@Binding var selectedNetworkIDs: Set<CreateStackView.ViewModel.Network.ID>
+		var availableNetworks: [CreateStackView.ViewModel.Network]
 		var onAdd: () -> Void
-		var onEdit: (CreateStackView.CreatorSection.ViewModel.Network) -> Void
-		var onRemove: (CreateStackView.CreatorSection.ViewModel.Network) -> Void
+		var onEdit: (CreateStackView.ViewModel.Network) -> Void
+		var onRemove: (CreateStackView.ViewModel.Network) -> Void
 
 		var body: some View {
 			NormalizedSection {
@@ -309,9 +313,9 @@ extension CreateStackView.CreatorSection.ServiceView {
 	}
 }
 
-// MARK: - CreateStackView.CreatorSection.ViewModel.Service.NetworkMode+title
+// MARK: - CreateStackView.ViewModel.Service.NetworkMode+title
 
-extension CreateStackView.CreatorSection.ViewModel.Service.NetworkMode {
+extension CreateStackView.ViewModel.Service.NetworkMode {
 	var title: LocalizedStringKey {
 		switch self {
 		case .bridge:
@@ -335,9 +339,9 @@ extension CreateStackView.CreatorSection.ViewModel.Service.NetworkMode {
 	}
 }
 
-// MARK: - CreateStackView.CreatorSection.ViewModel.Service.RestartPolicy+title
+// MARK: - CreateStackView.ViewModel.Service.RestartPolicy+title
 
-extension CreateStackView.CreatorSection.ViewModel.Service.RestartPolicy {
+extension CreateStackView.ViewModel.Service.RestartPolicy {
 	var title: LocalizedStringKey {
 		switch self {
 		case .always:

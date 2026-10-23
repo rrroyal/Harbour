@@ -11,18 +11,18 @@ import SwiftUI
 extension CreateStackView.CreatorSection {
 	struct NetworkView: View {
 		@Environment(\.dismiss) private var dismiss
-		@Environment(CreateStackView.CreatorSection.ViewModel.self) private var viewModel
+		@Environment(CreateStackView.ViewModel.self) private var viewModel
 
-		var network: ViewModel.Network?
-		var onDidSave: ((ViewModel.Network) -> Void)?
+		var network: CreateStackView.ViewModel.Network?
+		var onDidSave: ((CreateStackView.ViewModel.Network) -> Void)?
 
 		@State private var name: String
 		@State private var external: Bool
 		@FocusState private var focusedField: Field?
 
 		init(
-			network: ViewModel.Network?,
-			onDidSave: ((ViewModel.Network) -> Void)? = nil
+			network: CreateStackView.ViewModel.Network?,
+			onDidSave: ((CreateStackView.ViewModel.Network) -> Void)? = nil
 		) {
 			self.network = network
 			self.onDidSave = onDidSave
@@ -107,7 +107,7 @@ private extension CreateStackView.CreatorSection.NetworkView {
 	func saveNetwork() {
 		guard canSave else { return }
 
-		let entry = CreateStackView.CreatorSection.ViewModel.Network(
+		let entry = CreateStackView.ViewModel.Network(
 			name: name
 				.trimmingCharacters(in: .whitespacesAndNewlines)
 				.replacingOccurrences(of: " ", with: "-"),
@@ -182,15 +182,15 @@ private extension CreateStackView.CreatorSection.NetworkView {
 	NavigationStack {
 		CreateStackView.CreatorSection.NetworkView(network: nil)
 	}
-	.environment(CreateStackView.CreatorSection.ViewModel(portainerStore: portainerStore))
+	.environment(CreateStackView.ViewModel(portainerStore: portainerStore))
 }
 
 #Preview("Edit Network") {
 	let preferences = Preferences()
 	let portainerStore = PortainerStore(preferences: preferences)
-	let network = CreateStackView.CreatorSection.ViewModel.Network(name: "my-network", external: true)
+	let network = CreateStackView.ViewModel.Network(name: "my-network", external: true)
 	NavigationStack {
 		CreateStackView.CreatorSection.NetworkView(network: network)
 	}
-	.environment(CreateStackView.CreatorSection.ViewModel(portainerStore: portainerStore))
+	.environment(CreateStackView.ViewModel(portainerStore: portainerStore))
 }

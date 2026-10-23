@@ -12,8 +12,8 @@ extension CreateStackView.CreatorSection.ServiceView {
 	struct VolumeView: View {
 		@Environment(\.dismiss) private var dismiss
 
-		var entry: CreateStackView.CreatorSection.ViewModel.Service.Volume?
-		var onSave: (CreateStackView.CreatorSection.ViewModel.Service.Volume) -> Void
+		var entry: CreateStackView.ViewModel.Service.Volume?
+		var onSave: (CreateStackView.ViewModel.Service.Volume) -> Void
 		var removeAction: () -> Void
 
 		@State private var source: String
@@ -21,8 +21,8 @@ extension CreateStackView.CreatorSection.ServiceView {
 		@FocusState private var focusedField: Field?
 
 		init(
-			entry: CreateStackView.CreatorSection.ViewModel.Service.Volume?,
-			onSave: @escaping (CreateStackView.CreatorSection.ViewModel.Service.Volume) -> Void,
+			entry: CreateStackView.ViewModel.Service.Volume?,
+			onSave: @escaping (CreateStackView.ViewModel.Service.Volume) -> Void,
 			removeAction: @escaping () -> Void
 		) {
 			self.entry = entry
@@ -132,7 +132,7 @@ private extension CreateStackView.CreatorSection.ServiceView.VolumeView {
 			.trimmingCharacters(in: .whitespacesAndNewlines)
 			.replacingOccurrences(of: " ", with: "-")
 
-		let entry = CreateStackView.CreatorSection.ViewModel.Service.Volume(
+		let entry = CreateStackView.ViewModel.Service.Volume(
 			source: source,
 			target: target
 		)
