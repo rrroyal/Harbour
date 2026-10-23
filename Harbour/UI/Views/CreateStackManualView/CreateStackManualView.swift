@@ -7,273 +7,91 @@
 //
 
 import CommonHaptics
-import PortainerKit
 import SwiftUI
 import UniformTypeIdentifiers
 
 // MARK: - CreateStackManualView
 
+/// Sections of ``CreateStackView`` for editing the stack file manually.
 struct CreateStackManualView: View {
-	@Environment(AppState.self) private var appState
-	@Environment(\.dismiss) private var dismiss
-	@Environment(\.errorHandler) private var errorHandler
-	@State private var viewModel: ViewModel
-	private let failure: ActionQueue.Failure?
-	@FocusState private var focusedField: FocusedField?
-
-	init(
-		portainerStore: PortainerStore,
-		existingStack: Stack? = nil,
-		draft: QueuedAction.Stack.Manual? = nil,
-		actionID: ActionQueue.Action.ID? = nil,
-		failure: ActionQueue.Failure? = nil
-	) {
-		let viewModel = ViewModel(portainerStore: portainerStore)
-		if let draft {
-			viewModel.serverURL = draft.serverURL
-			viewModel.stackID = draft.stackID
-			viewModel.stackEndpointID = draft.endpointID
-			viewModel.stackName = draft.name
-			viewModel.stackFileContent = draft.stackFileContent
-			viewModel.stackEnvironment = draft.environment
-			viewModel.actionID = actionID
-			viewModel.pullImage = draft.pullImage
-		} else if let existingStack {
-			viewModel.stackID = existingStack.id
-			viewModel.stackEndpointID = existingStack.endpointID
-			viewModel.stackName = existingStack.name
-			viewModel.stackEnvironment = existingStack.env?.map { .init(key: $0.name, value: $0.value) } ?? []
-		}
-		viewModel.resetChanges()
-		self._viewModel = .init(initialValue: viewModel)
-		self.failure = failure
-	}
-
-	private let allowedContentTypes: [UTType] = [
+	static let allowedContentTypes: [UTType] = [
 		.yaml,
 		.text,
 		.plainText
 	]
 
 	var body: some View {
-		Form {
-			NormalizedSection {
-				TextField(
-					"CreateStackView.Name",
-					text: $viewModel.stackName.replacing(" ", with: "-")
-				)
-				.fontDesign(.monospaced)
-				.autocorrectionDisabled()
-				.labelsHidden()
-				.focused($focusedField, equals: .textfieldName)
-				.submitLabel(viewModel.canCreateStack ? .send : .continue)
-				.onSubmit {
-					submitStack()
-				}
-				.disabled(!viewModel.shouldCreateNewStack)
-				.foregroundStyle(viewModel.shouldCreateNewStack ? .primary : .secondary)
-			} header: {
-				Text("CreateStackView.Name")
-			}
-
-			StackFileSection(allowedContentTypes: allowedContentTypes)
-				.onChange(of: viewModel.stackFileContent) {
-					focusedField = nil
-				}
-
-			StackEnvironmentSection()
-				.onChange(of: viewModel.stackEnvironment) {
-					focusedField = nil
-				}
-		}
-		.formStyle(.grouped)
-		.scrollDismissesKeyboard(.interactively)
-		.fileImporter(isPresented: $viewModel.isFileImportSheetPresented, allowedContentTypes: allowedContentTypes) { result in
-			handleStackFileResult(result)
-		}
-		.sheet(isPresented: $viewModel.isEnvironmentEntrySheetPresented) {
-			viewModel.editedEnvironmentEntry = nil
-		} content: {
-			let oldEntry = viewModel.editedEnvironmentEntry
-			NavigationStack {
-				KeyValueEditView(
-					entry: oldEntry,
-					validateKey: { key in
-						viewModel.stackEnvironment.contains { $0 != oldEntry && $0.key == key } ? "KeyValueEditView.Key.Taken" : nil
-					}
-				) { newEntry in
-					viewModel.editEnvironmentEntry(old: oldEntry, new: newEntry)
-				} removeAction: {
-					if let oldEntry {
-						viewModel.editEnvironmentEntry(old: oldEntry, new: nil)
-					}
-				}
-				#if os(iOS)
-				.navigationBarTitleDisplayMode(.inline)
-				#endif
-				.navigationTitle(oldEntry != nil ? "CreateStackView.EditEnvironmentValue" : "CreateStackView.AddEnvironmentValue")
-				.addingCloseButton()
-			}
-			.presentationDetents([.medium, .large])
-			.presentationSizing(.fitted)
-			.presentationDragIndicator(.hidden)
-			.presentationContentInteraction(.resizes)
-		}
-		.sheet(isPresented: $viewModel.isTextEditorSheetPresented) {
-			TextEditorView(
-				text: Binding(
-					get: { viewModel.stackFileContent ?? "" },
-					set: { viewModel.stackFileContent = !$0.isReallyEmpty ? $0 : nil }
-				),
-				navigationTitle: !viewModel.stackName.isEmpty ? viewModel.stackName : String(localized: "Generic.Stack")
-			)
-		}
-		.toolbar {
-			ToolbarItem(placement: .primaryAction) {
-				CreateButton(
-					submitAction: submitStack
-				)
-			}
-		}
-		.actionFailureAlert(
-			submissionFailedAlertTitle,
-			failure: failure,
-			retryAction: viewModel.canCreateStack ? { submitStack() } : nil
-		)
-		.alert(
-			Text(submissionFailedAlertTitle),
-			isPresented: .init(
-				get: { viewModel.submitError != nil },
-				set: { if !$0 { viewModel.submitError = nil } }
-			),
-			presenting: viewModel.submitError
-		) { _ in
-			// System-provided "OK" button
-		} message: { error in
-			Text(error.localizedDescription)
-		}
-		.environment(viewModel)
-		.navigationTitle(viewModel.shouldCreateNewStack ? "CreateStackView.Title.Create" : "CreateStackView.Title.Update")
-		.addingCloseButton(hasChanges: viewModel.hasChanges)
-		.animation(.default, value: viewModel.isSubmitting)
-		.animation(.default, value: viewModel.isFetchingStackFile)
-		.animation(.default, value: viewModel.fetchStackFileError?.localizedDescription)
-		.animation(.default, value: viewModel.stackFileContent)
-		.animation(.default, value: viewModel.stackEnvironment)
-		.task(id: viewModel.stackID) {
-			if let stackID = viewModel.stackID, viewModel.actionID == nil {
-				do {
-					try await viewModel.fetchStackFile(for: stackID).value
-				} catch {
-					errorHandler(error)
-				}
-			}
-		}
+		StackFileSection(allowedContentTypes: Self.allowedContentTypes)
+		StackEnvironmentSection()
 	}
 }
 
-// MARK: - CreateStackManualView+CreateButton
+// MARK: - CreateStackManualView+PresentationsViewModifier
 
 extension CreateStackManualView {
-	struct CreateButton: View {
-		@Environment(ViewModel.self) private var viewModel
-		let submitAction: (Bool?) -> Void
+	/// Sheets presented by the manual editor's sections.
+	struct PresentationsViewModifier: ViewModifier {
+		@Environment(\.errorHandler) private var errorHandler
+		@Bindable var viewModel: ViewModel
 
-		var body: some View {
-			Button {
-				submitAction(nil)
-			} label: {
-				if viewModel.isSubmitting {
-					ProgressView()
-						#if os(macOS)
-						.controlSize(.small)
+		func body(content: Content) -> some View {
+			content
+				.fileImporter(isPresented: $viewModel.isFileImportSheetPresented, allowedContentTypes: CreateStackManualView.allowedContentTypes) { result in
+					handleStackFileResult(result)
+				}
+				.sheet(isPresented: $viewModel.isEnvironmentEntrySheetPresented) {
+					viewModel.editedEnvironmentEntry = nil
+				} content: {
+					let oldEntry = viewModel.editedEnvironmentEntry
+					NavigationStack {
+						KeyValueEditView(
+							entry: oldEntry,
+							validateKey: { key in
+								viewModel.stackEnvironment.contains { $0 != oldEntry && $0.key == key } ? "KeyValueEditView.Key.Taken" : nil
+							}
+						) { newEntry in
+							viewModel.editEnvironmentEntry(old: oldEntry, new: newEntry)
+						} removeAction: {
+							if let oldEntry {
+								viewModel.editEnvironmentEntry(old: oldEntry, new: nil)
+							}
+						}
+						#if os(iOS)
+						.navigationBarTitleDisplayMode(.inline)
 						#endif
-				} else {
-					Label(
-						viewModel.shouldCreateNewStack ? "Generic.Create" : "Generic.Update",
-						systemImage: SFSymbol.checkmark
+						.navigationTitle(oldEntry != nil ? "CreateStackView.EditEnvironmentValue" : "CreateStackView.AddEnvironmentValue")
+						.addingCloseButton()
+					}
+					.presentationDetents([.medium, .large])
+					.presentationSizing(.fitted)
+					.presentationDragIndicator(.hidden)
+					.presentationContentInteraction(.resizes)
+				}
+				.sheet(isPresented: $viewModel.isTextEditorSheetPresented) {
+					TextEditorView(
+						text: Binding(
+							get: { viewModel.stackFileContent ?? "" },
+							set: { viewModel.stackFileContent = !$0.isReallyEmpty ? $0 : nil }
+						),
+						navigationTitle: !viewModel.stackName.isEmpty ? viewModel.stackName : String(localized: "Generic.Stack")
 					)
 				}
+				.animation(.default, value: viewModel.isFetchingStackFile)
+				.animation(.default, value: viewModel.fetchStackFileError?.localizedDescription)
+				.animation(.default, value: viewModel.stackFileContent)
+				.animation(.default, value: viewModel.stackEnvironment)
+		}
+
+		private func handleStackFileResult(_ result: Result<URL, Error>) {
+			do {
+				let url = try result.get()
+				try viewModel.loadStackFile(at: url, securityScopedResource: true)
+				Haptics.generateIfEnabled(.selectionChanged)
+			} catch {
+				errorHandler(error)
 			}
-			.keyboardShortcut(.defaultAction)
-			.buttonStyle(.borderedProminent)
-			.contextMenu {
-				if !viewModel.shouldCreateNewStack {
-					Button {
-						submitAction(true)
-					} label: {
-						Label(
-							"CreateStackView.Update.PullingImage",
-							systemImage: "square.and.arrow.up.on.square"
-						)
-					}
-				}
-			}
-			.disabled(!viewModel.canCreateStack)
-			.disabled(viewModel.isSubmitting)
-			.animation(.default, value: viewModel.canCreateStack)
 		}
 	}
-}
-
-// MARK: - CreateStackManualView+FocusedField
-
-private extension CreateStackManualView {
-	enum FocusedField {
-		case textfieldName
-	}
-
-	var submissionFailedAlertTitle: LocalizedStringResource {
-		if viewModel.shouldCreateNewStack {
-			"CreateStackView.Alert.CreateFailed \(viewModel.stackName)"
-		} else {
-			"CreateStackView.Alert.UpdateFailed \(viewModel.stackName)"
-		}
-	}
-}
-
-// MARK: - CreateStackManualView+Actions
-
-private extension CreateStackManualView {
-	@MainActor
-		func submitStack(pullImage: Bool? = nil) {
-			guard !viewModel.isSubmitting else { return }
-			viewModel.isSubmitting = true
-			Task {
-				defer { viewModel.isSubmitting = false }
-				guard viewModel.canCreateStack else { return }
-				Haptics.generateIfEnabled(.buttonPress)
-				guard let draft = viewModel.actionDraft(pullImage: pullImage ?? viewModel.pullImage) else { return }
-				let action = QueuedAction.stack(.manual(draft))
-				do {
-					if let actionID = viewModel.actionID {
-						try await appState.retryAction(id: actionID, with: action)
-					} else {
-						try await appState.submitAction(action)
-					}
-					dismiss()
-				} catch {
-					Haptics.generateIfEnabled(.error)
-					viewModel.submitError = error
-				}
-			}
-	}
-
-	func handleStackFileResult(_ result: Result<URL, Error>) {
-		do {
-			let url = try result.get()
-			try viewModel.loadStackFile(at: url, securityScopedResource: true)
-			Haptics.generateIfEnabled(.selectionChanged)
-		} catch {
-			errorHandler(error)
-		}
-	}
-}
-
-// MARK: - Helpers
-
-extension CreateStackManualView {
-	static let id: String = "\(Self.self)"
 }
 
 // MARK: - Previews
@@ -281,7 +99,8 @@ extension CreateStackManualView {
 #Preview {
 	let preferences = Preferences()
 	let portainerStore = PortainerStore(preferences: preferences)
-	NavigationStack {
-		CreateStackManualView(portainerStore: portainerStore)
+	Form {
+		CreateStackManualView()
 	}
+	.environment(CreateStackManualView.ViewModel(portainerStore: portainerStore))
 }

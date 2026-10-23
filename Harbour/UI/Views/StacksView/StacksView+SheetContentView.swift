@@ -11,22 +11,18 @@ import SwiftUI
 
 extension StacksView {
 	struct SheetContentView: View {
-		@Environment(SceneDelegate.self) private var sceneDelegate
 		@Environment(PortainerStore.self) private var portainerStore
 
 		let stack: Stack?
+		let mode: CreateStackView.Mode
 
 		var body: some View {
-			@Bindable var sceneDelegate = sceneDelegate
-
 			NavigationStack {
-				CreateStackManualView(
+				CreateStackView(
 					portainerStore: portainerStore,
-					existingStack: stack
+					existingStack: stack,
+					mode: mode
 				)
-				#if os(iOS)
-				.navigationBarTitleDisplayMode(.inline)
-				#endif
 			}
 			#if os(macOS)
 			.sheetMinimumFrame(width: 380, height: 400)
@@ -36,5 +32,9 @@ extension StacksView {
 }
 
 #Preview {
-	StacksView.SheetContentView(stack: nil)
+	let preferences = Preferences()
+	let portainerStore = PortainerStore(preferences: preferences)
+	StacksView.SheetContentView(stack: nil, mode: .creator)
+		.withEnvironment(appState: AppState(portainerStore: portainerStore), preferences: preferences, portainerStore: portainerStore)
+		.environment(SceneDelegate())
 }

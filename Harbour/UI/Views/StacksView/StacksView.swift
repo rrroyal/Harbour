@@ -72,18 +72,18 @@ struct StacksView: View {
 		.sheet(item: $sceneDelegate.stackSheet) { sheet in
 			switch sheet {
 			case .editStack(let stack):
-				CreatorSheetContentView(stack: stack)
+				SheetContentView(stack: stack, mode: .creator)
 			case .editStackFile(let stack):
-				SheetContentView(stack: stack)
+				SheetContentView(stack: stack, mode: .manual)
 			case .manual:
-				SheetContentView(stack: nil)
+				SheetContentView(stack: nil, mode: .manual)
 #if os(iOS)
-					.navigationTransition(.zoom(sourceID: CreateStackManualView.id, in: namespace))
+					.navigationTransition(.zoom(sourceID: CreateStackView.id, in: namespace))
 #endif
 			case .creator:
-				CreatorSheetContentView()
+				SheetContentView(stack: nil, mode: .creator)
 #if os(iOS)
-					.navigationTransition(.zoom(sourceID: CreateStackManualView.id, in: namespace))
+					.navigationTransition(.zoom(sourceID: CreateStackView.id, in: namespace))
 #endif
 			}
 		}
@@ -171,7 +171,7 @@ private extension StacksView {
 			.disabled(!portainerStore.isSetup)
 		}
 #if os(iOS)
-		._matchedTransitionSource(id: CreateStackManualView.id, in: namespace)
+		._matchedTransitionSource(id: CreateStackView.id, in: namespace)
 #endif
 
 		_ToolbarOverflowMenu {

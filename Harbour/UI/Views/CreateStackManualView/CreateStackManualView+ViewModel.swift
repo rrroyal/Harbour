@@ -35,10 +35,7 @@ extension CreateStackManualView {
 		var stackName = ""
 		var stackFileContent: String?
 		var stackEnvironment: [KeyValueEntry] = []
-		var actionID: ActionQueue.Action.ID?
 		var pullImage = false
-		var isSubmitting = false
-		var submitError: Swift.Error?
 		/// Server the editor was opened for.
 		var serverURL: URL?
 
@@ -58,9 +55,31 @@ extension CreateStackManualView {
 			self.serverURL = portainerStore.serverURL
 		}
 
-		/// Treats the current values as the ones the editor started with.
-		func resetChanges() {
+		/// Configures the view model for editing an existing stack - its stack file needs to be fetched with ``fetchStackFile(for:)``.
+		func configure(existingStack stack: Stack) {
+			configure(
+				stackID: stack.id,
+				endpointID: stack.endpointID,
+				name: stack.name,
+				environment: stack.env?.map { .init(key: $0.name, value: $0.value) } ?? []
+			)
+		}
+
+		/// Configures the stack the view model edits, without loading its stack file.
+		func configure(stackID: Stack.ID?, endpointID: Endpoint.ID?, name: String, environment: [KeyValueEntry]) {
+			self.stackID = stackID
+			stackEndpointID = endpointID
+			stackName = name
+			stackEnvironment = environment
 			initialSnapshot = snapshot
+		}
+
+		/// Restores the state from a queued action draft.
+		func restore(from draft: QueuedAction.Stack.Manual) {
+			serverURL = draft.serverURL
+			stackFileContent = draft.stackFileContent
+			pullImage = draft.pullImage
+			configure(stackID: draft.stackID, endpointID: draft.endpointID, name: draft.name, environment: draft.environment)
 		}
 
 		var shouldCreateNewStack: Bool {

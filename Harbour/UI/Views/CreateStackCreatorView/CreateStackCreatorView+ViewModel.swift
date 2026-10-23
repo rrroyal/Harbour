@@ -16,8 +16,6 @@ extension CreateStackCreatorView {
 	final class ViewModel {
 		private let portainerStore: PortainerStore
 
-		var createStackError: Swift.Error?
-
 		private(set) var fetchStackFileTask: Task<Void, Never>?
 		var fetchStackFileError: Swift.Error?
 
@@ -27,10 +25,8 @@ extension CreateStackCreatorView {
 
 		var services: [Service] = []
 		var networks: [Network] = []
-		var actionID: ActionQueue.Action.ID?
 		var stackEndpointID: Endpoint.ID?
 		var pullImage = false
-		var isSubmitting = false
 		/// Server the editor was opened for.
 		var serverURL: URL?
 
@@ -157,16 +153,25 @@ extension CreateStackCreatorView {
 
 		/// Configures the view model for editing an existing stack - its stack file needs to be fetched with ``fetchStackFile()``.
 		func configure(existingStack stack: Stack) {
-			stackID = stack.id
-			stackEndpointID = stack.endpointID
-			stackName = stack.name
-			stackEnvironment = stack.env?.map { .init(key: $0.name, value: $0.value) } ?? []
+			configure(
+				stackID: stack.id,
+				endpointID: stack.endpointID,
+				name: stack.name,
+				environment: stack.env?.map { .init(key: $0.name, value: $0.value) } ?? []
+			)
+		}
+
+		/// Configures the stack the view model edits, without loading its services and networks.
+		func configure(stackID: Stack.ID?, endpointID: Endpoint.ID?, name: String, environment: [KeyValueEntry]) {
+			self.stackID = stackID
+			stackEndpointID = endpointID
+			stackName = name
+			stackEnvironment = environment
 			initialSnapshot = snapshot
 		}
 
 		/// Restores the state from a queued action draft.
-		func restore(from draft: QueuedAction.Stack.Creator, actionID: ActionQueue.Action.ID?) {
-			self.actionID = actionID
+		func restore(from draft: QueuedAction.Stack.Creator) {
 			serverURL = draft.serverURL
 			stackID = draft.stackID
 			stackEndpointID = draft.endpointID

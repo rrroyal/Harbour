@@ -19,27 +19,15 @@ struct QueuedActionSheetModifier: ViewModifier {
 				sceneDelegate.onActionEditorDismissed()
 			} content: { sheet in
 				NavigationStack {
-					Group {
-						switch sheet.action {
-						case .stack(.manual(let draft)):
-							CreateStackManualView(
-								portainerStore: portainerStore,
-								draft: draft,
-								actionID: sheet.id,
-								failure: sheet.failure
-							)
-						case .stack(.creator(let draft)):
-							CreateStackCreatorView(
-								portainerStore: portainerStore,
-								draft: draft,
-								actionID: sheet.id,
-								failure: sheet.failure
-							)
-						}
+					switch sheet.action {
+					case .stack(let draft):
+						CreateStackView(
+							portainerStore: portainerStore,
+							draft: draft,
+							actionID: sheet.id,
+							failure: sheet.failure
+						)
 					}
-					#if os(iOS)
-					.navigationBarTitleDisplayMode(.inline)
-					#endif
 				}
 			}
 	}

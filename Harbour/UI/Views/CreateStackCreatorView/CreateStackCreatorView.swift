@@ -7,247 +7,116 @@
 //
 
 import CommonHaptics
-import PortainerKit
 import SwiftUI
 
+/// Sections of ``CreateStackView`` for building the stack with the creator.
 struct CreateStackCreatorView: View {
-	@Environment(AppState.self) private var appState
-	@Environment(\.dismiss) private var dismiss
-	@State private var viewModel: ViewModel
-	private let failure: ActionQueue.Failure?
-
-	/// Called when the user chooses to edit the stack file manually instead (e.g. because it couldn't be parsed).
-	var onEditStackFile: (() -> Void)?
-
-	init(
-		portainerStore: PortainerStore,
-		existingStack: Stack? = nil,
-		draft: QueuedAction.Stack.Creator? = nil,
-		actionID: ActionQueue.Action.ID? = nil,
-		failure: ActionQueue.Failure? = nil,
-		onEditStackFile: (() -> Void)? = nil
-	) {
-		let viewModel = ViewModel(portainerStore: portainerStore)
-		if let draft {
-			viewModel.restore(from: draft, actionID: actionID)
-		} else if let existingStack {
-			viewModel.configure(existingStack: existingStack)
-		}
-		self._viewModel = .init(initialValue: viewModel)
-		self.failure = failure
-		self.onEditStackFile = onEditStackFile
-	}
+	@Environment(CreateStackCreatorView.ViewModel.self) private var viewModel
 
 	var body: some View {
-		Form {
-			NameSection()
-			if viewModel.isStackFileLoaded {
-				ServicesSection()
-				EnvironmentSection()
-				NetworksSection()
-			}
-		}
-		.formStyle(.grouped)
-		.scrollDismissesKeyboard(.interactively)
-		.overlay {
-			if viewModel.isFetchingStackFile {
-				ProgressView("CreateStackView.FetchingStackFile")
-			}
-		}
-		.sheet(item: $viewModel.serviceEditorMode) { mode in
-			NavigationStack {
-				ServiceView(service: mode.unwrapped)
-					.addingCloseButton()
-			}
-			.modifier(StyledSheetViewModifier(presentationDetents: [.large]))
-			.environment(viewModel)
-		}
-		.sheet(item: $viewModel.networkEditorMode) { mode in
-			ServiceView.EditNetworkSheetContentView(
-				network: mode.unwrapped,
-				onDidSave: nil
-			)
-			.modifier(StyledSheetViewModifier())
-		}
-		.sheet(item: $viewModel.environmentEditorMode) { mode in
-			ServiceView.EditEnvironmentSheetContentView(
-				entry: mode.unwrapped,
-				environment: $viewModel.stackEnvironment,
-				suggestions: .init()
-			)
-			.modifier(StyledSheetViewModifier())
-		}
-		.toolbar {
-			ToolbarItem(placement: .primaryAction) {
-				CreateButton(submitAction: submitStack)
-			}
-		}
-		.actionFailureAlert(
-			submissionFailedAlertTitle,
-			failure: failure,
-			retryAction: viewModel.canCreateStack ? { submitStack() } : nil
-		)
-		.alert(
-			Text(submissionFailedAlertTitle),
-			isPresented: .init(
-				get: { viewModel.createStackError != nil },
-				set: { if !$0 { viewModel.createStackError = nil } }
-			),
-			presenting: viewModel.createStackError
-		) { _ in
-			// System-provided "OK" button
-		} message: { error in
-			Text(error.localizedDescription)
-		}
-		.alert(
-			isStackFileInvalid ? "CreateStackCreatorView.Alert.ReadStackFileFailed" : "CreateStackCreatorView.Alert.LoadStackFileFailed",
-			isPresented: .init(
-				get: { viewModel.fetchStackFileError != nil },
-				set: { if !$0 { viewModel.fetchStackFileError = nil } }
-			),
-			presenting: viewModel.fetchStackFileError
-		) { _ in
-			// Fetching the stack file again won't fix an invalid one
-			if !isStackFileInvalid {
-				Button("Generic.TryAgain") {
-					viewModel.fetchStackFile()
-				}
-				.keyboardShortcut(.defaultAction)
-			}
-
-			if let onEditStackFile {
-				Button("CreateStackCreatorView.EditStackFile", action: onEditStackFile)
-					.keyboardShortcut(isStackFileInvalid ? .defaultAction : nil)
-			}
-
-			Button("Generic.Cancel", role: .cancel) {
-				// The stack can't be edited without its stack file
-				dismiss()
-			}
-		} message: { error in
-			Text(error.localizedDescription)
-		}
-		.alert(
-			"CreateStackCreatorView.Alert.FormattingLoss.Title",
-			isPresented: .init(
-				get: { viewModel.formattingLossConfirmationPullImage != nil },
-				set: { if !$0 { viewModel.formattingLossConfirmationPullImage = nil } }
-			),
-			presenting: viewModel.formattingLossConfirmationPullImage
-		) { pullImage in
-			Button("CreateStackCreatorView.Alert.FormattingLoss.SaveAnyway") {
-				viewModel.isFormattingLossConfirmed = true
-				submitStack(pullImage: pullImage)
-			}
-
-			if let onEditStackFile {
-				Button("CreateStackCreatorView.EditStackFile", action: onEditStackFile)
-			}
-
-			Button("Generic.Cancel", role: .cancel) { }
-		} message: { _ in
-			Text("CreateStackCreatorView.Alert.FormattingLoss.Message")
-		}
-		.environment(viewModel)
-		.navigationTitle(viewModel.shouldCreateNewStack ? "CreateStackView.Title.Create" : "CreateStackView.Title.Update")
-		.addingCloseButton(hasChanges: viewModel.hasChanges)
-		.animation(.default, value: viewModel.isSubmitting)
-		.animation(.default, value: viewModel.isFetchingStackFile)
-		.animation(.default, value: viewModel.isStackFileLoaded)
-		.animation(.default, value: viewModel.stackEnvironment)
-		.task {
-			if !viewModel.isStackFileLoaded && !viewModel.isFetchingStackFile {
-				await viewModel.fetchStackFile()?.value
-			}
+		if viewModel.isStackFileLoaded {
+			ServicesSection()
+			EnvironmentSection()
+			NetworksSection()
 		}
 	}
 }
 
-// MARK: - CreateStackCreatorView+Helpers
-
-private extension CreateStackCreatorView {
-	/// Whether the stack file was fetched, but couldn't be parsed.
-	var isStackFileInvalid: Bool {
-		viewModel.fetchStackFileError is ComposeDocument.Error
-	}
-
-	var submissionFailedAlertTitle: LocalizedStringResource {
-		if viewModel.shouldCreateNewStack {
-			"CreateStackView.Alert.CreateFailed \(viewModel.stackName)"
-		} else {
-			"CreateStackView.Alert.UpdateFailed \(viewModel.stackName)"
-		}
-	}
-}
-
-// MARK: - CreateStackCreatorView+CreateButton
+// MARK: - CreateStackCreatorView+PresentationsViewModifier
 
 extension CreateStackCreatorView {
-	struct CreateButton: View {
-		@Environment(CreateStackCreatorView.ViewModel.self) private var viewModel
+	/// Sheets and alerts presented by the creator's sections.
+	struct PresentationsViewModifier: ViewModifier {
+		@Environment(\.dismiss) private var dismiss
+		@Bindable var viewModel: ViewModel
+		/// Submits the stack again, after confirming that its comments and anchors will be removed.
+		let submitAction: (_ pullImage: Bool) -> Void
+		/// Switches to editing the stack file manually.
+		let editStackFileAction: () -> Void
 
-		let submitAction: (_ pullImage: Bool?) -> Void
+		/// Whether the stack file was fetched, but couldn't be parsed.
+		private var isStackFileInvalid: Bool {
+			viewModel.fetchStackFileError is ComposeDocument.Error
+		}
 
-		var body: some View {
-			Button {
-				submitAction(nil)
-			} label: {
-				if viewModel.isSubmitting {
-					ProgressView()
-				} else {
-					Label(
-						viewModel.shouldCreateNewStack ? "Generic.Create" : "Generic.Update",
-						systemImage: SFSymbol.checkmark
-					)
+		func body(content: Content) -> some View {
+			content
+				.sheet(item: $viewModel.serviceEditorMode) { mode in
+					NavigationStack {
+						ServiceView(service: mode.unwrapped)
+							.addingCloseButton()
+					}
+					.modifier(StyledSheetViewModifier(presentationDetents: [.large]))
+					.environment(viewModel)
 				}
-			}
-			.buttonStyle(.borderedProminent)
-			.keyboardShortcut(.defaultAction)
-			.contextMenu {
-				if !viewModel.shouldCreateNewStack {
-					Button {
-						submitAction(true)
-					} label: {
-						Label(
-							"CreateStackView.Update.PullingImage",
-							systemImage: "square.and.arrow.up.on.square"
-						)
+				.sheet(item: $viewModel.networkEditorMode) { mode in
+					ServiceView.EditNetworkSheetContentView(
+						network: mode.unwrapped,
+						onDidSave: nil
+					)
+					.modifier(StyledSheetViewModifier())
+				}
+				.sheet(item: $viewModel.environmentEditorMode) { mode in
+					ServiceView.EditEnvironmentSheetContentView(
+						entry: mode.unwrapped,
+						environment: $viewModel.stackEnvironment,
+						suggestions: .init()
+					)
+					.modifier(StyledSheetViewModifier())
+				}
+				.alert(
+					isStackFileInvalid ? "CreateStackCreatorView.Alert.ReadStackFileFailed" : "CreateStackCreatorView.Alert.LoadStackFileFailed",
+					isPresented: .init(
+						get: { viewModel.fetchStackFileError != nil },
+						set: { if !$0 { viewModel.fetchStackFileError = nil } }
+					),
+					presenting: viewModel.fetchStackFileError
+				) { _ in
+					// Fetching the stack file again won't fix an invalid one
+					if !isStackFileInvalid {
+						Button("Generic.TryAgain") {
+							viewModel.fetchStackFile()
+						}
+						.keyboardShortcut(.defaultAction)
+					}
+
+					Button("CreateStackCreatorView.EditStackFile", action: editStackFileAction)
+						.keyboardShortcut(isStackFileInvalid ? .defaultAction : nil)
+
+					Button("Generic.Cancel", role: .cancel) {
+						// The stack can't be edited without its stack file
+						dismiss()
+					}
+				} message: { error in
+					Text(error.localizedDescription)
+				}
+				.alert(
+					"CreateStackCreatorView.Alert.FormattingLoss.Title",
+					isPresented: .init(
+						get: { viewModel.formattingLossConfirmationPullImage != nil },
+						set: { if !$0 { viewModel.formattingLossConfirmationPullImage = nil } }
+					),
+					presenting: viewModel.formattingLossConfirmationPullImage
+				) { pullImage in
+					Button("CreateStackCreatorView.Alert.FormattingLoss.SaveAnyway") {
+						viewModel.isFormattingLossConfirmed = true
+						submitAction(pullImage)
+					}
+
+					Button("CreateStackCreatorView.EditStackFile", action: editStackFileAction)
+
+					Button("Generic.Cancel", role: .cancel) { }
+				} message: { _ in
+					Text("CreateStackCreatorView.Alert.FormattingLoss.Message")
+				}
+				.overlay {
+					if viewModel.isFetchingStackFile {
+						ProgressView("CreateStackView.FetchingStackFile")
 					}
 				}
-			}
-			.disabled(!viewModel.canCreateStack)
-			.disabled(viewModel.isSubmitting)
-			.animation(.default, value: viewModel.canCreateStack)
-		}
-	}
-}
-
-// MARK: - NameSection
-
-private extension CreateStackCreatorView {
-	struct NameSection: View {
-		@Environment(CreateStackCreatorView.ViewModel.self) private var viewModel
-		@FocusState private var isFocused: Bool
-
-		var body: some View {
-			@Bindable var viewModel = viewModel
-
-			NormalizedSection {
-				TextField(
-					"CreateStackView.Name",
-					text: $viewModel.stackName.replacing(" ", with: "-")
-				)
-				.modifier(CreateStackCreatorView.TextFieldViewModifier())
-				.modifier(CreateStackCreatorView.RequiredValueViewModifier(hasValue: !viewModel.stackName.isReallyEmpty))
-				.submitLabel(.done)
-				.focused($isFocused)
-				.disabled(!viewModel.shouldCreateNewStack)
-				.foregroundStyle(viewModel.shouldCreateNewStack ? .primary : .secondary)
-			} header: {
-				Text("CreateStackView.Name")
-			} footer: {
-				Text("CreateStackView.Name.Footer")
-			}
+				.animation(.default, value: viewModel.isFetchingStackFile)
+				.animation(.default, value: viewModel.isStackFileLoaded)
+				.animation(.default, value: viewModel.stackEnvironment)
 		}
 	}
 }
@@ -432,58 +301,14 @@ private extension CreateStackCreatorView {
 	}
 }
 
-// MARK: - Actions
-
-private extension CreateStackCreatorView {
-	@MainActor
-	func submitStack(pullImage: Bool? = nil) {
-		guard !viewModel.isSubmitting else { return }
-		viewModel.isSubmitting = true
-		Task {
-			defer { viewModel.isSubmitting = false }
-			guard viewModel.canCreateStack else { return }
-			Haptics.generateIfEnabled(.light)
-
-			let draft: QueuedAction.Stack.Creator
-			let pullImage = pullImage ?? viewModel.pullImage
-			do {
-				guard let actionDraft = try viewModel.actionDraft(pullImage: pullImage) else { return }
-				draft = actionDraft
-			} catch {
-				Haptics.generateIfEnabled(.error)
-				viewModel.createStackError = error
-				return
-			}
-
-			if !viewModel.isFormattingLossConfirmed && viewModel.losesFormatting(saving: draft.stackFileContent) {
-				viewModel.formattingLossConfirmationPullImage = pullImage
-				return
-			}
-
-			let action = QueuedAction.stack(.creator(draft))
-			do {
-				if let actionID = viewModel.actionID {
-					try await appState.retryAction(id: actionID, with: action)
-				} else {
-					try await appState.submitAction(action)
-				}
-				dismiss()
-			} catch {
-				Haptics.generateIfEnabled(.error)
-				viewModel.createStackError = error
-			}
-		}
-	}
-}
-
 // MARK: - Previews
 
 #Preview {
 	let preferences = Preferences()
 	let portainerStore = PortainerStore(preferences: preferences)
 
-	NavigationStack {
-		CreateStackCreatorView(portainerStore: portainerStore)
-			.environment(SceneDelegate())
+	Form {
+		CreateStackCreatorView()
 	}
+	.environment(CreateStackCreatorView.ViewModel(portainerStore: portainerStore))
 }
