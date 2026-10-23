@@ -183,6 +183,7 @@
         "CURRENT_PROJECT_VERSION": "1",
         "DEVELOPMENT_ASSET_PATHS": "Shared/Preview\\ Content/Preview\\ Assets.xcassets",
         "ENABLE_APP_SANDBOX": "YES",
+        "ENABLE_HARDENED_RUNTIME": "YES",
         "ENABLE_HARDENED_RUNTIME[sdk=macosx*]": "YES",
         "ENABLE_OUTGOING_NETWORK_CONNECTIONS": "YES",
         "ENABLE_USER_SELECTED_FILES": "readonly",
@@ -309,6 +310,7 @@
         "BUNDLE_LOADER": "$(TEST_HOST)",
         "CODE_SIGN_STYLE": "Automatic",
         "CURRENT_PROJECT_VERSION": "1",
+        "DEAD_CODE_STRIPPING": "YES",
         "GCC_C_LANGUAGE_STANDARD": "gnu17",
         "GENERATE_INFOPLIST_FILE": "YES",
         "IPHONEOS_DEPLOYMENT_TARGET": "18.0",
@@ -398,6 +400,6 @@
     "SWIFT_VERSION": "6.0",
     "VALIDATE_PRODUCT[config=Release]": "YES",
   },
-  "last-upgrade": "26.0",
+  "last-upgrade": "27.2",
   "last-swift-update": "27.2",
 }
