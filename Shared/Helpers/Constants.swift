@@ -13,4 +13,6 @@ enum Constants {
 	static let cornerRadius: Double = 12
 
 	static let secondaryOpacity: Double = 0.3
+
+	static let errorDismissTimeout: TimeInterval = 3
 }
