@@ -25,14 +25,6 @@ extension ContainerStatusWidget {
 			return nil
 		}
 
-		private var useCompactSpacing: Bool {
-			#if canImport(UIKit)
-			UIDevice.current.userInterfaceIdiom == .phone
-			#else
-			false
-			#endif
-		}
-
 		var body: some View {
 			VStack(spacing: -padding) {
 				ForEach(0..<rows, id: \.self) { yIndex in

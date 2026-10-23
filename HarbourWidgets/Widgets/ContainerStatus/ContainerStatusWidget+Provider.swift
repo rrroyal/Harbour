@@ -45,7 +45,7 @@ extension ContainerStatusWidget {
 
 			logger.info("Returning timeline: \(String(describing: timeline), privacy: .sensitive(mask: .hash))")
 
-			return .init(entries: [entry], policy: .atEnd)
+			return timeline
 		}
 	}
 }

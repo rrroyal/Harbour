@@ -21,9 +21,6 @@ extension ContainerStatusWidget {
 		var intentContainer: IntentContainer
 		var container: Container?
 
-		@ScaledMetric(relativeTo: .body)
-		private var fontSize = 8
-
 		private let circleSize: Double = 8
 		private let minimumScaleFactor: Double = 0.8
 
