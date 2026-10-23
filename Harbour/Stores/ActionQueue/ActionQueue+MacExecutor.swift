@@ -3,7 +3,7 @@
 //  Harbour
 //
 
-#if os(macOS)
+#if os(macOS) || targetEnvironment(macCatalyst)
 import Foundation
 
 extension ActionQueue {

@@ -5,7 +5,7 @@
 
 extension ActionQueue {
 	nonisolated static func makeDefaultExecutor() -> any ActionExecuting {
-		#if os(macOS)
+		#if os(macOS) || targetEnvironment(macCatalyst)
 		MacExecutor()
 		#elseif os(iOS)
 		#if targetEnvironment(simulator)

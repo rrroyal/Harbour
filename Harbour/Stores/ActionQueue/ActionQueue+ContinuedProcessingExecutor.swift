@@ -3,7 +3,7 @@
 //  Harbour
 //
 
-#if os(iOS)
+#if os(iOS) && !targetEnvironment(macCatalyst)
 import BackgroundTasks
 import CommonOSLog
 import Foundation
