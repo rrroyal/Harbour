@@ -73,9 +73,9 @@ struct StacksView: View {
 			switch sheet {
 			case .create:
 				SheetContentView(stack: nil, mode: .creator)
-#if os(iOS)
+					#if os(iOS)
 					.navigationTransition(.zoom(sourceID: CreateStackView.id, in: namespace))
-#endif
+					#endif
 			case .edit(let stack):
 				SheetContentView(stack: stack, mode: .creator)
 			}
@@ -137,34 +137,15 @@ private extension StacksView {
 	var toolbarContent: some ToolbarContent {
 		ActionQueueToolbarItem()
 
-		ToolbarItem(placement: .primaryAction) {
-			Menu {
-				Section {
-					Button {
-						sceneDelegate.stackSheet = .creator
-					} label: {
-						Label("StacksView.CreateStack.Creator", systemImage: "wand.and.sparkles")
-					}
-
-					Button {
-						sceneDelegate.stackSheet = .manual
-					} label: {
-						Label("StacksView.CreateStack.Manual", systemImage: "doc.text")
-					}
-				} header: {
-					Text("StacksView.CreateStack")
-				}
-			} label: {
-				Label("StacksView.CreateStack", systemImage: SFSymbol.plus)
-			} primaryAction: {
-				// Open the new creator by default
+		ToolbarItem(placement: .topBarLeading) {
+			Button("StacksView.CreateStack", systemImage: SFSymbol.plus) {
 				sceneDelegate.stackSheet = .create
 			}
 			.disabled(!portainerStore.isSetup)
 		}
-#if os(iOS)
+		#if os(iOS)
 		._matchedTransitionSource(id: CreateStackView.id, in: namespace)
-#endif
+		#endif
 
 		_ToolbarOverflowMenu {
 			Toggle(isOn: $preferences.svFilterByActiveEndpoint.withHaptics()) {
@@ -188,7 +169,7 @@ private extension StacksView {
 				fetch()
 			}
 
-#if os(iOS)
+			#if os(iOS)
 			Divider()
 
 			Button {
@@ -197,11 +178,11 @@ private extension StacksView {
 				Label("SettingsView.Title", systemImage: SFSymbol.settings)
 			}
 			.keyboardShortcut(",", modifiers: .command)
-#endif
+			#endif
 		}
-#if os(iOS)
+		#if os(iOS)
 		._matchedTransitionSource(id: SettingsView.id, in: namespace)
-#endif
+		#endif
 	}
 
 	struct BackgroundPlaceholder: View {
@@ -236,9 +217,11 @@ private extension StacksView {
 
 #Preview("StacksView") {
 	let preferences = Preferences()
-	let portainerStore = PortainerStore(preferences: preferences)
+	let portainerStore = PortainerStore.preview()
 	let appState = AppState(portainerStore: portainerStore)
-	StacksView(portainerStore: portainerStore, preferences: preferences)
-		.withEnvironment(appState: appState, preferences: preferences, portainerStore: portainerStore)
-		.environment(SceneDelegate())
+	NavigationStack {
+		StacksView(portainerStore: portainerStore, preferences: preferences)
+	}
+	.withEnvironment(appState: appState, preferences: preferences, portainerStore: portainerStore)
+	.environment(SceneDelegate())
 }

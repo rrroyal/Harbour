@@ -78,17 +78,26 @@ struct CreateStackView: View {
 			ToolbarItem(placement: .primaryAction) {
 				CreateButton(
 					isSubmitting: isSubmitting,
-					canCreateStack: canCreateStack,
-					shouldCreateNewStack: shouldCreateNewStack,
+					canCreateStack: viewModel.canCreateStack,
+					shouldCreateNewStack: viewModel.shouldCreateNewStack,
 					submitAction: submitStack
 				)
 			}
 
-			ToolbarItem(placement: .automatic) {
-				ModeButton(mode: mode) {
-					switchMode(to: mode == .creator ? .manual : .creator)
+			if #available(iOS 26.0, *) {
+				ToolbarSpacer(.fixed, placement: .secondaryAction)
+			}
+
+			_ToolbarOverflowMenu {
+				Picker("CreateStackView.CreatorModePicker.Title", selection: $viewModel.mode) {
+					Label("CreateStackView.CreatorModePicker.Creator", systemImage: "sparkle.text.clipboard")
+						.tag(CreateStackView.Mode.creator)
+
+					Label("CreateStackView.CreatorModePicker.Manual", systemImage: "long.text.page.and.pencil")
+						.tag(CreateStackView.Mode.manual)
 				}
-				.disabled(isSubmitting)
+				.labelsVisibility(.visible)
+				.pickerStyle(.inline)
 			}
 		}
 		.actionFailureAlert(
@@ -217,26 +226,6 @@ private extension CreateStackView {
 	}
 }
 
-// MARK: - CreateStackView+ModeButton
-
-private extension CreateStackView {
-	struct ModeButton: View {
-		let mode: Mode
-		let action: () -> Void
-
-		var body: some View {
-			Button(action: action) {
-				switch mode {
-				case .creator:
-					Label("CreateStackView.CreatorSection.EditStackFile", systemImage: "doc.text")
-				case .manual:
-					Label("StacksView.CreateStack.Creator", systemImage: "wand.and.sparkles")
-				}
-			}
-		}
-	}
-}
-
 // MARK: - CreateStackView+CreateButton
 
 private extension CreateStackView {
@@ -250,17 +239,20 @@ private extension CreateStackView {
 			Button {
 				submitAction(nil)
 			} label: {
-				if isSubmitting {
-					ProgressView()
-						#if os(macOS)
-						.controlSize(.small)
-						#endif
-				} else {
-					Label(
-						shouldCreateNewStack ? "Generic.Create" : "Generic.Update",
-						systemImage: SFSymbol.checkmark
-					)
+				Group {
+					if isSubmitting {
+						ProgressView()
+							#if os(macOS)
+							.controlSize(.small)
+							#endif
+					} else {
+						Label(
+							shouldCreateNewStack ? "Generic.Create" : "Generic.Update",
+							systemImage: "paperplane"
+						)
+					}
 				}
+				.transition(.opacity)
 			}
 			.buttonStyle(.borderedProminent)
 			.keyboardShortcut(.defaultAction)

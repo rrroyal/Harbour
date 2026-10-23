@@ -10,8 +10,10 @@ struct ActionQueueToolbarItem: ToolbarContent {
 	@Environment(SceneDelegate.self) private var sceneDelegate
 
 	var body: some ToolbarContent {
+		// enable when it's ready
+		#if FALSE
 		if let snapshot = appState.actionQueueToolbarSnapshot {
-			ToolbarItem(placement: .automatic) {
+			ToolbarItem(placement: .status) {
 				Button {
 					sceneDelegate.isActionQueueSheetPresented = true
 				} label: {
@@ -28,6 +30,7 @@ struct ActionQueueToolbarItem: ToolbarContent {
 				.animation(.default, value: appState.actionQueueToolbarSnapshot)
 			}
 		}
+		#endif
 	}
 
 	private func accessibilityValue(for snapshot: ActionQueue.Snapshot) -> Text {

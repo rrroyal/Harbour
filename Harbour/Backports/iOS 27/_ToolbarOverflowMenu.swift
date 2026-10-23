@@ -26,7 +26,7 @@ struct _ToolbarOverflowMenu<Content: View>: ToolbarContent {
 	}
 
 	private var fallback: some ToolbarContent {
-		ToolbarItem(placement: .automatic) {
+		ToolbarItem(placement: .secondaryAction) {
 			Menu(content: content) {
 				Label("Generic.More", systemImage: SFSymbol._moreToolbar)
 					.labelStyle(.iconOnly)
