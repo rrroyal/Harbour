@@ -16,10 +16,12 @@ extension CreateStackCreatorView.ServiceView {
 		var onSave: (CreateStackCreatorView.ViewModel.Service.PortEntry) -> Void
 		var removeAction: () -> Void
 
-		@State private var hostPort: String
-		@State private var containerPort: String
+		@State private var hostPort: UInt16?
+		@State private var containerPort: UInt16?
 		@State private var proto: CreateStackCreatorView.ViewModel.Service.PortEntry.Proto
 		@FocusState private var focusedField: Field?
+
+		private let numberFormatter = NumberFormatter()
 
 		init(
 			entry: CreateStackCreatorView.ViewModel.Service.PortEntry?,
@@ -29,15 +31,19 @@ extension CreateStackCreatorView.ServiceView {
 			self.entry = entry
 			self.onSave = onSave
 			self.removeAction = removeAction
-			self._hostPort = State(initialValue: entry.map { String($0.hostPort) } ?? "")
-			self._containerPort = State(initialValue: entry.map { String($0.containerPort) } ?? "")
+			self._hostPort = State(initialValue: entry?.hostPort)
+			self._containerPort = State(initialValue: entry?.containerPort)
 			self._proto = State(initialValue: entry?.proto ?? .tcp)
 		}
 
 		var body: some View {
 			Form {
 				NormalizedSection {
-					TextField(String("8080"), text: $hostPort)
+					TextField(
+						String("8080"),
+						value: $hostPort,
+						formatter: numberFormatter
+					)
 					.focused($focusedField, equals: .hostPort)
 					.modifier(CreateStackCreatorView.TextFieldViewModifier())
 					#if os(iOS)
@@ -54,7 +60,11 @@ extension CreateStackCreatorView.ServiceView {
 				}
 
 				NormalizedSection {
-					TextField(String("80"), text: $containerPort)
+					TextField(
+						String("80"),
+						value: $containerPort,
+						formatter: numberFormatter
+					)
 					.focused($focusedField, equals: .containerPort)
 					.modifier(CreateStackCreatorView.TextFieldViewModifier())
 					#if os(iOS)
@@ -114,7 +124,7 @@ extension CreateStackCreatorView.ServiceView {
 				}
 			}
 			.onAppear {
-				if hostPort.isEmpty {
+				if hostPort == nil {
 					focusedField = .hostPort
 				}
 			}
@@ -125,13 +135,8 @@ extension CreateStackCreatorView.ServiceView {
 // MARK: - Helpers
 
 private extension CreateStackCreatorView.ServiceView.PortEntryView {
-	/// Returns the port number, or `nil` if the text isn't a valid port (1-65535).
-	func port(from text: String) -> UInt16? {
-		UInt16(text.trimmingCharacters(in: .whitespaces)).flatMap { $0 > 0 ? $0 : nil }
-	}
-
 	var canSave: Bool {
-		port(from: hostPort) != nil && port(from: containerPort) != nil
+		hostPort ?? 0 > 0 && containerPort ?? 0 > 0
 	}
 }
 
@@ -139,7 +144,7 @@ private extension CreateStackCreatorView.ServiceView.PortEntryView {
 
 private extension CreateStackCreatorView.ServiceView.PortEntryView {
 	func saveEntry() {
-		guard let hostPort = port(from: hostPort), let containerPort = port(from: containerPort) else { return }
+		guard canSave, let hostPort, let containerPort else { return }
 
 		let entry = CreateStackCreatorView.ViewModel.Service.PortEntry(
 			hostPort: hostPort,
