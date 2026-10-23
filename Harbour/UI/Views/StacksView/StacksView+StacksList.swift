@@ -6,6 +6,7 @@
 //  Copyright © 2025 shameful. All rights reserved.
 //
 
+import CommonHaptics
 import PortainerKit
 import SwiftUI
 
@@ -47,6 +48,21 @@ extension StacksView {
 					.listRowSeparator(.hidden)
 					#endif
 					.groupedListRowBackground(isSelected: sceneDelegate.navigationState.stacks.selection?.stackID == stackItem.id)
+					.confirmationDialog(
+						"StacksView.RemoveStackAlert.Title StackName:\(sceneDelegate.stackToRemove?.name ?? "")",
+						item: $sceneDelegate.stackToRemove,
+						titleVisibility: .visible
+					) { stack in
+						Button("StacksView.RemoveStackAlert.Remove", role: .destructive) {
+							Haptics.generateIfEnabled(.heavy)
+							sceneDelegate.removeStack(stack)
+						}
+						.tint(.red)
+
+						Button("Generic.Cancel", role: .cancel) { }
+					} message: { _ in
+						Text("StacksView.RemoveStackAlert.Message")
+					}
 				}
 			}
 			#if os(iOS)
