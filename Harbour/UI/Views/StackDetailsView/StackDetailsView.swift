@@ -325,8 +325,6 @@ private extension StackDetailsView {
 
 	@ContentBuilder
 	private var toolbarContent: some ToolbarContent {
-		@Bindable var sceneDelegate = sceneDelegate
-
 		_ToolbarOverflowMenu {
 			if viewModel.viewState.isLoading {
 				Text("Generic.Loading")
@@ -335,21 +333,6 @@ private extension StackDetailsView {
 
 			if let stack = viewModel.stack {
 				StackContextMenu(stack: stack)
-					.confirmationDialog(
-						"StacksView.RemoveStackAlert.Title StackName:\(sceneDelegate.stackToRemove?.name ?? "")",
-						item: $sceneDelegate.stackToRemove,
-						titleVisibility: .visible
-					) { stack in
-						Button("StacksView.RemoveStackAlert.Remove", role: .destructive) {
-							Haptics.generateIfEnabled(.heavy)
-							sceneDelegate.removeStack(stack)
-						}
-						.tint(.red)
-
-						Button("Generic.Cancel", role: .cancel) { }
-					} message: { _ in
-						Text("StacksView.RemoveStackAlert.Message")
-					}
 			}
 		}
 	}
