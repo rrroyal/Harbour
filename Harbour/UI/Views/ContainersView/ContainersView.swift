@@ -309,7 +309,7 @@ private extension ContainersView {
 
 #Preview {
 	let preferences = Preferences()
-	let portainerStore = PortainerStore(preferences: preferences)
+	let portainerStore = PortainerStore.preview(preferences: preferences)
 	let appState = AppState(portainerStore: portainerStore)
 	ContainersView(portainerStore: portainerStore)
 		.withEnvironment(appState: appState, preferences: preferences, portainerStore: portainerStore)

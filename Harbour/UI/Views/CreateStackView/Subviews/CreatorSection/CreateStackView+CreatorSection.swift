@@ -250,7 +250,7 @@ private extension CreateStackView.CreatorSection {
 
 #Preview {
 	let preferences = Preferences()
-	let portainerStore = PortainerStore(preferences: preferences)
+	let portainerStore = PortainerStore.preview(preferences: preferences)
 
 	Form {
 		CreateStackView.CreatorSection()

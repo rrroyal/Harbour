@@ -368,7 +368,7 @@ extension ContainersView.GridView.Coordinator: NSCollectionViewDelegate {
 
 #Preview {
 	let preferences = Preferences()
-	let portainerStore = PortainerStore(preferences: preferences)
+	let portainerStore = PortainerStore.preview(preferences: preferences)
 	let appState = AppState(portainerStore: portainerStore)
 	ContainersView.GridView(containers: [.preview()])
 		.background(Color.groupedBackground)

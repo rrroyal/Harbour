@@ -373,7 +373,7 @@ private extension StackDetailsView {
 
 #Preview {
 	let preferences = Preferences()
-	let portainerStore = PortainerStore(preferences: preferences)
+	let portainerStore = PortainerStore.preview(preferences: preferences)
 	let appState = AppState(portainerStore: portainerStore)
 	StackDetailsView(navigationItem: .init(stackID: Stack.preview().id.description, stackName: Stack.preview().name), portainerStore: portainerStore)
 		.withEnvironment(appState: appState, preferences: preferences, portainerStore: portainerStore)

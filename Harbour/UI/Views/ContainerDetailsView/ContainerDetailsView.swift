@@ -439,7 +439,7 @@ extension ContainerDetailsView {
 
 #Preview {
 	let preferences = Preferences()
-	let portainerStore = PortainerStore(preferences: preferences)
+	let portainerStore = PortainerStore.preview(preferences: preferences)
 	let appState = AppState(portainerStore: portainerStore)
 	ContainerDetailsView(navigationItem: .init(id: "", displayName: "Containy", endpointID: nil), portainerStore: portainerStore)
 		.withEnvironment(appState: appState, preferences: preferences, portainerStore: portainerStore)

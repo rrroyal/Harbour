@@ -229,7 +229,7 @@ private extension CreateStackView.CreatorSection.ServiceView {
 
 #Preview("Add Service") {
 	let preferences = Preferences()
-	let portainerStore = PortainerStore(preferences: preferences)
+	let portainerStore = PortainerStore.preview(preferences: preferences)
 	NavigationStack {
 		CreateStackView.CreatorSection.ServiceView(service: nil)
 	}
@@ -238,7 +238,7 @@ private extension CreateStackView.CreatorSection.ServiceView {
 
 #Preview("Edit Service") {
 	let preferences = Preferences()
-	let portainerStore = PortainerStore(preferences: preferences)
+	let portainerStore = PortainerStore.preview(preferences: preferences)
 	let service = CreateStackView.ViewModel.Service(
 		serviceName: "nginx",
 		image: "nginx:latest",

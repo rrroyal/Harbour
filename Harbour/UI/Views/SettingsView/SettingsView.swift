@@ -121,7 +121,7 @@ private extension SettingsView {
 
 #Preview {
 	let preferences = Preferences()
-	let portainerStore = PortainerStore(preferences: preferences)
+	let portainerStore = PortainerStore.preview(preferences: preferences)
 	let appState = AppState(portainerStore: portainerStore)
 	SettingsView(portainerStore: portainerStore, appState: appState)
 		.withEnvironment(appState: appState, preferences: preferences, portainerStore: portainerStore)

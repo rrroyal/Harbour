@@ -236,6 +236,6 @@ private extension SetupView {
 
 #Preview {
 	let preferences = Preferences()
-	let portainerStore = PortainerStore(preferences: preferences)
+	let portainerStore = PortainerStore.preview(preferences: preferences)
 	SetupView(portainerStore: portainerStore)
 }

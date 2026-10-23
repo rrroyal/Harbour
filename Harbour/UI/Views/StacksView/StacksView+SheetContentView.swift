@@ -33,7 +33,7 @@ extension StacksView {
 
 #Preview {
 	let preferences = Preferences()
-	let portainerStore = PortainerStore(preferences: preferences)
+	let portainerStore = PortainerStore.preview(preferences: preferences)
 	StacksView.SheetContentView(stack: nil, mode: .creator)
 		.withEnvironment(appState: AppState(portainerStore: portainerStore), preferences: preferences, portainerStore: portainerStore)
 		.environment(SceneDelegate())

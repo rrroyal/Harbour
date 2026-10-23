@@ -178,7 +178,7 @@ private extension CreateStackView.CreatorSection.NetworkView {
 
 #Preview("Add Network") {
 	let preferences = Preferences()
-	let portainerStore = PortainerStore(preferences: preferences)
+	let portainerStore = PortainerStore.preview(preferences: preferences)
 	NavigationStack {
 		CreateStackView.CreatorSection.NetworkView(network: nil)
 	}
@@ -187,7 +187,7 @@ private extension CreateStackView.CreatorSection.NetworkView {
 
 #Preview("Edit Network") {
 	let preferences = Preferences()
-	let portainerStore = PortainerStore(preferences: preferences)
+	let portainerStore = PortainerStore.preview(preferences: preferences)
 	let network = CreateStackView.ViewModel.Network(name: "my-network", external: true)
 	NavigationStack {
 		CreateStackView.CreatorSection.NetworkView(network: network)

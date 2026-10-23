@@ -327,7 +327,7 @@ private extension ContainerLogsView {
 
 #Preview(traits: .modifier(PortainerStorePreviewModifier())) {
 	let preferences = Preferences()
-	let portainerStore = PortainerStore(preferences: preferences)
+	let portainerStore = PortainerStore.preview(preferences: preferences)
 	let appState = AppState(portainerStore: portainerStore)
 	ContainerLogsView(containerID: "", portainerStore: portainerStore, preferences: preferences)
 		.withEnvironment(appState: appState, preferences: preferences, portainerStore: portainerStore)

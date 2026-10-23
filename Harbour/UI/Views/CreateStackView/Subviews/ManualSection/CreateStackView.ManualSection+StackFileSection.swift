@@ -224,7 +224,7 @@ private extension CreateStackView.ManualSection.StackFileSection {
 
 #Preview {
 	let preferences = Preferences()
-	let portainerStore = PortainerStore(preferences: preferences)
+	let portainerStore = PortainerStore.preview(preferences: preferences)
 	Form {
 		CreateStackView.ManualSection.StackFileSection(
 			allowedContentTypes: []
