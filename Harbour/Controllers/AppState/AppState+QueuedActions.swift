@@ -25,7 +25,7 @@ extension AppState {
 		await NotificationHelper.requestActionAuthorizationIfNeeded()
 		let descriptor = descriptor(for: action, client: client)
 		return await actionQueue.submit(descriptor: descriptor) { [weak self] context in
-			try await Self.perform(action, client: client, context: context, appState: self)
+			try await self?.perform(action, client: client, context: context)
 		}
 	}
 
@@ -37,7 +37,7 @@ extension AppState {
 		let client = try client(for: action)
 		let descriptor = descriptor(for: action, client: client)
 		let retriedActionID = await actionQueue.retry(actionID: actionID, descriptor: descriptor) { [weak self] context in
-			try await Self.perform(action, client: client, context: context, appState: self)
+			try await self?.perform(action, client: client, context: context)
 		}
 		// Already retried (e.g. from another window), or dropped from history
 		guard let retriedActionID else { throw QueuedActionError.retryUnavailable }
@@ -51,6 +51,7 @@ private extension AppState {
 		guard portainerStore.serverURL == action.serverURL else { throw QueuedActionError.serverChanged }
 		return portainerStore.portainer
 	}
+
 	func descriptor(for action: QueuedAction, client: PortainerClient) -> ActionQueue.Descriptor {
 		.init(
 			kind: action.kind,
@@ -63,36 +64,33 @@ private extension AppState {
 		)
 	}
 
-	static func perform(
+	func perform(
 		_ action: QueuedAction,
 		client: PortainerClient,
 		context: ActionQueue.ExecutionContext,
-		appState: AppState?
 	) async throws -> QueuedActionOutput? {
 		switch action {
 		case .stack(let action):
-			return try await performStackAction(action, client: client, context: context, appState: appState)
+			return try await performStackAction(action, client: client, context: context)
 		case .containerOperation(let action):
-			return try await performContainerOperation(action, client: client, context: context, appState: appState)
+			return try await performContainerOperation(action, client: client, context: context)
 		case .stackOperation(let action):
-			return try await performStackOperation(action, client: client, context: context, appState: appState)
+			return try await performStackOperation(action, client: client, context: context)
 		}
 	}
 
 	/// Returns the store, as long as it still talks to the server the action was submitted for.
-	static func store(for client: PortainerClient, appState: AppState?) throws -> PortainerStore {
-		guard let portainerStore = appState?.portainerStore else { throw CancellationError() }
+	func store(for client: PortainerClient) throws -> PortainerStore {
 		guard portainerStore.serverURL == client.serverURL else { throw QueuedActionError.serverChanged }
 		return portainerStore
 	}
 
-	static func performContainerOperation(
+	func performContainerOperation(
 		_ action: QueuedAction.ContainerOperation,
 		client: PortainerClient,
-		context: ActionQueue.ExecutionContext,
-		appState: AppState?
+		context: ActionQueue.ExecutionContext
 	) async throws -> QueuedActionOutput? {
-		let portainerStore = try store(for: client, appState: appState)
+		let portainerStore = try store(for: client)
 
 		switch action.operation {
 		case .execute(let containerAction):
@@ -104,13 +102,12 @@ private extension AppState {
 		return .containerOperation(action)
 	}
 
-	static func performStackOperation(
+	func performStackOperation(
 		_ action: QueuedAction.StackOperation,
 		client: PortainerClient,
-		context: ActionQueue.ExecutionContext,
-		appState: AppState?
+		context: ActionQueue.ExecutionContext
 	) async throws -> QueuedActionOutput? {
-		let portainerStore = try store(for: client, appState: appState)
+		let portainerStore = try store(for: client)
 
 		switch action.operation {
 		case .start, .stop:
@@ -123,11 +120,10 @@ private extension AppState {
 		return .stackOperation(action)
 	}
 
-	static func performStackAction(
+	func performStackAction(
 		_ action: QueuedAction.Stack,
 		client: PortainerClient,
-		context: ActionQueue.ExecutionContext,
-		appState: AppState?
+		context: ActionQueue.ExecutionContext
 	) async throws -> QueuedActionOutput? {
 		context.report(.init(phase: .preparing, fractionCompleted: 0.05))
 
@@ -191,7 +187,7 @@ private extension AppState {
 
 		context.report(.init(phase: .decodingResponse, fractionCompleted: 0.92))
 		context.report(.init(phase: .applyingResult, fractionCompleted: 0.97))
-		appState?.applyCompletedStack(stack, serverURL: client.serverURL)
+		applyCompletedStack(stack, serverURL: client.serverURL)
 		return .stack(stack)
 	}
 
