@@ -8,6 +8,7 @@
 
 import Foundation
 @testable import Harbour
+import PortainerKit
 import Synchronization
 import Testing
 
@@ -67,6 +68,23 @@ struct ActionQueueTests {
 		#expect(retried.hasChanged(from: failed))
 		#expect(failed.hasChanged(from: nil))
 		#expect(!failed.hasChanged(from: failed))
+	}
+
+	@Test("Container operation titles survive dropping the action on success")
+	func containerOperationTitles() {
+		func descriptor(for operation: QueuedAction.ContainerOperation.Operation) -> ActionQueue.Descriptor {
+			let action = QueuedAction.ContainerOperation(serverURL: nil, containerID: "id", name: "web", operation: operation)
+			return .init(kind: action.kind, title: action.title, subtitle: action.name, action: nil)
+		}
+
+		let restart = descriptor(for: .execute(.restart))
+		#expect(restart.runningTitle == ContainerAction.restart.indicatorLoadingTitle(containerName: "web"))
+		#expect(restart.successTitle == ContainerAction.restart.indicatorSuccessTitle(containerName: "web"))
+		#expect(restart.failureTitle == ContainerAction.restart.indicatorFailureTitle(containerName: "web"))
+
+		let remove = descriptor(for: .remove)
+		#expect(remove.successTitle == String(localized: "Indicators.Container.Remove.Success ContainerName:\("web")"))
+		#expect(self.descriptor.runningTitle == nil)
 	}
 }
 

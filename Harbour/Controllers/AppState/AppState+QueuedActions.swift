@@ -73,7 +73,63 @@ private extension AppState {
 		switch action {
 		case .stack(let action):
 			return try await performStackAction(action, client: client, context: context, appState: appState)
+		case .containerOperation(let action):
+			return try await performContainerOperation(action, client: client, context: context, appState: appState)
+		case .stackOperation(let action):
+			return try await performStackOperation(action, client: client, context: context, appState: appState)
 		}
+	}
+
+	/// Returns the store, as long as it still talks to the server the action was submitted for.
+	static func store(for client: PortainerClient, appState: AppState?) throws -> PortainerStore {
+		guard let portainerStore = appState?.portainerStore else { throw CancellationError() }
+		guard portainerStore.serverURL == client.serverURL else { throw QueuedActionError.serverChanged }
+		return portainerStore
+	}
+
+	static func performContainerOperation(
+		_ action: QueuedAction.ContainerOperation,
+		client: PortainerClient,
+		context: ActionQueue.ExecutionContext,
+		appState: AppState?
+	) async throws -> QueuedActionOutput? {
+		let portainerStore = try store(for: client, appState: appState)
+		// Stopping waits for the container's stop timeout without any transfer progress
+		let responseWait = ResponseWaitReporter(context: context)
+		defer { responseWait.stop() }
+		responseWait.start()
+
+		switch action.operation {
+		case .execute(let containerAction):
+			try await portainerStore.execute(containerAction, on: action.containerID)
+			portainerStore.refreshContainers(ids: [action.containerID])
+		case .remove:
+			try await portainerStore.removeContainer(containerID: action.containerID, force: true)
+		}
+		return .containerOperation(action)
+	}
+
+	static func performStackOperation(
+		_ action: QueuedAction.StackOperation,
+		client: PortainerClient,
+		context: ActionQueue.ExecutionContext,
+		appState: AppState?
+	) async throws -> QueuedActionOutput? {
+		let portainerStore = try store(for: client, appState: appState)
+		// Compose may take minutes without any transfer progress
+		let responseWait = ResponseWaitReporter(context: context)
+		defer { responseWait.stop() }
+		responseWait.start()
+
+		switch action.operation {
+		case .start, .stop:
+			try await portainerStore.setStackState(stackID: action.stackID, started: action.operation == .start, endpointID: action.endpointID)
+			portainerStore.refreshContainers()
+		case .remove:
+			try await portainerStore.removeStack(stackID: action.stackID, endpointID: action.endpointID)
+			portainerStore.refreshStacks()
+		}
+		return .stackOperation(action)
 	}
 
 	static func performStackAction(

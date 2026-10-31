@@ -23,24 +23,15 @@ extension SceneDelegate {
 // MARK: - SceneDelegate+PortainerActions
 
 extension SceneDelegate {
-	/// Executes `action` on `container`, presenting its progress, and refreshes the container once it's done.
+	/// Queues `action` on `container`, so that it finishes even if the app goes to the background.
 	func executeContainerAction(_ action: ContainerAction, on container: Container) {
 		Haptics.generateIfEnabled(.medium)
-
-		let containerName = container.displayName ?? container.id
-		presentIndicator(.containerActionExecute(containerName: containerName, containerAction: action, state: .loading))
-
-		Task {
-			do {
-				try await portainerStore.execute(action, on: container.id)
-				presentIndicator(.containerActionExecute(containerName: containerName, containerAction: action, state: .success))
-				portainerStore.refreshContainers(ids: [container.id])
-				lastExecutedContainerAction = .init(containerID: container.id)
-			} catch {
-				presentIndicator(.containerActionExecute(containerName: containerName, containerAction: action, state: .failure(error)))
-				handleError(error, showIndicator: false)
-			}
-		}
+		submit(.containerOperation(.init(
+			serverURL: portainerStore.serverURL,
+			containerID: container.id,
+			name: container.displayName ?? container.id,
+			operation: .execute(action)
+		)))
 	}
 
 	/// Asks to confirm removing `container`, then removes it.
@@ -50,38 +41,24 @@ extension SceneDelegate {
 	}
 
 	func removeContainer(_ container: Container) {
-		Task {
-			do {
-				presentIndicator(.containerRemove(containerName: container.displayName ?? container.id, state: .loading))
-
-				try await portainerStore.removeContainer(containerID: container.id, force: true)
-				presentIndicator(.containerRemove(containerName: container.displayName ?? container.id, state: .success))
-
-				if navigationState.containers.selection?.id == container.id {
-					navigate(to: .containers)
-				}
-			} catch {
-				presentIndicator(.containerRemove(containerName: container.displayName ?? container.id, state: .failure(error)))
-				handleError(error, showIndicator: false)
-			}
-		}
+		submit(.containerOperation(.init(
+			serverURL: portainerStore.serverURL,
+			containerID: container.id,
+			name: container.displayName ?? container.id,
+			operation: .remove
+		)))
 	}
 
-	/// Starts or stops `stack`, presenting its progress.
+	/// Starts or stops `stack`.
 	func setStackState(_ stack: Stack, started: Bool) {
 		Haptics.generateIfEnabled(.light)
-
-		Task {
-			do {
-				presentIndicator(.stackStartOrStop(stackName: stack.name, started: started, state: .loading))
-				try await portainerStore.setStackState(stackID: stack.id, started: started, endpointID: stack.endpointID)
-				portainerStore.refreshContainers()
-				presentIndicator(.stackStartOrStop(stackName: stack.name, started: started, state: .success))
-			} catch {
-				presentIndicator(.stackStartOrStop(stackName: stack.name, started: started, state: .failure(error)))
-				handleError(error, showIndicator: false)
-			}
-		}
+		submit(.stackOperation(.init(
+			serverURL: portainerStore.serverURL,
+			stackID: stack.id,
+			endpointID: stack.endpointID,
+			name: stack.name,
+			operation: started ? .start : .stop
+		)))
 	}
 
 	/// Asks to confirm removing `stack`, then removes it.
@@ -91,20 +68,44 @@ extension SceneDelegate {
 	}
 
 	func removeStack(_ stack: Stack) {
+		submit(.stackOperation(.init(
+			serverURL: portainerStore.serverURL,
+			stackID: stack.id,
+			endpointID: stack.endpointID,
+			name: stack.name,
+			operation: .remove
+		)))
+	}
+
+	/// Updates this scene after a queued operation succeeded.
+	func onQueuedOperationCompleted(_ output: QueuedActionOutput) {
+		switch output {
+		case .containerOperation(let action):
+			switch action.operation {
+			case .execute:
+				lastExecutedContainerAction = .init(containerID: action.containerID)
+			case .remove:
+				if navigationState.containers.selection?.id == action.containerID {
+					navigate(to: .containers)
+				}
+			}
+		case .stackOperation(let action):
+			if action.operation == .remove && navigationState.stacks.selection?.stackID == action.stackID.description {
+				navigate(to: .stacks)
+			}
+		case .stack:
+			break
+		}
+	}
+}
+
+private extension SceneDelegate {
+	func submit(_ action: QueuedAction) {
 		Task {
 			do {
-				presentIndicator(.stackRemove(stackName: stack.name, state: .loading))
-
-				try await portainerStore.removeStack(stackID: stack.id, endpointID: stack.endpointID)
-				portainerStore.refreshStacks()
-				presentIndicator(.stackRemove(stackName: stack.name, state: .success))
-
-				if navigationState.stacks.selection?.stackID == stack.id.description {
-					navigate(to: .stacks)
-				}
+				try await appState.submitAction(action)
 			} catch {
-				presentIndicator(.stackRemove(stackName: stack.name, state: .failure(error)))
-				handleError(error, showIndicator: false)
+				handleError(error)
 			}
 		}
 	}

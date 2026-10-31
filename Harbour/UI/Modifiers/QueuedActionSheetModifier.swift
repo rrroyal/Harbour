@@ -27,6 +27,9 @@ struct QueuedActionSheetModifier: ViewModifier {
 							actionID: sheet.id,
 							failure: sheet.failure
 						)
+					case .containerOperation, .stackOperation:
+						// No editor - these fail with an indicator instead
+						EmptyView()
 					}
 				}
 			}

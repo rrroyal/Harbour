@@ -91,6 +91,8 @@ extension SceneDelegate {
 			let item = StackDetailsView.NavigationItem(stackID: stack.id.description, stackName: stack.name)
 			navigate(to: item)
 			#endif
+		case .containerOperation, .stackOperation:
+			break
 		}
 	}
 
@@ -141,17 +143,29 @@ private extension SceneDelegate {
 	}
 
 	func presentAction(_ snapshot: ActionQueue.Snapshot) {
+		let hasEditor = snapshot.descriptor.failureRoute == .editor
 		switch snapshot.state {
 		case .queued, .running:
-//			presentIndicator(.queuedAction(snapshot: snapshot))
-			break
+			// Actions with an editor present their progress there
+			if !hasEditor {
+				presentIndicator(.queuedAction(snapshot: snapshot))
+			}
 		case .success:
 			if queuedActionSheet?.id == snapshot.id {
 				queuedActionSheet = nil
 			}
-			presentIndicator(.queuedAction(snapshot: snapshot) { [weak self] in
-				Task { @MainActor in self?.openCompletedAction(snapshot) }
-			})
+			if let output = snapshot.output {
+				onQueuedOperationCompleted(output)
+			}
+			if snapshot.descriptor.successRoute == .none {
+				presentIndicator(.queuedAction(snapshot: snapshot))
+			} else {
+				presentIndicator(.queuedAction(snapshot: snapshot) { [weak self] in
+					Task { @MainActor in self?.openCompletedAction(snapshot) }
+				})
+			}
+		case .failure where !hasEditor, .interrupted where !hasEditor:
+			presentIndicator(.queuedAction(snapshot: snapshot))
 		case .failure:
 			let isOnTargetServer = snapshot.descriptor.targetServerURL == nil || snapshot.descriptor.targetServerURL == portainerStore.serverURL
 			if isOnTargetServer && canPresentActionEditorAutomatically {

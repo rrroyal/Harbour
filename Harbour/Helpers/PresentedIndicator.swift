@@ -19,34 +19,7 @@ enum PresentedIndicator {
 	case error(Error)
 	case copied
 	case serverSwitched(URL)
-	case containerActionExecute(containerName: String, containerAction: ContainerAction, state: State)
-	case containerRemove(containerName: String, state: State)
-	case stackStartOrStop(stackName: String, started: Bool, state: State)
-	case stackRemove(stackName: String, state: State)
 	case queuedAction(snapshot: ActionQueue.Snapshot, action: Action? = nil)
-}
-
-// MARK: - PresentedIndicator+State
-
-extension PresentedIndicator {
-	enum State: Equatable {
-		static func == (lhs: PresentedIndicator.State, rhs: PresentedIndicator.State) -> Bool {
-			switch (lhs, rhs) {
-			case (.loading, .loading): true
-			case (.success, .success): true
-			case (.failure(let error1), .failure(let error2)): error1 == error2
-			default: false
-			}
-		}
-
-		case loading
-		case success
-		case failure(Error)
-
-		var errorDescription: String? {
-			if case .failure(let error) = self { error.localizedDescription } else { nil }
-		}
-	}
 }
 
 // MARK: - PresentedIndicator+Identifiable
@@ -60,14 +33,6 @@ extension PresentedIndicator: Identifiable {
 			"Copied.\(UUID().hashValue)"
 		case .serverSwitched:
 			"ServerSwitched"
-		case .containerActionExecute(let containerName, _, _):
-			"ContainerActionExecute.\(containerName)"
-		case .containerRemove(let containerName, _):
-			"ContainerRemove.\(containerName)"
-		case .stackStartOrStop(let stackName, _, _):
-			"StackStartOrStop.\(stackName)"
-		case .stackRemove(let stackName, _):
-			"StackRemove.\(stackName)"
 		case .queuedAction(let snapshot, _):
 			"ActionQueue.\(snapshot.id.uuidString)"
 		}
@@ -98,64 +63,6 @@ extension PresentedIndicator {
 				title: String(localized: "Indicators.ServerSwitched"),
 				subtitle: serverURLString
 			)
-		case .containerActionExecute(let containerName, let containerAction, let state):
-			let (icon, title, tintColor) = switch state {
-			case .loading:
-				(Indicator.Icon.progressIndicator, containerAction.indicatorLoadingTitle(containerName: containerName), containerAction.color)
-			case .success:
-				(Indicator.Icon.systemImage(containerAction.icon), containerAction.indicatorSuccessTitle(containerName: containerName), containerAction.color)
-			case .failure:
-				(Indicator.Icon.systemImage(SFSymbol.error), containerAction.indicatorFailureTitle(containerName: containerName), Color.red)
-			}
-			return actionIndicator(icon: icon, title: title, tintColor: tintColor, state: state)
-		case .containerRemove(let containerName, let state):
-			let (icon, title) = switch state {
-			case .loading:
-				(Indicator.Icon.progressIndicator, String(localized: "Indicators.Container.Remove.Loading ContainerName:\(containerName)"))
-			case .success:
-				(Indicator.Icon.systemImage(SFSymbol.remove), String(localized: "Indicators.Container.Remove.Success ContainerName:\(containerName)"))
-			case .failure:
-				(Indicator.Icon.systemImage(SFSymbol.error), String(localized: "Indicators.Container.Remove.Failure ContainerName:\(containerName)"))
-			}
-			return actionIndicator(icon: icon, title: title, tintColor: .red, state: state)
-		case .stackStartOrStop(let stackName, let started, let state):
-			let (icon, title, tintColor) = switch state {
-			case .loading:
-				(
-					Indicator.Icon.progressIndicator,
-					started
-						? String(localized: "Indicators.Stack.Start.Loading StackName:\(stackName)")
-						: String(localized: "Indicators.Stack.Stop.Loading StackName:\(stackName)"),
-					(started ? Stack.Status.active.color : Stack.Status.inactive.color)
-				)
-			case .success:
-				(
-					Indicator.Icon.systemImage(started ? Stack.Status.active.icon : Stack.Status.inactive.icon),
-					started
-						? String(localized: "Indicators.Stack.Start.Success StackName:\(stackName)")
-						: String(localized: "Indicators.Stack.Stop.Success StackName:\(stackName)"),
-					(started ? Stack.Status.active.color : Stack.Status.inactive.color)
-				)
-			case .failure:
-				(
-					Indicator.Icon.systemImage(SFSymbol.error),
-					started
-						? String(localized: "Indicators.Stack.Start.Failure StackName:\(stackName)")
-						: String(localized: "Indicators.Stack.Stop.Failure StackName:\(stackName)"),
-					Color.red
-				)
-			}
-			return actionIndicator(icon: icon, title: title, tintColor: tintColor, state: state)
-		case .stackRemove(let stackName, let state):
-			let (icon, title) = switch state {
-			case .loading:
-				(Indicator.Icon.progressIndicator, String(localized: "Indicators.Stack.Remove.Loading StackName:\(stackName)"))
-			case .success:
-				(Indicator.Icon.systemImage(SFSymbol.remove), String(localized: "Indicators.Stack.Remove.Success StackName:\(stackName)"))
-			case .failure:
-				(Indicator.Icon.systemImage(SFSymbol.error), String(localized: "Indicators.Stack.Remove.Failure StackName:\(stackName)"))
-			}
-			return actionIndicator(icon: icon, title: title, tintColor: .red, state: state)
 		case .queuedAction(let snapshot, let action):
 			let icon: Indicator.Icon
 			let title: String
@@ -165,8 +72,8 @@ extension PresentedIndicator {
 			switch snapshot.state {
 			case .queued, .running:
 				icon = .progressIndicator
-				title = snapshot.descriptor.title
-				subtitle = snapshot.descriptor.subtitle
+				title = snapshot.descriptor.runningTitle ?? snapshot.descriptor.title
+				subtitle = snapshot.descriptor.runningTitle == nil ? snapshot.descriptor.subtitle : nil
 				tintColor = .gray
 				dismissType = .manual
 			case .success:
@@ -194,25 +101,11 @@ extension PresentedIndicator {
 			)
 		}
 	}
-
-	private func actionIndicator(icon: Indicator.Icon, title: String, tintColor: Color, state: State) -> Indicator {
-		.init(
-			id: self.id,
-			icon: icon,
-			title: title,
-			subtitle: state.errorDescription,
-			dismissType: state != .loading ? .automatic : .manual,
-			style: .init(
-				iconStyle: state != .loading ? .primary : .secondary,
-				tintColor: state != .loading ? tintColor : .gray
-			)
-		)
-	}
 }
 
 // MARK: - ContainerAction+IndicatorTitles
 
-private extension ContainerAction {
+extension ContainerAction {
 	func indicatorLoadingTitle(containerName: String) -> String {
 		switch self {
 		case .start:	String(localized: "Indicators.Container.Start.Loading ContainerName:\(containerName)")
