@@ -5,7 +5,6 @@
 
 import Foundation
 import PortainerKit
-import Synchronization
 
 extension AppState {
 	enum QueuedActionError: LocalizedError {
@@ -94,10 +93,6 @@ private extension AppState {
 		appState: AppState?
 	) async throws -> QueuedActionOutput? {
 		let portainerStore = try store(for: client, appState: appState)
-		// Stopping waits for the container's stop timeout without any transfer progress
-		let responseWait = ResponseWaitReporter(context: context)
-		defer { responseWait.stop() }
-		responseWait.start()
 
 		switch action.operation {
 		case .execute(let containerAction):
@@ -116,10 +111,6 @@ private extension AppState {
 		appState: AppState?
 	) async throws -> QueuedActionOutput? {
 		let portainerStore = try store(for: client, appState: appState)
-		// Compose may take minutes without any transfer progress
-		let responseWait = ResponseWaitReporter(context: context)
-		defer { responseWait.stop() }
-		responseWait.start()
 
 		switch action.operation {
 		case .start, .stop:
@@ -140,8 +131,6 @@ private extension AppState {
 	) async throws -> QueuedActionOutput? {
 		context.report(.init(phase: .preparing, fractionCompleted: 0.05))
 
-		let responseWait = ResponseWaitReporter(context: context)
-		defer { responseWait.stop() }
 		let progressHandler: TransferProgressHandler = { progress in
 			let transfer = ActionQueue.Transfer(
 				completedByteCount: progress.completedByteCount,
@@ -156,10 +145,9 @@ private extension AppState {
 					request: transfer
 				))
 				if progress.fractionCompleted == 1 {
-					responseWait.start()
+					context.report(.init(phase: .waitingForResponse, fractionCompleted: 0.3))
 				}
 			case .response:
-				responseWait.stop()
 				context.report(.init(
 					phase: .receivingResponse,
 					fractionCompleted: 0.6 + (progress.fractionCompleted ?? 0) * 0.3,
@@ -217,53 +205,5 @@ private extension AppState {
 		portainerStore.setStacks(portainerStore.stacks)
 		portainerStore.refreshStacks()
 		portainerStore.refreshContainers()
-	}
-}
-
-// MARK: - ResponseWaitReporter
-
-/// Keeps reporting progress while the server processes a fully sent request (e.g. running compose for minutes) -
-/// continued processing tasks that stop reporting progress may be expired.
-private final class ResponseWaitReporter: Sendable {
-	private struct State {
-		var task: Task<Void, Never>?
-		var isStopped = false
-	}
-
-	private let state = Mutex(State())
-	private let context: ActionQueue.ExecutionContext
-
-	init(context: ActionQueue.ExecutionContext) {
-		self.context = context
-	}
-
-	func start() {
-		state.withLock { state in
-			guard state.task == nil, !state.isStopped else { return }
-			state.task = Task { [weak self] in
-				// Creeps from where sending ends (0.3) towards where receiving starts (0.6) - ~10 minutes
-				var fraction = 0.3
-				while self?.report(fraction) == true {
-					fraction = min(fraction + 0.001, 0.599)
-					try? await Task.sleep(for: .seconds(2))
-				}
-			}
-		}
-	}
-
-	func stop() {
-		state.withLock { state in
-			state.isStopped = true
-			state.task?.cancel()
-		}
-	}
-
-	/// Reports the progress unless stopped - under the lock, so it can't be reported after a later phase.
-	private func report(_ fraction: Double) -> Bool {
-		state.withLock { state in
-			guard !state.isStopped, !Task.isCancelled else { return false }
-			context.report(.init(phase: .waitingForResponse, fractionCompleted: fraction))
-			return true
-		}
 	}
 }
