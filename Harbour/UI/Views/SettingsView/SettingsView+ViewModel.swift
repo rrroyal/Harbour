@@ -45,13 +45,11 @@ extension SettingsView {
 			activeURL = portainerStore.serverURL
 		}
 
-		@MainActor
 		func refreshServers() {
 			activeURL = portainerStore.serverURL
 			serverURLs = portainerStore.savedURLs
 		}
 
-		@MainActor
 		func switchPortainerServer(to serverURL: URL) async throws {
 			activeURL = serverURL
 			appState.switchPortainerServer(to: serverURL)
@@ -59,7 +57,6 @@ extension SettingsView {
 			WidgetCenter.shared.reloadAllTimelines()
 		}
 
-		@MainActor
 		func removeServer(_ url: URL) throws {
 			try portainerStore.removeServer(url)
 			refreshServers()

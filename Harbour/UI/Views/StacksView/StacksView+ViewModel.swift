@@ -72,7 +72,7 @@ extension StacksView {
 		@discardableResult
 		func fetch() -> Task<Void, Error> {
 			fetchTask?.cancel()
-			let task = Task { @MainActor in
+			let task = Task {
 				defer { self.fetchTask = nil }
 				fetchError = nil
 

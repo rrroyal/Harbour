@@ -26,7 +26,6 @@ extension SceneDelegate: UIWindowSceneDelegate {
 		}
 	}
 
-	@MainActor
 	func windowScene(_ windowScene: UIWindowScene, performActionFor shortcutItem: UIApplicationShortcutItem) async -> Bool {
 		handleShortcutItem(shortcutItem)
 	}

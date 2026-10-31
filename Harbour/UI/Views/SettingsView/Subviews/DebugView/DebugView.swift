@@ -145,11 +145,9 @@ private extension DebugView {
 
 				let (systemStatus, systemVersion) = await (_systemStatus, _systemVersion)
 
-				await MainActor.run {
-					withAnimation {
-						self.portainerSystemStatus = systemStatus
-						self.portainerSystemVersion = systemVersion
-					}
+				withAnimation {
+					self.portainerSystemStatus = systemStatus
+					self.portainerSystemVersion = systemVersion
 				}
 			}
 		}

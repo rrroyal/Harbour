@@ -76,7 +76,7 @@ extension ContainerLogsView {
 		@discardableResult
 		func getLogs() -> Task<Void, Error> {
 			fetchTask?.cancel()
-			let task = Task { @MainActor in
+			let task = Task {
 				defer { if !Task.isCancelled { self.fetchTask = nil } }
 
 				self.viewState = viewState.reloading

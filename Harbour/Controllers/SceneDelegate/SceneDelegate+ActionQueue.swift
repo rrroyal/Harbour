@@ -24,7 +24,7 @@ extension SceneDelegate {
 
 	func openActionEditor(_ snapshot: ActionQueue.Snapshot) {
 		guard isConfigured else { return }
-		Task { @MainActor in
+		Task {
 			guard await switchToTargetServerIfNeeded(for: snapshot) else { return }
 			presentActionEditor(snapshot)
 		}
@@ -32,7 +32,7 @@ extension SceneDelegate {
 
 	func openCompletedAction(_ snapshot: ActionQueue.Snapshot) {
 		guard isConfigured else { return }
-		Task { @MainActor in
+		Task {
 			guard await switchToTargetServerIfNeeded(for: snapshot) else { return }
 			presentCompletedAction(snapshot)
 		}

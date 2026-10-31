@@ -16,7 +16,6 @@ import WidgetKit
 // MARK: - SceneDelegate+UserActivity
 
 extension SceneDelegate {
-	@MainActor
 	func onContinueUserActivity(_ userActivity: NSUserActivity) {
 		logger.notice("Continuing UserActivity: \(userActivity, privacy: .sensitive(mask: .hash))")
 
@@ -46,7 +45,6 @@ extension SceneDelegate {
 // MARK: - SceneDelegate+Spotlight
 
 extension SceneDelegate {
-	@MainActor
 	func onSpotlightUserActivity(_ userActivity: NSUserActivity) {
 		logger.notice("Continuing Spotlight UserActivity: \(userActivity, privacy: .sensitive(mask: .hash))")
 
@@ -82,7 +80,6 @@ extension SceneDelegate {
 // MARK: - SceneDelegate+Scene
 
 extension SceneDelegate {
-	@MainActor
 	func onScenePhaseChange(from previousScenePhase: ScenePhase, to newScenePhase: ScenePhase) {
 		WidgetCenter.shared.reloadAllTimelines()
 
@@ -131,7 +128,6 @@ extension SceneDelegate {
 // MARK: - SceneDelegate+Notifications
 
 extension SceneDelegate {
-	@MainActor
 	func handleNextNotificationIfAvailable() {
 		guard isConfigured else { return }
 		while let response = appState.claimNotification(for: id) {

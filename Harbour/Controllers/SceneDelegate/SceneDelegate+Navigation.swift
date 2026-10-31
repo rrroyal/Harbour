@@ -12,7 +12,6 @@ import SwiftUI
 // MARK: - SceneDelegate+DeeplinkHandlable
 
 extension SceneDelegate: DeeplinkHandlable {
-	@MainActor
 	func resetSheets() {
 		isLandingSheetPresented = false
 		isSettingsSheetPresented = false
@@ -22,7 +21,6 @@ extension SceneDelegate: DeeplinkHandlable {
 		queuedActionSheet = nil
 	}
 
-	@MainActor
 	func navigate(to tab: ViewTab) {
 		activeTab = tab
 
@@ -34,19 +32,16 @@ extension SceneDelegate: DeeplinkHandlable {
 		}
 	}
 
-	@MainActor
 	func navigate(to navigationItem: ContainerDetailsView.NavigationItem, subdestinations: [ContainerDetailsView.Subdestination] = []) {
 		activeTab = .containers
 		navigationState.containers.show(navigationItem, subdestinations: subdestinations)
 	}
 
-	@MainActor
 	func navigate(to navigationItem: StackDetailsView.NavigationItem, subdestinations: [StackDetailsView.Subdestination] = []) {
 		activeTab = .stacks
 		navigationState.stacks.show(navigationItem, subdestinations: subdestinations)
 	}
 
-	@MainActor
 	func handleURL(_ url: URL) {
 		logger.notice("Opening from URL: \"\(url.absoluteString)\"")
 

@@ -16,7 +16,7 @@ extension PortainerStore {
 	@discardableResult
 	func refreshEndpoints() -> Task<[Endpoint], Error> {
 		tasksController.endpoints?.cancel()
-		let task = Task { @MainActor in
+		let task = Task {
 			defer { if !Task.isCancelled { self.tasksController.endpoints = nil } }
 
 			do {
@@ -39,7 +39,7 @@ extension PortainerStore {
 	@discardableResult
 	func refreshContainers() -> Task<[Container], Error> {
 		tasksController.containers?.cancel()
-		let task = Task { @MainActor in
+		let task = Task {
 			defer { if !Task.isCancelled { self.tasksController.containers = nil } }
 
 			do {
@@ -63,7 +63,7 @@ extension PortainerStore {
 	/// - Returns: `Task<[Container], Error>` of refresh.
 	@discardableResult
 	func refreshContainers(ids: [Container.ID]) -> Task<[Container], Error> {
-		let task = Task { @MainActor in
+		let task = Task {
 			let containers = try await self.fetchContainers(filters: .init(id: ids))
 			for container in containers {
 				if let index = self.containers.firstIndex(where: { $0.id == container.id }) {
@@ -81,7 +81,7 @@ extension PortainerStore {
 	@discardableResult
 	func refreshStacks() -> Task<[Stack], Error> {
 		tasksController.stacks?.cancel()
-		let task = Task { @MainActor in
+		let task = Task {
 			defer { if !Task.isCancelled { self.tasksController.stacks = nil } }
 
 			do {
