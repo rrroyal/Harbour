@@ -101,6 +101,8 @@ extension SceneDelegate {
 		typealias Item = Destination.NavigationItem
 		typealias Subdestination = Destination.Subdestination
 
+		var searchedStackName: String?
+
 		/// Item selected in the sidebar, displayed in the detail.
 		var selection: Item? {
 			didSet {

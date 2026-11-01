@@ -49,11 +49,9 @@ final class SceneDelegate: NSObject {
 
 	var containerToRemove: Container?
 	var stackToRemove: Stack?
+
 	/// Last container action executed successfully, letting views showing the container refresh.
 	var lastExecutedContainerAction: ExecutedContainerAction?
-
-	var selectedStackNameForContainersView: String?
-	var selectedStackNameForStacksView: String?
 }
 
 extension SceneDelegate {

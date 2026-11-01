@@ -330,7 +330,7 @@ private extension ContainerDetailsView {
 							sceneDelegate.navigate(to: navigationItem)
 						} else {
 							sceneDelegate.navigate(to: .stacks)
-							sceneDelegate.selectedStackNameForStacksView = stackName
+							sceneDelegate.navigationState.stacks.searchedStackName = stackName
 						}
 					} label: {
 						Label("ContainerDetailsView.Section.Stack.ShowStack", systemImage: SFSymbol.stack)

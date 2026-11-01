@@ -80,7 +80,7 @@ struct StacksView: View {
 				SheetContentView(stack: stack, mode: .creator)
 			}
 		}
-		.onChange(of: sceneDelegate.selectedStackNameForStacksView) { _, stackName in
+		.onChange(of: sceneDelegate.navigationState.stacks.searchedStackName) { _, stackName in
 			viewModel.searchText = stackName ?? ""
 		}
 		.onKeyPress(action: onKeyPress)
@@ -113,7 +113,7 @@ private extension StacksView {
 
 	func filterByStackName(_ stackName: String?) {
 		sceneDelegate.navigate(to: .containers)
-		sceneDelegate.selectedStackNameForContainersView = stackName
+		sceneDelegate.navigationState.containers.searchedStackName = stackName
 	}
 
 	func onKeyPress(_ keyPress: KeyPress) -> KeyPress.Result {

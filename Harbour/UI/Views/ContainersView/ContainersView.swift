@@ -87,21 +87,10 @@ struct ContainersView: View {
 //			.animation(.default, value: portainerStore.removedContainerIDs)
 			.navigationTitle("ContainersView.Title")
 			.onKeyPress(action: onKeyPress)
-			.onChange(of: sceneDelegate.selectedStackNameForContainersView) { _, stackName in
+			.onChange(of: sceneDelegate.navigationState.containers.searchedStackName) { _, stackName in
 				viewModel.filterByStackName(stackName)
 			}
-//			.onChange(of: viewModel.searchTokens) { _, tokens in
-//				sceneDelegate.selectedStackNameForContainersView = tokens
-//					.compactMap {
-//						if case .stack(let stackName) = $0 {
-//							return stackName
-//						}
-//						return nil
-//					}
-//					.last
-//			}
 			.onContinueUserActivity(CSQueryContinuationActionType) { userActivity in
-//				guard sceneDelegate.activeTab == .containers else { return }
 				viewModel.handleSpotlightSearchContinuation(userActivity)
 			}
 			.task {

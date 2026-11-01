@@ -319,7 +319,7 @@ private extension StackDetailsView {
 
 		private func filterByStackName(_ stackName: String?) {
 			sceneDelegate.navigate(to: .containers)
-			sceneDelegate.selectedStackNameForContainersView = stackName
+			sceneDelegate.navigationState.containers.searchedStackName = stackName
 		}
 	}
 
