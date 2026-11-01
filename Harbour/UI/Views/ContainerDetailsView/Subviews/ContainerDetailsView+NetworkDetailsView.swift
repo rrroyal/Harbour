@@ -34,30 +34,12 @@ extension ContainerDetailsView {
 
 		@ViewBuilder
 		private var portsSection: some View {
-			PortsSection(
-				ports: ports,
-				exposedPorts: exposedPorts,
-				portBindings: portBindings
-			)
+
 		}
 
 		@ViewBuilder
 		private var networksSection: some View {
-			if let networks = detailNetworkSettings?.networks?.sorted(by: \.key), !networks.isEmpty {
-				NormalizedSection {
-					ForEach(Array(networks), id: \.key) { network in
-						NavigationLink {
-							NetworkDetailView(name: network.key, network: network.value)
-						} label: {
-							Text(network.key)
-								.fontDesign(.monospaced)
-								.textSelection(.enabled)
-						}
-					}
-				} header: {
-					Text("ContainerDetailsView.NetworkDetailsView.Networks")
-				}
-			}
+
 		}
 
 		@ViewBuilder
@@ -71,8 +53,16 @@ extension ContainerDetailsView {
 		var body: some View {
 			Form {
 //				ipAddressSection
-				portsSection
-				networksSection
+
+				PortsSection(
+					ports: ports,
+					exposedPorts: exposedPorts,
+					portBindings: portBindings
+				)
+
+				if let networks = detailNetworkSettings?.networks?.sorted(by: \.key), !networks.isEmpty {
+					NetworksSection(networks: networks)
+				}
 			}
 			.formStyle(.grouped)
 			.scrollContentBackground(.hidden)
@@ -326,6 +316,28 @@ private extension ContainerDetailsView.NetworkDetailsView {
 				} header: {
 					Text("ContainerDetailsView.NetworkDetailsView.Ports")
 				}
+			}
+		}
+	}
+}
+
+private extension ContainerDetailsView.NetworkDetailsView {
+	struct NetworksSection: View {
+		let networks: [[String: Network].Element]
+
+		var body: some View {
+			NormalizedSection {
+				ForEach(networks, id: \.key) { network in
+					NavigationLink {
+						NetworkDetailView(name: network.key, network: network.value)
+					} label: {
+						Text(network.key)
+							.fontDesign(.monospaced)
+							.textSelection(.enabled)
+					}
+				}
+			} header: {
+				Text("ContainerDetailsView.NetworkDetailsView.Networks")
 			}
 		}
 	}
