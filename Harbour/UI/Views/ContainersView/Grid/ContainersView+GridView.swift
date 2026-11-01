@@ -96,11 +96,11 @@ extension ContainersView.GridView: UIViewRepresentable {
 			collectionView.dequeueConfiguredReusableCell(using: registration, for: indexPath, item: id)
 		}
 
-		if context.environment.refresh != nil {
-			collectionView.refreshControl = UIRefreshControl(frame: .zero, primaryAction: UIAction { [weak coordinator] action in
+		if let refresh = context.environment.refresh {
+			collectionView.refreshControl = UIRefreshControl(frame: .zero, primaryAction: UIAction { [weak collectionView] _ in
 				Task {
-					await coordinator?.refresh?()
-					(action.sender as? UIRefreshControl)?.endRefreshing()
+					await refresh()
+					collectionView?.refreshControl?.endRefreshing()
 				}
 			})
 		}
@@ -109,7 +109,6 @@ extension ContainersView.GridView: UIViewRepresentable {
 	}
 
 	func updateUIView(_ collectionView: UICollectionView, context: Context) {
-		context.coordinator.refresh = context.environment.refresh
 		// Arrow keys shouldn't push the details when they're not shown side by side.
 		collectionView.selectionFollowsFocus = context.environment.horizontalSizeClass == .regular
 		update(context.coordinator, animated: collectionView.window != nil)
@@ -228,9 +227,6 @@ extension ContainersView.GridView {
 		let portainerStore: PortainerStore
 		weak var collectionView: CollectionView?
 		var dataSource: DataSource?
-		#if os(iOS)
-		var refresh: RefreshAction?
-		#endif
 
 		/// Cells currently displayed, by their container's ID.
 		private var cells: [Container.ID: ContainerCell] = [:]
