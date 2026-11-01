@@ -117,8 +117,6 @@ struct ContainersView: View {
 private extension ContainersView {
 	@ContentBuilder
 	var toolbarContent: some ToolbarContent {
-		ActionQueueToolbarItem()
-
 		_ToolbarOverflowMenu {
 				Group {
 					if portainerStore.endpoints.isEmpty {

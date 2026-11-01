@@ -27,8 +27,14 @@ struct ActionQueueDetailView: View {
 						}
 						.accessibilityLabel(snapshot.progress.phase.localizedTitle)
 					}
-					transferRow("ActionQueue.Detail.Request", transfer: snapshot.progress.request)
-					transferRow("ActionQueue.Detail.Response", transfer: snapshot.progress.response)
+
+					if let transfer = snapshot.progress.request {
+						TransferRowView(transfer: transfer, title: "ActionQueue.Detail.Request")
+					}
+
+					if let transfer = snapshot.progress.response {
+						TransferRowView(transfer: transfer, title: "ActionQueue.Detail.Response")
+					}
 				}
 
 				Section("ActionQueue.Detail.Metadata") {
@@ -50,9 +56,9 @@ struct ActionQueueDetailView: View {
 				Section {
 					switch snapshot.state {
 					case .failure, .interrupted:
-		failureRoute(for: snapshot)
+						FailureRouteView(snapshot: snapshot)
 					case .success:
-			successRoute(for: snapshot)
+						SuccessRouteView(snapshot: snapshot)
 					case .queued, .running:
 						Button("ActionQueue.Action.Cancel", role: .destructive) {
 							Task { await appState.actionQueue.cancel(actionID: snapshot.id) }
@@ -66,43 +72,59 @@ struct ActionQueueDetailView: View {
 			ContentUnavailableView("ActionQueue.Detail.Missing", systemImage: SFSymbol.error, description: Text("ActionQueue.Detail.Missing.Description"))
 		}
 	}
+}
 
-	@ViewBuilder
-	private func failureRoute(for snapshot: ActionQueue.Snapshot) -> some View {
-		switch snapshot.descriptor.failureRoute {
-		case .editor where snapshot.descriptor.kind == ActionQueue.debugRequestKind:
-			Button("ActionQueue.Action.Retry") {
-				Task {
-					await appState.actionQueue.retryDebugRequest(actionID: snapshot.id)
+private extension ActionQueueDetailView {
+	struct SuccessRouteView: View {
+		@Environment(AppState.self) private var appState
+		@Environment(SceneDelegate.self) private var sceneDelegate
+		let snapshot: ActionQueue.Snapshot
+
+		var body: some View {
+			switch snapshot.descriptor.successRoute {
+			case .stackDetails:
+				Button("ActionQueue.Action.OpenStack") {
+					sceneDelegate.presentCompletedAction(for: snapshot)
 				}
+				.buttonStyle(.borderedProminent)
+			case .none, .editor:
+				EmptyView()
 			}
-			.buttonStyle(.borderedProminent)
-		case .editor:
-			Button("ActionQueue.Action.Retry") {
-				sceneDelegate.openActionEditor(snapshot)
-			}
-			.buttonStyle(.borderedProminent)
-		case .none, .stackDetails:
-			EmptyView()
 		}
 	}
 
-	@ViewBuilder
-	private func successRoute(for snapshot: ActionQueue.Snapshot) -> some View {
-		switch snapshot.descriptor.successRoute {
-		case .stackDetails:
-			Button("ActionQueue.Action.OpenStack") {
-				sceneDelegate.openCompletedAction(snapshot)
+	struct FailureRouteView: View {
+		@Environment(AppState.self) private var appState
+		@Environment(SceneDelegate.self) private var sceneDelegate
+		let snapshot: ActionQueue.Snapshot
+
+		var body: some View {
+			switch snapshot.descriptor.failureRoute {
+			case .editor where snapshot.descriptor.kind == ActionQueue.debugRequestKind:
+				Button("ActionQueue.Action.Retry") {
+					Task {
+						await appState.actionQueue.retryDebugRequest(actionID: snapshot.id)
+					}
+				}
+				.buttonStyle(.borderedProminent)
+			case .editor:
+				Button("ActionQueue.Action.Retry") {
+					sceneDelegate.presentActionEditor(for: snapshot)
+				}
+				.buttonStyle(.borderedProminent)
+			case .none, .stackDetails:
+				EmptyView()
 			}
-			.buttonStyle(.borderedProminent)
-		case .none, .editor:
-			EmptyView()
 		}
 	}
+}
 
-	@ViewBuilder
-	private func transferRow(_ title: LocalizedStringKey, transfer: ActionQueue.Transfer?) -> some View {
-		if let transfer {
+private extension ActionQueueDetailView {
+	struct TransferRowView: View {
+		let transfer: ActionQueue.Transfer
+		let title: LocalizedStringKey
+
+		var body: some View {
 			LabeledContent(title) {
 				if let fraction = transfer.fractionCompleted {
 					Text(fraction, format: .percent.precision(.fractionLength(0)))

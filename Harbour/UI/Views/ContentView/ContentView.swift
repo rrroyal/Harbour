@@ -99,17 +99,6 @@ struct ContentView: View {
 			.sheetMinimumFrame()
 			#endif
 		}
-		.sheet(isPresented: $sceneDelegate.isActionQueueSheetPresented) {
-			sceneDelegate.onActionQueueSheetDismissed()
-		} content: {
-			NavigationStack {
-				ActionQueueView()
-					.addingCloseButton()
-			}
-			#if os(macOS)
-			.sheetMinimumFrame(width: 520, height: 480)
-			#endif
-		}
 		.modifier(QueuedActionSheetModifier(sceneDelegate: sceneDelegate))
 		.confirmationDialog(
 			"ContainersView.RemoveContainerAlert.Title ContainerName:\(sceneDelegate.containerToRemove?.displayName ?? sceneDelegate.containerToRemove?.id ?? "")",

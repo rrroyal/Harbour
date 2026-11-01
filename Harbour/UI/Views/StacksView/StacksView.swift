@@ -135,8 +135,6 @@ private extension StacksView {
 private extension StacksView {
 	@ContentBuilder
 	var toolbarContent: some ToolbarContent {
-		ActionQueueToolbarItem()
-
 		ToolbarItem(placement: .topBarLeading) {
 			Button("StacksView.CreateStack", systemImage: SFSymbol.plus) {
 				sceneDelegate.stackSheet = .create

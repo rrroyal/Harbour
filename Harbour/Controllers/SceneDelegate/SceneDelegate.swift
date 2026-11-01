@@ -44,10 +44,8 @@ final class SceneDelegate: NSObject {
 	var isSettingsSheetPresented = false
 	var stackSheet: StackSheet?
 	var isContainerChangesSheetPresented = false
-	var isActionQueueSheetPresented = false
 	var queuedActionSheet: QueuedActionSheet?
-	@ObservationIgnored var pendingQueuedActionSheet: QueuedActionSheet?
-	@ObservationIgnored var lastActionEditorID: ActionQueue.Action.ID?
+	var lastActionEditorID: ActionQueue.Action.ID?
 
 	var containerToRemove: Container?
 	var stackToRemove: Stack?

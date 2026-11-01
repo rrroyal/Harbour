@@ -155,9 +155,9 @@ extension SceneDelegate {
 				}
 				switch snapshot.state {
 				case .success:
-					openCompletedAction(snapshot)
+					presentCompletedAction(for: snapshot)
 				case .failure, .interrupted:
-					openActionEditor(snapshot)
+					presentActionEditor(for: snapshot)
 				case .queued, .running:
 					break
 				}

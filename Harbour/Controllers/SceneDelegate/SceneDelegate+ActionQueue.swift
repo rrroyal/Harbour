@@ -10,6 +10,8 @@ import PortainerKit
 import AppKit
 #endif
 
+// MARK: - Snapshot Handling
+
 extension SceneDelegate {
 	func onActionQueueSnapshotsChange(
 		from previousSnapshots: [ActionQueue.Snapshot],
@@ -22,81 +24,70 @@ extension SceneDelegate {
 		}
 	}
 
-	func openActionEditor(_ snapshot: ActionQueue.Snapshot) {
+	func presentActionEditor(for snapshot: ActionQueue.Snapshot) {
 		guard isConfigured else { return }
-		Task {
-			guard await switchToTargetServerIfNeeded(for: snapshot) else { return }
-			presentActionEditor(snapshot)
-		}
-	}
 
-	func openCompletedAction(_ snapshot: ActionQueue.Snapshot) {
-		guard isConfigured else { return }
-		Task {
-			guard await switchToTargetServerIfNeeded(for: snapshot) else { return }
-			presentCompletedAction(snapshot)
-		}
-	}
-
-	private func presentActionEditor(_ snapshot: ActionQueue.Snapshot) {
 		guard let action = snapshot.descriptor.action else {
 			handleError(ActionRoutingError.missingRecoveryData)
 			return
 		}
 
-		let failure: ActionQueue.Failure? = switch snapshot.state {
-		case .failure(let failure), .interrupted(let failure): failure
-		case .queued, .running, .success: nil
-		}
-		lastActionEditorID = snapshot.id
-		let sheet = QueuedActionSheet(id: snapshot.id, action: action, failure: failure)
-		if isActionQueueSheetPresented {
-			pendingQueuedActionSheet = sheet
-			isActionQueueSheetPresented = false
-		} else {
+		Task {
+			guard await switchToTargetServerIfNeeded(for: snapshot) else { return }
+
+			let failure: ActionQueue.Failure? = switch snapshot.state {
+			case .failure(let failure), .interrupted(let failure): failure
+			case .queued, .running, .success: nil
+			}
+			lastActionEditorID = snapshot.id
+			let sheet = QueuedActionSheet(id: snapshot.id, action: action, failure: failure)
 			queuedActionSheet = sheet
 		}
 	}
 
-	func onActionQueueSheetDismissed() {
-		guard let pendingQueuedActionSheet else { return }
-		self.pendingQueuedActionSheet = nil
-		queuedActionSheet = pendingQueuedActionSheet
-	}
+	func presentCompletedAction(for snapshot: ActionQueue.Snapshot) {
+		guard isConfigured else { return }
 
+		guard case .success = snapshot.state, let output = snapshot.output else {
+			handleError(ActionRoutingError.missingResult)
+			return
+		}
+
+		Task {
+			guard await switchToTargetServerIfNeeded(for: snapshot) else { return }
+
+			switch output {
+			case .stack(let stack):
+				#if os(macOS)
+				if let url = Deeplink.StackDetailsDestination(
+					stackID: stack.id.description,
+					stackName: stack.name
+				).url {
+					NSWorkspace.shared.open(url)
+				}
+				#else
+				resetSheets()
+				let item = StackDetailsView.NavigationItem(stackID: stack.id.description, stackName: stack.name)
+				navigate(to: item)
+				#endif
+			case .containerOperation, .stackOperation:
+				break
+			}
+		}
+	}
+}
+
+extension SceneDelegate {
 	func onActionEditorDismissed() {
 		guard let lastActionEditorID,
 			  let snapshot = appState.actionSnapshot(id: lastActionEditorID),
 			  snapshot.state.isActive else { return }
 		presentIndicator(.queuedAction(snapshot: snapshot))
 	}
+}
 
-	private func presentCompletedAction(_ snapshot: ActionQueue.Snapshot) {
-		guard case .success = snapshot.state, let output = snapshot.output else {
-			handleError(ActionRoutingError.missingResult)
-			return
-		}
-
-		switch output {
-		case .stack(let stack):
-			#if os(macOS)
-			if let url = Deeplink.StackDetailsDestination(
-				stackID: stack.id.description,
-				stackName: stack.name
-			).url {
-				NSWorkspace.shared.open(url)
-			}
-			#else
-			resetSheets()
-			let item = StackDetailsView.NavigationItem(stackID: stack.id.description, stackName: stack.name)
-			navigate(to: item)
-			#endif
-		case .containerOperation, .stackOperation:
-			break
-		}
-	}
-
-	private func switchToTargetServerIfNeeded(for snapshot: ActionQueue.Snapshot) async -> Bool {
+private extension SceneDelegate {
+	func switchToTargetServerIfNeeded(for snapshot: ActionQueue.Snapshot) async -> Bool {
 		guard let targetServerURL = snapshot.descriptor.targetServerURL,
 			  portainerStore.serverURL != targetServerURL else { return true }
 
@@ -131,17 +122,6 @@ extension SceneDelegate {
 }
 
 private extension SceneDelegate {
-	/// Whether the editor of a failed action can open on its own - in one scene only, without covering or replacing other sheets.
-	var canPresentActionEditorAutomatically: Bool {
-		let isPresentingSheet = queuedActionSheet != nil ||
-			stackSheet != nil ||
-			isSettingsSheetPresented ||
-			isContainerChangesSheetPresented ||
-			isActionQueueSheetPresented ||
-			isLandingSheetPresented
-		return scenePhase == .active && appState.lastActiveSceneID == id && !isPresentingSheet
-	}
-
 	func presentAction(_ snapshot: ActionQueue.Snapshot) {
 		let hasEditor = snapshot.descriptor.failureRoute == .editor
 		switch snapshot.state {
@@ -161,26 +141,19 @@ private extension SceneDelegate {
 				presentIndicator(.queuedAction(snapshot: snapshot))
 			} else {
 				presentIndicator(.queuedAction(snapshot: snapshot) { [weak self] in
-					Task { @MainActor in self?.openCompletedAction(snapshot) }
+					Task { @MainActor in self?.presentCompletedAction(for: snapshot) }
 				})
 			}
 		case .failure where !hasEditor, .interrupted where !hasEditor:
 			presentIndicator(.queuedAction(snapshot: snapshot))
 		case .failure:
-			let isOnTargetServer = snapshot.descriptor.targetServerURL == nil || snapshot.descriptor.targetServerURL == portainerStore.serverURL
-			if isOnTargetServer && canPresentActionEditorAutomatically {
-				// The editor presents the failure itself - dismiss the progress indicator, if it's visible
-				indicators.dismiss(with: PresentedIndicator.queuedAction(snapshot: snapshot).id)
-				presentActionEditor(snapshot)
-			} else {
-				presentIndicator(.queuedAction(snapshot: snapshot) { [weak self] in
-					Task { @MainActor in self?.openActionEditor(snapshot) }
-				})
-			}
+			presentIndicator(.queuedAction(snapshot: snapshot) { [weak self] in
+				Task { @MainActor in self?.presentActionEditor(for: snapshot) }
+			})
 		case .interrupted:
 			// Cancelled on purpose - don't push the editor in front of the user
 			presentIndicator(.queuedAction(snapshot: snapshot) { [weak self] in
-				Task { @MainActor in self?.openActionEditor(snapshot) }
+				Task { @MainActor in self?.presentActionEditor(for: snapshot) }
 			})
 		}
 	}
