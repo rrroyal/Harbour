@@ -168,6 +168,7 @@ extension BackgroundHelper {
 
 	#if TARGET_APP
 	/// Handles the background refresh task.
+	@MainActor
 	static func handleBackgroundRefresh(appState: AppState) async {
 		do {
 			loggerBackground.notice("Handling background refresh...")
@@ -175,23 +176,21 @@ extension BackgroundHelper {
 			let preferences = Preferences()
 
 			#if DEBUG
-			Task { @MainActor in
-				preferences.lastBackgroundRefreshDate = Date().timeIntervalSince1970
-			}
+			preferences.lastBackgroundRefreshDate = Date().timeIntervalSince1970
 			#endif
 
 			#if os(iOS)
 			scheduleBackgroundRefreshIfNeeded(preferences: preferences)
 			#endif
 
-			let portainerStore = await PortainerStore(preferences: preferences, urlSessionConfiguration: .intents)
-			await portainerStore.setupWithStored()
+			let portainerStore = PortainerStore(preferences: preferences, urlSessionConfiguration: .intents)
+			portainerStore.setupWithStored()
 
-			guard let endpoint = await portainerStore.selectedEndpoint else {
+			guard let endpoint = portainerStore.selectedEndpoint else {
 				throw PortainerError.noSelectedEndpoint
 			}
 
-			let oldContainers = await portainerStore.containers
+			let oldContainers = portainerStore.containers
 			let newContainers = try await portainerStore.refreshContainers().value
 
 			try await handleContainersUpdate(from: oldContainers, to: newContainers, endpoint: endpoint) { @MainActor [appState] changes in
