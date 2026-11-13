@@ -6,6 +6,7 @@
 //  Copyright © 2024 shameful. All rights reserved.
 //
 
+import CommonHaptics
 import PortainerKit
 import SwiftUI
 
@@ -19,6 +20,9 @@ struct StackContextMenu: View {
 	var stack: Stack?
 	/// Whether to show unavailable items disabled, as menu bar menus do, rather than hiding them, as context menus do.
 	var showsUnavailableItems = false
+	/// Asks to confirm removing the stack, in a dialog anchored to the view showing the menu.
+	/// Without it, the window asks instead - for menus without a view to anchor the dialog to.
+	var removeAction: ((Stack) -> Void)?
 
 	var body: some View {
 		let isEditable = !(stack?._isStored ?? true)
@@ -65,7 +69,11 @@ struct StackContextMenu: View {
 			Section {
 				item(isAvailable: isEditable) {
 					Button(role: .destructive) {
-						if let stack {
+						guard let stack else { return }
+						if let removeAction {
+							Haptics.generateIfEnabled(.warning)
+							removeAction(stack)
+						} else {
 							sceneDelegate?.confirmRemovingStack(stack)
 						}
 					} label: {

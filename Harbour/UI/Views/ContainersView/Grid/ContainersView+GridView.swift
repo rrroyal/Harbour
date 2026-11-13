@@ -6,6 +6,7 @@
 //  Copyright © 2023 shameful. All rights reserved.
 //
 
+import CommonHaptics
 import PortainerKit
 import SwiftUI
 
@@ -318,15 +319,38 @@ extension ContainersView.GridView.Coordinator: UICollectionViewDelegate {
 		case .action(let action):
 			sceneDelegate.executeContainerAction(action, on: container)
 		case .remove:
-			sceneDelegate.confirmRemovingContainer(container)
+			confirmRemoving(container, from: sourceView)
 		case .sharePortainerURL:
 			guard let portainerURL else { return }
 			let activityViewController = UIActivityViewController(activityItems: [portainerURL], applicationActivities: nil)
 			activityViewController.popoverPresentationController?.sourceItem = sourceView
-			// The closest view controller presenting the collection view.
-			let presenter = sequence(first: sourceView as UIResponder?, next: { $0?.next }).lazy.compactMap { $0 as? UIViewController }.first
-			presenter?.present(activityViewController, animated: true)
+			presenter(for: sourceView)?.present(activityViewController, animated: true)
 		}
+	}
+
+	/// Asks to confirm removing `container` in an action sheet anchored to its cell, as SwiftUI can't present from the cells.
+	private func confirmRemoving(_ container: Container, from sourceView: UIView?) {
+		Haptics.generateIfEnabled(.warning)
+		let alert = UIAlertController(
+			title: String(localized: "ContainersView.RemoveContainerAlert.Title ContainerName:\(container.displayName ?? container.id)"),
+			message: portainerStore.preferences.containerRemoveVolumes
+				? String(localized: "ContainersView.RemoveContainerAlert.Message.RemovingVolumes")
+				: String(localized: "ContainersView.RemoveContainerAlert.Message"),
+			preferredStyle: .actionSheet
+		)
+		alert.addAction(UIAlertAction(title: String(localized: "ContainersView.RemoveContainerAlert.Remove"), style: .destructive) { [weak self] _ in
+			Haptics.generateIfEnabled(.heavy)
+			self?.sceneDelegate.removeContainer(container)
+		})
+		alert.addAction(UIAlertAction(title: String(localized: "Generic.Cancel"), style: .cancel))
+		// Popovers need a source - the cell may be gone after reloading
+		alert.popoverPresentationController?.sourceItem = sourceView ?? collectionView
+		presenter(for: sourceView ?? collectionView)?.present(alert, animated: true)
+	}
+
+	/// The closest view controller presenting the collection view.
+	private func presenter(for view: UIView?) -> UIViewController? {
+		sequence(first: view as UIResponder?, next: { $0?.next }).lazy.compactMap { $0 as? UIViewController }.first
 	}
 
 	/// Mirrors `selectedID` in the collection view, without calling the delegate.

@@ -7,6 +7,7 @@
 //
 
 import CommonHaptics
+import PortainerKit
 import SwiftUI
 
 // MARK: - View+RemovalConfirmation
@@ -45,6 +46,16 @@ extension View {
 	) -> some View {
 		modifier(RemoveSwipeActionModifier(title: title, removeLabel: removeLabel, message: message, removeAction: removeAction))
 	}
+
+	/// Asks to confirm removing the container, then removes it - attach it to the view presenting the container.
+	func containerRemovalConfirmation(_ container: Binding<Container?>) -> some View {
+		modifier(ContainerRemovalConfirmationModifier(container: container))
+	}
+
+	/// Asks to confirm removing the stack, then removes it - attach it to the view presenting the stack.
+	func stackRemovalConfirmation(_ stack: Binding<Stack?>) -> some View {
+		modifier(StackRemovalConfirmationModifier(stack: stack))
+	}
 }
 
 // MARK: - RemoveSwipeActionModifier
@@ -76,5 +87,58 @@ private struct RemoveSwipeActionModifier: ViewModifier {
 				message: message,
 				removeAction: removeAction
 			)
+	}
+}
+
+// MARK: - ContainerRemovalConfirmationModifier
+
+private struct ContainerRemovalConfirmationModifier: ViewModifier {
+	@Environment(SceneDelegate.self) private var sceneDelegate
+	@Binding var container: Container?
+
+	func body(content: Content) -> some View {
+		content
+			.confirmationDialog(
+				"ContainersView.RemoveContainerAlert.Title ContainerName:\(container?.displayName ?? container?.id ?? "")",
+				item: $container,
+				titleVisibility: .visible
+			) { container in
+				Button("ContainersView.RemoveContainerAlert.Remove", role: .destructive) {
+					Haptics.generateIfEnabled(.heavy)
+					sceneDelegate.removeContainer(container)
+				}
+				.tint(.red)
+
+				Button("Generic.Cancel", role: .cancel) { }
+			} message: { _ in
+				// Read from the scene, as cells hosted outside of the view hierarchy have no `Preferences` environment object
+				Text(sceneDelegate.preferences.containerRemoveVolumes ? "ContainersView.RemoveContainerAlert.Message.RemovingVolumes" : "ContainersView.RemoveContainerAlert.Message")
+			}
+	}
+}
+
+// MARK: - StackRemovalConfirmationModifier
+
+private struct StackRemovalConfirmationModifier: ViewModifier {
+	@Environment(SceneDelegate.self) private var sceneDelegate
+	@Binding var stack: Stack?
+
+	func body(content: Content) -> some View {
+		content
+			.confirmationDialog(
+				"StacksView.RemoveStackAlert.Title StackName:\(stack?.name ?? "")",
+				item: $stack,
+				titleVisibility: .visible
+			) { stack in
+				Button("StacksView.RemoveStackAlert.Remove", role: .destructive) {
+					Haptics.generateIfEnabled(.heavy)
+					sceneDelegate.removeStack(stack)
+				}
+				.tint(.red)
+
+				Button("Generic.Cancel", role: .cancel) { }
+			} message: { _ in
+				Text("StacksView.RemoveStackAlert.Message")
+			}
 	}
 }

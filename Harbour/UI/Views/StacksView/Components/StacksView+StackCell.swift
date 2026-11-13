@@ -20,6 +20,7 @@ extension StacksView {
 		var containers: [Container]
 		var filterAction: () -> Void
 
+		@State private var stackToRemove: Stack?
 		@ScaledMetric(relativeTo: .subheadline)
 		private var iconSize = 6
 
@@ -131,9 +132,10 @@ extension StacksView {
 			.animation(.default, value: isBeingRemoved)
 			.contextMenu {
 				if let stack = stack.stack {
-					StackContextMenu(stack: stack)
+					StackContextMenu(stack: stack, removeAction: { stackToRemove = $0 })
 				}
 			}
+			.stackRemovalConfirmation($stackToRemove)
 			.swipeActions(edge: .leading) {
 				if isOn, !isSwarmStack {
 					FilterButton(filterAction: filterAction)

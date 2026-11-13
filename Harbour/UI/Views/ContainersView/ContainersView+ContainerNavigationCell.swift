@@ -12,6 +12,7 @@ import SwiftUI
 extension ContainersView {
 	struct ContainerNavigationCell<Content: View>: View {
 		@Environment(PortainerStore.self) private var portainerStore
+		@State private var containerToRemove: Container?
 		let container: Container
 		@ViewBuilder var content: () -> Content
 
@@ -26,8 +27,9 @@ extension ContainersView {
 		var body: some View {
 			content()
 				.contextMenu {
-					ContainerContextMenu(container: container)
+					ContainerContextMenu(container: container, removeAction: { containerToRemove = $0 })
 				}
+				.containerRemovalConfirmation($containerToRemove)
 				.tag(navigationItem)
 				.tint(Color.primary)
 		}

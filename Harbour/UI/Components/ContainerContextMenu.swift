@@ -6,6 +6,7 @@
 //  Copyright © 2023 shameful. All rights reserved.
 //
 
+import CommonHaptics
 import PortainerKit
 import SwiftUI
 
@@ -19,6 +20,9 @@ struct ContainerContextMenu: View {
 	var container: Container?
 	/// Whether to show unavailable items disabled, as menu bar menus do, rather than hiding them, as context menus do.
 	var showsUnavailableItems = false
+	/// Asks to confirm removing the container, in a dialog anchored to the view showing the menu.
+	/// Without it, the window asks instead - for menus without a view to anchor the dialog to.
+	var removeAction: ((Container) -> Void)?
 
 //	@ViewBuilder
 //	private var attachButton: some View {
@@ -73,7 +77,11 @@ struct ContainerContextMenu: View {
 				}
 			case .remove:
 				Button(role: .destructive) {
-					if let container {
+					guard let container else { return }
+					if let removeAction {
+						Haptics.generateIfEnabled(.warning)
+						removeAction(container)
+					} else {
 						sceneDelegate?.confirmRemovingContainer(container)
 					}
 				} label: {

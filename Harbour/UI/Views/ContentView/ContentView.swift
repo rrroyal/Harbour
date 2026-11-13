@@ -6,7 +6,6 @@
 //  Copyright © 2024 shameful. All rights reserved.
 //
 
-import CommonHaptics
 import CoreSpotlight
 import IndicatorsKit
 import Navigation
@@ -100,36 +99,9 @@ struct ContentView: View {
 			#endif
 		}
 		.modifier(QueuedActionSheetModifier(sceneDelegate: sceneDelegate))
-		.confirmationDialog(
-			"ContainersView.RemoveContainerAlert.Title ContainerName:\(sceneDelegate.containerToRemove?.displayName ?? sceneDelegate.containerToRemove?.id ?? "")",
-			item: $sceneDelegate.containerToRemove,
-			titleVisibility: .visible
-		) { container in
-			Button("ContainersView.RemoveContainerAlert.Remove", role: .destructive) {
-				Haptics.generateIfEnabled(.heavy)
-				sceneDelegate.removeContainer(container)
-			}
-			.tint(.red)
-
-			Button("Generic.Cancel", role: .cancel) { }
-		} message: { _ in
-			Text(preferences.containerRemoveVolumes ? "ContainersView.RemoveContainerAlert.Message.RemovingVolumes" : "ContainersView.RemoveContainerAlert.Message")
-		}
-		.confirmationDialog(
-			"StacksView.RemoveStackAlert.Title StackName:\(sceneDelegate.stackToRemove?.name ?? "")",
-			item: $sceneDelegate.stackToRemove,
-			titleVisibility: .visible
-		) { stack in
-			Button("StacksView.RemoveStackAlert.Remove", role: .destructive) {
-				Haptics.generateIfEnabled(.heavy)
-				sceneDelegate.removeStack(stack)
-			}
-			.tint(.red)
-
-			Button("Generic.Cancel", role: .cancel) { }
-		} message: { _ in
-			Text("StacksView.RemoveStackAlert.Message")
-		}
+		// For menus without a view to anchor the confirmation to - the menu bar, and the details' toolbar menus
+		.containerRemovalConfirmation($sceneDelegate.containerToRemove)
+		.stackRemovalConfirmation($sceneDelegate.stackToRemove)
 		.onContinueUserActivity(HarbourUserActivityIdentifier.containerDetails) {
 			sceneDelegate.onContinueUserActivity($0)
 		}
