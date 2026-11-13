@@ -33,29 +33,33 @@ private struct DiscardingChangesCloseButtonViewModifier: ViewModifier {
 
 	func body(content: Content) -> some View {
 		content
-			.addingCloseButton {
-				if hasChanges {
-					Haptics.generateIfEnabled(.warning)
-					isDiscardConfirmationPresented = true
-				} else {
-					dismiss()
+			.toolbar {
+				ToolbarItem(placement: .cancellationAction) {
+					CloseButton {
+						if hasChanges {
+							Haptics.generateIfEnabled(.warning)
+							isDiscardConfirmationPresented = true
+						} else {
+							dismiss()
+						}
+					}
+					.confirmationDialog(
+						"Generic.DiscardChanges.Title",
+						isPresented: $isDiscardConfirmationPresented,
+						titleVisibility: .visible
+					) {
+						Button("Generic.DiscardChanges", role: .destructive) {
+							Haptics.generateIfEnabled(.heavy)
+							dismiss()
+						}
+
+						Button("Generic.Cancel", role: .cancel) { }
+					} message: {
+						Text("Generic.DiscardChanges.Message")
+					}
 				}
 			}
 			.interactiveDismissDisabled(hasChanges)
-			.confirmationDialog(
-				"Generic.DiscardChanges.Title",
-				isPresented: $isDiscardConfirmationPresented,
-				titleVisibility: .visible
-			) {
-				Button("Generic.DiscardChanges", role: .destructive) {
-					Haptics.generateIfEnabled(.heavy)
-					dismiss()
-				}
-
-				Button("Generic.Cancel", role: .cancel) { }
-			} message: {
-				Text("Generic.DiscardChanges.Message")
-			}
 	}
 }
 
