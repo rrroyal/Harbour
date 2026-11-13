@@ -27,6 +27,7 @@ struct KeyValueEditView: View {
 	@FocusState private var focusedField: FocusedField?
 	@State private var key: String
 	@State private var value: String
+	@State private var isSaved = false
 
 	init(
 		entry: KeyValueEntry?,
@@ -141,12 +142,15 @@ extension KeyValueEditView {
 // MARK: - Helpers
 
 private extension KeyValueEditView {
+	// Not validated once saved, as the entry is already in the validated list while the sheet is dismissing
 	var keyError: LocalizedStringResource? {
-		validateKey(key.trimmingCharacters(in: .whitespacesAndNewlines))
+		guard !isSaved else { return nil }
+		return validateKey(key.trimmingCharacters(in: .whitespacesAndNewlines))
 	}
 
 	var valueError: LocalizedStringResource? {
-		validateValue(value.trimmingCharacters(in: .whitespacesAndNewlines))
+		guard !isSaved else { return nil }
+		return validateValue(value.trimmingCharacters(in: .whitespacesAndNewlines))
 	}
 
 	var canSave: Bool {
@@ -158,6 +162,7 @@ private extension KeyValueEditView {
 
 private extension KeyValueEditView {
 	func submitEntry() {
+		isSaved = true
 		saveAction(.init(key: key, value: value))
 		dismiss()
 	}

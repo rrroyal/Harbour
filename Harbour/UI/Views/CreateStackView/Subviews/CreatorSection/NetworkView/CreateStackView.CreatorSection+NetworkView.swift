@@ -20,6 +20,7 @@ extension CreateStackView.CreatorSection {
 		@State private var name: String
 		@State private var external: Bool
 		@State private var isRemoveConfirmationPresented = false
+		@State private var isSaved = false
 		@FocusState private var focusedField: Field?
 
 		init(
@@ -101,8 +102,9 @@ extension CreateStackView.CreatorSection {
 // MARK: - Helpers
 
 private extension CreateStackView.CreatorSection.NetworkView {
+	// Not validated once saved, as the network is already in the stack while the sheet is dismissing
 	var isNameTaken: Bool {
-		viewModel.isNetworkNameTaken(name, excluding: network?.id)
+		!isSaved && viewModel.isNetworkNameTaken(name, excluding: network?.id)
 	}
 
 	var canSave: Bool {
@@ -123,6 +125,7 @@ private extension CreateStackView.CreatorSection.NetworkView {
 			external: external
 		)
 		viewModel.saveNetwork(entry, replacing: network?.id)
+		isSaved = true
 		onDidSave?(entry)
 
 		dismiss()

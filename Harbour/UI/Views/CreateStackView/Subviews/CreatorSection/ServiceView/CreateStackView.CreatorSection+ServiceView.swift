@@ -19,6 +19,7 @@ extension CreateStackView.CreatorSection {
 		@State private var editedService: CreateStackView.ViewModel.Service
 		@State private var presentedSheet: Sheet?
 		@State private var isRemoveConfirmationPresented = false
+		@State private var isSaved = false
 		@FocusState private var focusedField: Field?
 
 		init(service: CreateStackView.ViewModel.Service?) {
@@ -159,8 +160,9 @@ extension CreateStackView.CreatorSection {
 // MARK: - Helpers
 
 private extension CreateStackView.CreatorSection.ServiceView {
+	// Not validated once saved, as the service is already in the stack while the sheet is dismissing
 	var isServiceNameTaken: Bool {
-		viewModel.isServiceNameTaken(editedService.serviceName, excluding: service?.id)
+		!isSaved && viewModel.isServiceNameTaken(editedService.serviceName, excluding: service?.id)
 	}
 
 	var canSave: Bool {
@@ -181,6 +183,7 @@ private extension CreateStackView.CreatorSection.ServiceView {
 		editedService.networks.removeAll { network in !viewModel.networks.contains { $0.id == network.id } }
 
 		viewModel.saveService(editedService, replacing: service?.id)
+		isSaved = true
 
 		dismiss()
 	}
