@@ -14,7 +14,7 @@ import SwiftUI
 // MARK: - PresentedIndicator
 
 enum PresentedIndicator {
-	typealias Action = @Sendable () -> Void
+	typealias Action = @MainActor @Sendable () -> Void
 
 	case error(Error)
 	case copied
@@ -97,7 +97,8 @@ extension PresentedIndicator {
 				subtitle: subtitle,
 				dismissType: dismissType,
 				style: .init(iconStyle: .primary, tintColor: tintColor),
-				action: action.map(Indicator.ActionType.execute)
+				// IndicatorsKit takes a nonisolated closure
+				action: action.map { action in .execute { Task { @MainActor in action() } } }
 			)
 		}
 	}

@@ -141,19 +141,19 @@ private extension SceneDelegate {
 				presentIndicator(.queuedAction(snapshot: snapshot))
 			} else {
 				presentIndicator(.queuedAction(snapshot: snapshot) { [weak self] in
-					Task { @MainActor in self?.presentCompletedAction(for: snapshot) }
+					self?.presentCompletedAction(for: snapshot)
 				})
 			}
 		case .failure where !hasEditor, .interrupted where !hasEditor:
 			presentIndicator(.queuedAction(snapshot: snapshot))
 		case .failure:
 			presentIndicator(.queuedAction(snapshot: snapshot) { [weak self] in
-				Task { @MainActor in self?.presentActionEditor(for: snapshot) }
+				self?.presentActionEditor(for: snapshot)
 			})
 		case .interrupted:
 			// Cancelled on purpose - don't push the editor in front of the user
 			presentIndicator(.queuedAction(snapshot: snapshot) { [weak self] in
-				Task { @MainActor in self?.presentActionEditor(for: snapshot) }
+				self?.presentActionEditor(for: snapshot)
 			})
 		}
 	}
