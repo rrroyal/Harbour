@@ -42,9 +42,7 @@ struct BackgroundHelper: Sendable {
 		}
 
 		#if TARGET_APP
-		Task { @MainActor [changes] in
-			await onChanges?(changes)
-		}
+		await onChanges?(changes)
 		#endif
 
 		if let notificationContent = NotificationHelper.notificationContent(for: changes) {

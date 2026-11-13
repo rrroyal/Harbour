@@ -22,9 +22,10 @@ extension SetupView {
 
 		@ObservationIgnored
 		private var loginTask: Task<Bool, Error>?
+		@ObservationIgnored
+		private var errorResetTask: Task<Void, Never>?
 
 		private(set) var viewState: ViewState<Bool, Error>?
-		private(set) var errorTimer: Timer?
 
 		var url: String = ""
 		var token: String = ""
@@ -54,6 +55,7 @@ extension SetupView {
 
 		func cancelLogin() {
 			viewState = nil
+			errorResetTask?.cancel()
 			loginTask?.cancel()
 			loginTask = nil
 		}
@@ -78,23 +80,17 @@ extension SetupView {
 					let endpoints = try await portainer.fetchEndpoints()
 					logger.info("Got \(endpoints.count, privacy: .public) endpoint(s) from the new server, switching...")
 
-					Task { @MainActor [portainerStore] in
-						guard !Task.isCancelled else { return }
-
-						portainerStore.reset()
-						portainerStore.setup(url: url, token: token, saveToken: true)
-						portainerStore.preferences.selectedServer = url
-
-						portainerStore.setEndpoints(endpoints)
-					}
+					guard !Task.isCancelled else { return false }
+					portainerStore.reset()
+					portainerStore.setup(url: url, token: token, saveToken: true)
+					portainerStore.preferences.selectedServer = url
+					portainerStore.setEndpoints(endpoints)
 
 					Haptics.generateIfEnabled(.success)
 
-					Task { @MainActor in
-						buttonColor = .green
-						buttonLabel = String(localized: "SetupView.LoginButton.Success")
-						viewState = .success(true)
-					}
+					buttonColor = .green
+					buttonLabel = String(localized: "SetupView.LoginButton.Success")
+					viewState = .success(true)
 
 					try? await Task.sleep(for: .seconds(2))
 
@@ -106,22 +102,17 @@ extension SetupView {
 						untrustedCertificate = .init(url: url, fingerprint: fingerprint)
 					}
 
-					Task { @MainActor in
-						buttonColor = .red
-						buttonLabel = error.localizedDescription.localizedCapitalized
-						viewState = .failure(error)
-					}
+					buttonColor = .red
+					buttonLabel = error.localizedDescription.localizedCapitalized
+					viewState = .failure(error)
 
-					errorTimer?.invalidate()
-
-					Task {
+					errorResetTask?.cancel()
+					errorResetTask = Task {
 						try? await Task.sleep(for: .seconds(Constants.errorDismissTimeout))
 						guard !Task.isCancelled else { return }
-						await MainActor.run {
-							self.buttonLabel = nil
-							self.buttonColor = nil
-							self.viewState = nil
-						}
+						buttonLabel = nil
+						buttonColor = nil
+						viewState = nil
 					}
 
 					throw error
@@ -132,7 +123,7 @@ extension SetupView {
 		}
 
 		func onViewDisappear() {
-			errorTimer?.invalidate()
+			errorResetTask?.cancel()
 			loginTask?.cancel()
 		}
 

@@ -23,9 +23,7 @@ extension AppDelegate: @preconcurrency UNUserNotificationCenterDelegate {
 		didReceive response: UNNotificationResponse,
 		withCompletionHandler completionHandler: @escaping () -> Void
 	) {
-		Task { @MainActor in
-				handleNotificationResponse(response)
-			completionHandler()
-		}
+		handleNotificationResponse(response)
+		completionHandler()
 	}
 }
