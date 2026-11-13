@@ -52,9 +52,8 @@ extension SettingsView {
 
 		func switchPortainerServer(to serverURL: URL) async throws {
 			activeURL = serverURL
-			appState.switchPortainerServer(to: serverURL)
-
-			WidgetCenter.shared.reloadAllTimelines()
+			defer { WidgetCenter.shared.reloadAllTimelines() }
+			try await appState.switchPortainerServer(to: serverURL).value
 		}
 
 		func removeServer(_ url: URL) throws {
