@@ -164,12 +164,12 @@ private extension CreateStackView.CreatorSection {
 //						}
 //						.labelStyle(.titleAndIcon)
 //					}
-					.swipeActions(edge: .trailing) {
-						Button(role: .destructive) {
-							viewModel.removeService(service)
-						} label: {
-							Label("Generic.Remove", systemImage: SFSymbol.remove)
-						}
+					.removeSwipeAction(
+						Text("CreateStackView.CreatorSection.RemoveServiceAlert.Title ServiceName:\(service.serviceName)"),
+						removeLabel: Text("CreateStackView.CreatorSection.RemoveServiceAlert.Remove"),
+						message: viewModel.shouldCreateNewStack ? nil : Text("CreateStackView.CreatorSection.RemoveServiceAlert.Message")
+					) {
+						viewModel.removeService(service)
 					}
 				}
 
@@ -221,12 +221,12 @@ private extension CreateStackView.CreatorSection {
 //						}
 //						.labelStyle(.titleAndIcon)
 //					}
-					.swipeActions(edge: .trailing) {
-						Button(role: .destructive) {
-							viewModel.removeNetwork(network)
-						} label: {
-							Label("Generic.Remove", systemImage: SFSymbol.remove)
-						}
+					.removeSwipeAction(
+						Text("CreateStackView.CreatorSection.RemoveNetworkAlert.Title NetworkName:\(network.name)"),
+						removeLabel: Text("CreateStackView.CreatorSection.RemoveNetworkAlert.Remove"),
+						message: viewModel.isNetworkUsed(network) ? Text("CreateStackView.CreatorSection.RemoveNetworkAlert.Message") : nil
+					) {
+						viewModel.removeNetwork(network)
 					}
 				}
 

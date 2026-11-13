@@ -1662,6 +1662,28 @@
         }
       }
     },
+    "CreateStackView.ClearStackFileAlert.Clear" : {
+      "comment" : "A button that clears the stack file content, confirming it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear Stack File"
+          }
+        }
+      }
+    },
+    "CreateStackView.ClearStackFileAlert.Title" : {
+      "comment" : "The title of a confirmation for clearing the stack file content.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear Stack File?"
+          }
+        }
+      }
+    },
     "CreateStackView.ComposeCreator.Networks" : {
       "localizations" : {
         "en" : {
@@ -1868,6 +1890,72 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Edit Network"
+          }
+        }
+      }
+    },
+    "CreateStackView.CreatorSection.RemoveNetworkAlert.Message" : {
+      "comment" : "The message of a confirmation for removing a network in the stack creator, shown when services use the network.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Services using it will be disconnected from it."
+          }
+        }
+      }
+    },
+    "CreateStackView.CreatorSection.RemoveNetworkAlert.Remove" : {
+      "comment" : "A button that removes a network in the stack creator, confirming it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove Network"
+          }
+        }
+      }
+    },
+    "CreateStackView.CreatorSection.RemoveNetworkAlert.Title NetworkName:%@" : {
+      "comment" : "The title of a confirmation for removing a network in the stack creator. The argument is the network name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove Network “%@”?"
+          }
+        }
+      }
+    },
+    "CreateStackView.CreatorSection.RemoveServiceAlert.Message" : {
+      "comment" : "The message of a confirmation for removing a service of an existing stack in the stack creator.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Its containers will be removed when you update the stack."
+          }
+        }
+      }
+    },
+    "CreateStackView.CreatorSection.RemoveServiceAlert.Remove" : {
+      "comment" : "A button that removes a service in the stack creator, confirming it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove Service"
+          }
+        }
+      }
+    },
+    "CreateStackView.CreatorSection.RemoveServiceAlert.Title ServiceName:%@" : {
+      "comment" : "The title of a confirmation for removing a service in the stack creator. The argument is the service name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove Service “%@”?"
           }
         }
       }

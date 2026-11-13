@@ -327,6 +327,11 @@ extension CreateStackView.ViewModel {
 		renames.networks.removeValue(forKey: network.id)
 	}
 
+	/// Whether any service uses the network.
+	func isNetworkUsed(_ network: Network) -> Bool {
+		services.contains { $0.networks.contains { $0.id == network.id } }
+	}
+
 	private func setBaseDocument(_ document: ComposeDocument?) {
 		hiddenServiceNames = document.map { $0.serviceNames.subtracting($0.services.map(\.serviceName)) } ?? []
 		hiddenNetworkNames = document.map { $0.networkNames.subtracting($0.networks.map(\.name)) } ?? []

@@ -6,6 +6,7 @@
 //  Copyright © 2026 shameful. All rights reserved.
 //
 
+import CommonHaptics
 import SwiftUI
 
 extension CreateStackView.CreatorSection {
@@ -18,6 +19,7 @@ extension CreateStackView.CreatorSection {
 
 		@State private var name: String
 		@State private var external: Bool
+		@State private var isRemoveConfirmationPresented = false
 		@FocusState private var focusedField: Field?
 
 		init(
@@ -65,18 +67,25 @@ extension CreateStackView.CreatorSection {
 					.disabled(!canSave)
 				}
 
-				if network != nil {
+				if let network {
 					ToolbarItem(placement: .destructiveAction) {
 						Button(role: .destructive) {
-							if let network {
-								viewModel.removeNetwork(network)
-							}
-							dismiss()
+							Haptics.generateIfEnabled(.warning)
+							isRemoveConfirmationPresented = true
 						} label: {
 							Label("Generic.Remove", systemImage: SFSymbol.remove)
 						}
 						.buttonStyle(.borderedProminent)
 						.tint(.red)
+						.removalConfirmation(
+							Text("CreateStackView.CreatorSection.RemoveNetworkAlert.Title NetworkName:\(network.name)"),
+							isPresented: $isRemoveConfirmationPresented,
+							removeLabel: Text("CreateStackView.CreatorSection.RemoveNetworkAlert.Remove"),
+							message: viewModel.isNetworkUsed(network) ? Text("CreateStackView.CreatorSection.RemoveNetworkAlert.Message") : nil
+						) {
+							viewModel.removeNetwork(network)
+							dismiss()
+						}
 					}
 				}
 			}

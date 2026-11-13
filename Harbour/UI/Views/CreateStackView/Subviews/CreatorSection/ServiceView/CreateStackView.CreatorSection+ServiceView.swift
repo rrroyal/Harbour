@@ -6,6 +6,7 @@
 //  Copyright © 2026 shameful. All rights reserved.
 //
 
+import CommonHaptics
 import SwiftUI
 
 extension CreateStackView.CreatorSection {
@@ -17,6 +18,7 @@ extension CreateStackView.CreatorSection {
 
 		@State private var editedService: CreateStackView.ViewModel.Service
 		@State private var presentedSheet: Sheet?
+		@State private var isRemoveConfirmationPresented = false
 		@FocusState private var focusedField: Field?
 
 		init(service: CreateStackView.ViewModel.Service?) {
@@ -118,18 +120,25 @@ extension CreateStackView.CreatorSection {
 					.animation(.default, value: canSave)
 				}
 
-				if service != nil {
+				if let service {
 					ToolbarItem(placement: .destructiveAction) {
 						Button(role: .destructive) {
-							if let service {
-								viewModel.removeService(service)
-							}
-							dismiss()
+							Haptics.generateIfEnabled(.warning)
+							isRemoveConfirmationPresented = true
 						} label: {
 							Label("Generic.Remove", systemImage: SFSymbol.remove)
 						}
 						.buttonStyle(.borderedProminent)
 						.tint(.red)
+						.removalConfirmation(
+							Text("CreateStackView.CreatorSection.RemoveServiceAlert.Title ServiceName:\(service.serviceName)"),
+							isPresented: $isRemoveConfirmationPresented,
+							removeLabel: Text("CreateStackView.CreatorSection.RemoveServiceAlert.Remove"),
+							message: viewModel.shouldCreateNewStack ? nil : Text("CreateStackView.CreatorSection.RemoveServiceAlert.Message")
+						) {
+							viewModel.removeService(service)
+							dismiss()
+						}
 					}
 				}
 			}

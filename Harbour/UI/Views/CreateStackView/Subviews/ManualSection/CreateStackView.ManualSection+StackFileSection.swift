@@ -98,6 +98,7 @@ private extension CreateStackView.ManualSection.StackFileSection {
 private extension CreateStackView.ManualSection.StackFileSection {
 	struct ViewForFileContent: View {
 		@Environment(CreateStackView.ViewModel.self) private var viewModel
+		@State private var isClearConfirmationPresented = false
 		var stackFileContent: String
 
 		var body: some View {
@@ -136,14 +137,21 @@ private extension CreateStackView.ManualSection.StackFileSection {
 					Divider()
 
 					Button(role: .destructive) {
-						Haptics.generateIfEnabled(.light)
-						viewModel.stackFileContent = nil
+						Haptics.generateIfEnabled(.warning)
+						isClearConfirmationPresented = true
 					} label: {
 						Label("Generic.Clear", systemImage: SFSymbol.remove)
 					}
 					.tint(.red)
 				}
 				.labelStyle(.titleAndIcon)
+			}
+			.removalConfirmation(
+				Text("CreateStackView.ClearStackFileAlert.Title"),
+				isPresented: $isClearConfirmationPresented,
+				removeLabel: Text("CreateStackView.ClearStackFileAlert.Clear")
+			) {
+				viewModel.stackFileContent = nil
 			}
 		}
 	}
