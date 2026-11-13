@@ -70,19 +70,10 @@ extension ContainersView {
 				fetchError = nil
 
 				do {
-					try await withThrowingTaskGroup(of: Void.self) { group in
-						group.addTask {
-							_ = try await self.portainerStore.refreshEndpoints().value
-						}
-
-						if portainerStore.selectedEndpoint != nil {
-							group.addTask {
-								_ = try await self.portainerStore.refreshContainers().value
-							}
-						}
-
-						try await group.waitForAll()
-					}
+					let endpointsTask = portainerStore.refreshEndpoints()
+					let containersTask = portainerStore.selectedEndpoint != nil ? portainerStore.refreshContainers() : nil
+					_ = try await endpointsTask.value
+					_ = try await containersTask?.value
 
 					let staticTokens: [SearchToken] = [
 						.status(isOn: true),

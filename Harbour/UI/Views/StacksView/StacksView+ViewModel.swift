@@ -78,9 +78,9 @@ extension StacksView {
 
 				do {
 					if preferences.svIncludeLimitedStacks {
-						async let _containers = portainerStore.refreshContainers().value
-						async let _stacks = portainerStore.refreshStacks().value
-						_ = try await (_containers, _stacks)
+						let containersTask = portainerStore.refreshContainers()
+						let stacksTask = portainerStore.refreshStacks()
+						_ = try await (containersTask.value, stacksTask.value)
 					} else {
 						_ = try await portainerStore.refreshStacks().value
 					}
