@@ -66,7 +66,7 @@ extension ContainersView {
 		func fetch() async throws {
 			fetchTask?.cancel()
 			self.fetchTask = Task {
-				defer { self.fetchTask = nil }
+				defer { if !Task.isCancelled { self.fetchTask = nil } }
 				fetchError = nil
 
 				do {

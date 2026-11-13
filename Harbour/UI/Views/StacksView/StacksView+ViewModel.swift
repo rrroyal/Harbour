@@ -73,7 +73,7 @@ extension StacksView {
 		func fetch() -> Task<Void, Error> {
 			fetchTask?.cancel()
 			let task = Task {
-				defer { self.fetchTask = nil }
+				defer { if !Task.isCancelled { self.fetchTask = nil } }
 				fetchError = nil
 
 				do {
