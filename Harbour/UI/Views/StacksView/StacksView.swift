@@ -135,7 +135,15 @@ private extension StacksView {
 private extension StacksView {
 	@ContentBuilder
 	var toolbarContent: some ToolbarContent {
-		ToolbarItem(placement: .topBarLeading) {
+		let createStackPlacement: ToolbarItemPlacement = {
+			#if os(iOS)
+			.topBarLeading
+			#else
+			.primaryAction
+			#endif
+		}()
+
+		ToolbarItem(placement: createStackPlacement) {
 			Button("StacksView.CreateStack", systemImage: SFSymbol.plus) {
 				sceneDelegate.stackSheet = .create
 			}
