@@ -24,7 +24,7 @@ extension ActionQueue {
 		}
 
 		private var pendingActions: [Action.ID: PendingAction] = [:]
-		private let fallbackExecutor = LegacyIOSExecutor()
+		private let backgroundTimeExecutor = BackgroundTimeExecutor()
 		private let logger = Logger(.custom(ContinuedProcessingExecutor.self))
 
 		func execute(
@@ -161,13 +161,13 @@ private extension ActionQueue.ContinuedProcessingExecutor {
 	func runInProcess(attemptID: UUID, reason: Error) {
 		guard var pendingAction = pendingActions[attemptID] else { return }
 		logger.warning("Unable to schedule continued processing, running in-process: \(reason.localizedDescription, privacy: .public)")
-		let fallbackExecutor = fallbackExecutor
+		let backgroundTimeExecutor = backgroundTimeExecutor
 		let action = pendingAction.action
 		let context = pendingAction.context
 		let operation = pendingAction.operation
 		pendingAction.task = Task {
 			do {
-				let result = try await fallbackExecutor.execute(action, context: context, operation: operation)
+				let result = try await backgroundTimeExecutor.execute(action, context: context, operation: operation)
 				finish(attemptID: attemptID, result: .success(result))
 			} catch {
 				finish(attemptID: attemptID, result: .failure(error))
