@@ -1848,7 +1848,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "When on, the network must already exist. It won’t be created with this stack."
+            "value" : "Turn on if the network already exists. If it’s off, the network will be created with the stack."
           }
         }
       }
