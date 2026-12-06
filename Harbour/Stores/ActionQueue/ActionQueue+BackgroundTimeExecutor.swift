@@ -9,7 +9,6 @@ import UIKit
 
 extension ActionQueue {
 	actor BackgroundTimeExecutor: ActionExecuting {
-		nonisolated let showsSystemProgress = false
 		private var tasks: [UUID: Task<QueuedActionOutput?, Error>] = [:]
 		private var backgroundTasks: [UUID: BackgroundTask] = [:]
 

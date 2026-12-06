@@ -34,18 +34,26 @@ extension ActionQueue {
 
 	struct ExecutionContext: Sendable {
 		private let startHandler: @Sendable () async throws -> Void
+		private let systemProgressHandler: @Sendable () async -> Void
 		private let progressReporter: ProgressReporter
 
 		init(
 			startHandler: @escaping @Sendable () async throws -> Void,
+			systemProgressHandler: @escaping @Sendable () async -> Void = { },
 			progressHandler: @escaping @Sendable (Progress) async -> Void
 		) {
 			self.startHandler = startHandler
+			self.systemProgressHandler = systemProgressHandler
 			self.progressReporter = ProgressReporter(handler: progressHandler)
 		}
 
 		func start() async throws {
 			try await startHandler()
+		}
+
+		/// Records that the system presents progress of the action (e.g. in a Live Activity).
+		func reportSystemProgress() async {
+			await systemProgressHandler()
 		}
 
 		func report(_ progress: Progress) {
@@ -58,8 +66,6 @@ extension ActionQueue {
 	}
 
 	protocol ActionExecuting: Sendable {
-		nonisolated var showsSystemProgress: Bool { get }
-
 		func execute(
 			_ action: Action,
 			context: ExecutionContext,
@@ -134,6 +140,8 @@ extension ActionQueue {
 		var submittedAt: Date
 		var startedAt: Date?
 		var completedAt: Date?
+		/// Whether the system presents progress of the action (e.g. in a Live Activity).
+		var showsSystemProgress = false
 
 		init(action: Action, attempt: Int = 1) {
 			self.id = action.id

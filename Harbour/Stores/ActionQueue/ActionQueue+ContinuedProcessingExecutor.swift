@@ -13,7 +13,6 @@ import OSLog
 extension ActionQueue {
 	actor ContinuedProcessingExecutor: ActionExecuting {
 		static let identifierPrefix = "xyz.shameful.Harbour.ActionQueue"
-		nonisolated let showsSystemProgress = true
 
 		private struct PendingAction {
 			let action: Action
@@ -71,6 +70,8 @@ extension ActionQueue {
 
 					do {
 						try BGTaskScheduler.shared.submit(request)
+						// The system presents the Live Activity from submission, even while the task waits in its queue
+						Task { await context.reportSystemProgress() }
 					} catch {
 						// e.g. Background App Refresh is turned off - the app is in the foreground, so run it anyway
 						runInProcess(attemptID: action.attemptID, reason: error)

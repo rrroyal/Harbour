@@ -8,8 +8,6 @@ import Foundation
 
 extension ActionQueue {
 	actor MacExecutor: ActionExecuting {
-		nonisolated let showsSystemProgress = false
-
 		func execute(
 			_ action: Action,
 			context: ExecutionContext,

@@ -15,11 +15,6 @@ actor ActionQueue {
 	private var continuations: [UUID: AsyncStream<[Snapshot]>.Continuation] = [:]
 	private var records: [Record] = []
 
-	/// Whether the system presents progress of actions itself.
-	nonisolated var showsSystemProgress: Bool {
-		executor.showsSystemProgress
-	}
-
 	init(executor: any ActionExecuting) {
 		self.executor = executor
 	}
@@ -103,6 +98,8 @@ private extension ActionQueue {
 
 		let context = ExecutionContext {
 			try await self.markRunning(action)
+		} systemProgressHandler: { [weak self] in
+			await self?.markShowsSystemProgress(actionID: action.id, attemptID: action.attemptID)
 		} progressHandler: { [weak self] progress in
 			await self?.report(progress, for: action.id, attemptID: action.attemptID)
 		}
@@ -145,6 +142,14 @@ private extension ActionQueue {
 		records[index].state = .running
 		records[index].startedAt = .now
 		records[index].progress.phase = .preparing
+		publish()
+	}
+
+	func markShowsSystemProgress(actionID: Action.ID, attemptID: UUID) {
+		guard let index = records.firstIndex(where: {
+			$0.id == actionID && $0.attemptID == attemptID && $0.state.isActive
+		}) else { return }
+		records[index].showsSystemProgress = true
 		publish()
 	}
 

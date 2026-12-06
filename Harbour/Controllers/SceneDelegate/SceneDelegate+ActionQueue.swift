@@ -81,7 +81,8 @@ extension SceneDelegate {
 	func onActionEditorDismissed() {
 		guard let lastActionEditorID,
 			  let snapshot = appState.actionSnapshot(id: lastActionEditorID),
-			  snapshot.state.isActive else { return }
+			  snapshot.state.isActive,
+			  !snapshot.showsSystemProgress else { return }
 		presentIndicator(.queuedAction(snapshot: snapshot))
 	}
 }

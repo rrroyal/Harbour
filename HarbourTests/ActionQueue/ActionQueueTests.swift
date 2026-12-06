@@ -57,6 +57,14 @@ struct ActionQueueTests {
 		}
 	}
 
+	@Test("Snapshots carry whether the system presents progress", arguments: [false, true])
+	func systemProgressIsRecorded(showsSystemProgress: Bool) async throws {
+		let queue = ActionQueue(executor: Executor(showsSystemProgress: showsSystemProgress))
+		await queue.submit(descriptor: descriptor) { _ in nil }
+		let finished = try #require(await snapshot(of: queue) { !$0.state.isActive })
+		#expect(finished.showsSystemProgress == showsSystemProgress)
+	}
+
 	@Test("Retries failing with the same error are changes")
 	func retryWithSameStateIsChange() {
 		let failure = ActionQueue.State.failure(.init(description: "Failed", failureReason: nil))
@@ -94,13 +102,16 @@ private extension ActionQueueTests {
 	struct TestError: Error { }
 
 	struct Executor: ActionQueue.ActionExecuting {
-		let showsSystemProgress = false
+		var showsSystemProgress = false
 
 		func execute(
 			_ action: ActionQueue.Action,
 			context: ActionQueue.ExecutionContext,
 			operation: @escaping ActionQueue.Operation
 		) async throws -> QueuedActionOutput? {
+			if showsSystemProgress {
+				await context.reportSystemProgress()
+			}
 			try await context.start()
 			return try await operation(context)
 		}
