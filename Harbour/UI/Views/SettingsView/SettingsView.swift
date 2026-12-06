@@ -39,7 +39,6 @@ struct SettingsView: View {
 			.formStyle(.grouped)
 			.scrollDismissesKeyboard(.interactively)
 			.toggleStyle(.switch)
-			.tint(.accentColor)
 			.navigationTitle("SettingsView.Title")
 			#if os(iOS)
 			.addingCloseButton()

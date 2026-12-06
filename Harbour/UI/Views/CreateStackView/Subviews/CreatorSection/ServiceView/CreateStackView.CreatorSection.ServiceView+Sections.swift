@@ -280,6 +280,7 @@ extension CreateStackView.CreatorSection.ServiceView {
 							Text(network.name)
 								.fontDesign(.monospaced)
 						}
+						.tint(.accentColor)
 					}
 //					.contextMenu {
 //						Button {

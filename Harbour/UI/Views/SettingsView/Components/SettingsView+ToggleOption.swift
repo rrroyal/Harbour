@@ -51,6 +51,7 @@ internal extension SettingsView {
 				}
 			}
 			.frame(minHeight: description == nil ? SettingsView.minimumCellHeight : SettingsView.minimumCellHeightWithDescription)
+			.tint(.accentColor)
 		}
 	}
 }

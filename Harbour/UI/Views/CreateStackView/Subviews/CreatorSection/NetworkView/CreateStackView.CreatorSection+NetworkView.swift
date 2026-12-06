@@ -179,6 +179,7 @@ private extension CreateStackView.CreatorSection.NetworkView {
 		var body: some View {
 			NormalizedSection {
 				Toggle("CreateStackView.CreatorSection.NetworkView.ExternalToggleSection.External", isOn: $external)
+					.tint(.accentColor)
 			} footer: {
 				Text("CreateStackView.CreatorSection.NetworkView.ExternalToggleSection.Footer")
 			}
