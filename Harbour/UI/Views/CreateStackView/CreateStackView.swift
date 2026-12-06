@@ -235,7 +235,7 @@ private extension CreateStackView {
 			} header: {
 				Text("CreateStackView.Name")
 			} footer: {
-				Text("CreateStackView.Name.Footer")
+				Text(isEditable ? "CreateStackView.Name.Footer" : "CreateStackView.Name.Footer.Immutable")
 			}
 		}
 	}
