@@ -84,21 +84,18 @@ struct CreateStackView: View {
 				)
 			}
 
-			if #available(iOS 26.0, macOS 26.0, *) {
-				ToolbarSpacer(.fixed, placement: .secondaryAction)
-			}
-
-			_ToolbarOverflowMenu {
+			ToolbarItem(placement: .bottomBar) {
 				Picker("CreateStackView.CreatorModePicker.Title", selection: $viewModel.mode) {
-					Label("CreateStackView.CreatorModePicker.Creator", systemImage: "sparkle.text.clipboard")
+					Label(CreateStackView.Mode.creator.title, systemImage: CreateStackView.Mode.creator.iconName)
 						.tag(CreateStackView.Mode.creator)
 
-					Label("CreateStackView.CreatorModePicker.Manual", systemImage: "long.text.page.and.pencil")
+					Label(CreateStackView.Mode.manual.title, systemImage: CreateStackView.Mode.manual.iconName)
 						.tag(CreateStackView.Mode.manual)
 				}
-				.labelsVisibility(.visible)
-				.pickerStyle(.inline)
+				.pickerStyle(.segmented)
+				.labelStyle(.titleAndIcon)
 			}
+			._sharedBackgroundVisibility(.hidden)
 		}
 		.actionFailureAlert(
 			submissionFailedAlertTitle,
@@ -143,6 +140,24 @@ extension CreateStackView {
 		case creator
 		/// Editing the stack file manually.
 		case manual
+
+		var title: LocalizedStringResource {
+			switch self {
+			case .creator:
+				"CreateStackView.CreatorModePicker.Creator"
+			case .manual:
+				"CreateStackView.CreatorModePicker.Manual"
+			}
+		}
+
+		var iconName: String {
+			switch self {
+			case .creator:
+				"sparkle.text.clipboard"
+			case .manual:
+				"long.text.page.and.pencil"
+			}
+		}
 	}
 }
 

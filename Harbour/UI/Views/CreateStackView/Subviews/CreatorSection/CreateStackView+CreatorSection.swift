@@ -149,21 +149,6 @@ private extension CreateStackView.CreatorSection {
 							.fontDesign(.monospaced)
 							.fullWidth(alignment: .leading)
 					}
-//					.contextMenu {
-//						Button {
-//							viewModel.serviceEditorMode = .edit(service)
-//						} label: {
-//							Label("Generic.Edit", systemImage: SFSymbol.edit)
-//						}
-//						.labelStyle(.titleAndIcon)
-//
-//						Button(role: .destructive) {
-//							viewModel.removeService(service)
-//						} label: {
-//							Label("Generic.Remove", systemImage: SFSymbol.remove)
-//						}
-//						.labelStyle(.titleAndIcon)
-//					}
 					.removeSwipeAction(
 						Text("CreateStackView.CreatorSection.RemoveServiceAlert.Title ServiceName:\(service.serviceName)"),
 						removeLabel: Text("CreateStackView.CreatorSection.RemoveServiceAlert.Remove"),
