@@ -57,6 +57,14 @@ enum QueuedAction: Equatable, Sendable {
 		case .containerOperation, .stackOperation: .none
 		}
 	}
+
+	/// Deploying a stack may pull images for minutes - other actions finish in seconds.
+	var isLongRunning: Bool {
+		switch self {
+		case .stack: true
+		case .containerOperation, .stackOperation: false
+		}
+	}
 }
 
 extension QueuedAction {

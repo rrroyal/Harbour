@@ -16,7 +16,8 @@ extension ActionQueue {
 			targetServerURL: nil,
 			action: nil,
 			successRoute: .none,
-			failureRoute: .editor
+			failureRoute: .editor,
+			isLongRunning: true
 		)
 		return submit(descriptor: descriptor, operation: Self.debugRequestOperation)
 	}

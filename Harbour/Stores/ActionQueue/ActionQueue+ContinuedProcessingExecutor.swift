@@ -31,6 +31,10 @@ extension ActionQueue {
 			context: ExecutionContext,
 			operation: @escaping Operation
 		) async throws -> QueuedActionOutput? {
+			// Short actions don't need a Live Activity - background execution time is enough
+			guard action.descriptor.isLongRunning else {
+				return try await backgroundTimeExecutor.execute(action, context: context, operation: operation)
+			}
 			try Task.checkCancellation()
 			let identifier = Self.identifier(for: action)
 			let result = await withTaskCancellationHandler {
@@ -158,7 +162,7 @@ private extension ActionQueue.ContinuedProcessingExecutor {
 		pendingActions[attemptID]?.task?.cancel()
 	}
 
-	/// Runs the action without continued processing, the same way as on older systems.
+	/// Runs the action without continued processing, the same way as short actions.
 	func runInProcess(attemptID: UUID, reason: Error) {
 		guard var pendingAction = pendingActions[attemptID] else { return }
 		logger.warning("Unable to schedule continued processing, running in-process: \(reason.localizedDescription, privacy: .public)")

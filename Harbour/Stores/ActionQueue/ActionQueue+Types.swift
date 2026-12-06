@@ -22,6 +22,8 @@ extension ActionQueue {
 		var action: QueuedAction?
 		var successRoute: Route = .none
 		var failureRoute: Route = .none
+		/// Whether the action may take minutes - executors can keep it running in the background longer.
+		var isLongRunning = false
 	}
 
 	static let debugRequestKind = "debug.mock-request"

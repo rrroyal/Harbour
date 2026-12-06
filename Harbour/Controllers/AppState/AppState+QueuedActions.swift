@@ -60,7 +60,8 @@ private extension AppState {
 			targetServerURL: client.serverURL,
 			action: action,
 			successRoute: action.successRoute,
-			failureRoute: action.failureRoute
+			failureRoute: action.failureRoute,
+			isLongRunning: action.isLongRunning
 		)
 	}
 
