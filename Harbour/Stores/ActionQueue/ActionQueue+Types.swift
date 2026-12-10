@@ -8,13 +8,20 @@ import Synchronization
 
 extension ActionQueue {
 	struct Descriptor: Equatable, Sendable {
+		enum Kind: Equatable, Sendable {
+			case createStack
+			case updateStack
+			case containerOperation(QueuedAction.ContainerOperation.Operation)
+			case stackOperation(QueuedAction.StackOperation.Operation)
+		}
+
 		enum Route: Equatable, Sendable {
 			case none
 			case editor
 			case stackDetails
 		}
 
-		var kind: String
+		var kind: Kind
 		var title: String
 		var subtitle: String?
 		var targetServerURL: URL?
@@ -25,8 +32,6 @@ extension ActionQueue {
 		/// Whether the action may take minutes - executors can keep it running in the background longer.
 		var isLongRunning = false
 	}
-
-	static let debugRequestKind = "debug.mock-request"
 
 	struct Action: Identifiable, Sendable {
 		var id = UUID()

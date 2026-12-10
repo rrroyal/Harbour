@@ -16,7 +16,7 @@ import Testing
 
 @Suite("ActionQueue", .timeLimit(.minutes(1)))
 struct ActionQueueTests {
-	private let descriptor = ActionQueue.Descriptor(kind: "test", title: "Test")
+	private let descriptor = ActionQueue.Descriptor(kind: .containerOperation(.remove), title: "Test")
 
 	@Test("A cancelled attempt finishing late can't overwrite its retry")
 	func cancelledAttemptCannotOverwriteRetry() async throws {
@@ -78,21 +78,16 @@ struct ActionQueueTests {
 		#expect(!failed.hasChanged(from: failed))
 	}
 
-	@Test("Container operation titles survive dropping the action on success")
-	func containerOperationTitles() {
-		func descriptor(for operation: QueuedAction.ContainerOperation.Operation) -> ActionQueue.Descriptor {
-			let action = QueuedAction.ContainerOperation(serverURL: nil, containerID: "id", name: "web", operation: operation)
-			return .init(kind: action.kind, title: action.title, subtitle: action.name, action: nil)
-		}
+	@Test("Kinds keep the operation, so statuses survive dropping the action on success")
+	func kindStatuses() {
+		let stop = QueuedAction.containerOperation(.init(serverURL: nil, containerID: "id", name: "web", operation: .execute(.stop)))
+		#expect(stop.kind == .containerOperation(.execute(.stop)))
+		#expect(stop.kind.indicatorStatus(for: .success) == String(localized: "Indicators.Action.Stop.Success"))
+		#expect(stop.kind.notificationBody(for: .running) == nil)
 
-		let restart = descriptor(for: .execute(.restart))
-		#expect(restart.runningTitle == ContainerAction.restart.indicatorLoadingTitle(containerName: "web"))
-		#expect(restart.successTitle == ContainerAction.restart.indicatorSuccessTitle(containerName: "web"))
-		#expect(restart.failureTitle == ContainerAction.restart.indicatorFailureTitle(containerName: "web"))
-
-		let remove = descriptor(for: .remove)
-		#expect(remove.successTitle == String(localized: "Indicators.Container.Remove.Success ContainerName:\("web")"))
-		#expect(self.descriptor.runningTitle == nil)
+		let failure = ActionQueue.Failure(description: "Boom", failureReason: nil)
+		let status = String(localized: "Notification.Action.Stop.Failure")
+		#expect(stop.kind.notificationBody(for: .failure(failure)) == String(localized: "Notification.Action.Failure Status:\(status) Reason:\("Boom")"))
 	}
 }
 

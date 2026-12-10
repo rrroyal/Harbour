@@ -65,27 +65,19 @@ extension PresentedIndicator {
 			)
 		case .queuedAction(let snapshot, let action):
 			let icon: Indicator.Icon
-			let title: String
-			let subtitle: String?
 			let tintColor: Color
 			let dismissType: Indicator.DismissType
 			switch snapshot.state {
 			case .queued, .running:
 				icon = .progressIndicator
-				title = snapshot.descriptor.runningTitle ?? snapshot.descriptor.title
-				subtitle = snapshot.descriptor.runningTitle == nil ? snapshot.descriptor.subtitle : nil
 				tintColor = .gray
 				dismissType = .manual
 			case .success:
 				icon = .systemImage(SFSymbol.checkmark)
-				title = snapshot.descriptor.successTitle
-				subtitle = nil
 				tintColor = .green
 				dismissType = .automatic
-			case .failure(let failure), .interrupted(let failure):
+			case .failure, .interrupted:
 				icon = .systemImage(SFSymbol.error)
-				title = snapshot.descriptor.failureTitle
-				subtitle = failure.description
 				tintColor = .red
 				dismissType = .manual
 			}
@@ -93,13 +85,51 @@ extension PresentedIndicator {
 			return .init(
 				id: self.id,
 				icon: icon,
-				title: title,
-				subtitle: subtitle,
+				// Name of the container or stack
+				title: snapshot.descriptor.subtitle ?? snapshot.descriptor.title,
+				subtitle: snapshot.descriptor.kind.indicatorStatus(for: snapshot.state),
 				dismissType: dismissType,
 				style: .init(iconStyle: .primary, tintColor: tintColor),
 				// IndicatorsKit takes a nonisolated closure
 				action: action.map { action in .execute { Task { @MainActor in action() } } }
 			)
+		}
+	}
+}
+
+// MARK: - ActionQueue.Descriptor.Kind+IndicatorStatus
+
+extension ActionQueue.Descriptor.Kind {
+	/// Status presented below the name of the container or stack, e.g. `Stopped`.
+	func indicatorStatus(for state: ActionQueue.State) -> String {
+		let statuses: (running: String, success: String, failure: String) = switch self {
+		case .createStack:
+			(String(localized: "Indicators.Action.Create.Running"), String(localized: "Indicators.Action.Create.Success"), String(localized: "Indicators.Action.Create.Failure"))
+		case .updateStack:
+			(String(localized: "Indicators.Action.Update.Running"), String(localized: "Indicators.Action.Update.Success"), String(localized: "Indicators.Action.Update.Failure"))
+		case .containerOperation(.execute(.start)), .stackOperation(.start):
+			(String(localized: "Indicators.Action.Start.Running"), String(localized: "Indicators.Action.Start.Success"), String(localized: "Indicators.Action.Start.Failure"))
+		case .containerOperation(.execute(.stop)), .stackOperation(.stop):
+			(String(localized: "Indicators.Action.Stop.Running"), String(localized: "Indicators.Action.Stop.Success"), String(localized: "Indicators.Action.Stop.Failure"))
+		case .containerOperation(.execute(.restart)):
+			(String(localized: "Indicators.Action.Restart.Running"), String(localized: "Indicators.Action.Restart.Success"), String(localized: "Indicators.Action.Restart.Failure"))
+		case .containerOperation(.execute(.kill)):
+			(String(localized: "Indicators.Action.Kill.Running"), String(localized: "Indicators.Action.Kill.Success"), String(localized: "Indicators.Action.Kill.Failure"))
+		case .containerOperation(.execute(.pause)):
+			(String(localized: "Indicators.Action.Pause.Running"), String(localized: "Indicators.Action.Pause.Success"), String(localized: "Indicators.Action.Pause.Failure"))
+		case .containerOperation(.execute(.unpause)):
+			(String(localized: "Indicators.Action.Unpause.Running"), String(localized: "Indicators.Action.Unpause.Success"), String(localized: "Indicators.Action.Unpause.Failure"))
+		case .containerOperation(.remove), .stackOperation(.remove):
+			(String(localized: "Indicators.Action.Remove.Running"), String(localized: "Indicators.Action.Remove.Success"), String(localized: "Indicators.Action.Remove.Failure"))
+		}
+
+		return switch state {
+		case .queued, .running:
+			statuses.running
+		case .success:
+			statuses.success
+		case .failure(let failure), .interrupted(let failure):
+			String(localized: "Indicators.Action.Failure Status:\(statuses.failure) Reason:\(failure.description)")
 		}
 	}
 }
@@ -115,28 +145,6 @@ extension ContainerAction {
 		case .kill:		String(localized: "Indicators.Container.Kill.Loading ContainerName:\(containerName)")
 		case .pause:	String(localized: "Indicators.Container.Pause.Loading ContainerName:\(containerName)")
 		case .unpause:	String(localized: "Indicators.Container.Unpause.Loading ContainerName:\(containerName)")
-		}
-	}
-
-	func indicatorSuccessTitle(containerName: String) -> String {
-		switch self {
-		case .start:	String(localized: "Indicators.Container.Start.Success ContainerName:\(containerName)")
-		case .stop:		String(localized: "Indicators.Container.Stop.Success ContainerName:\(containerName)")
-		case .restart:	String(localized: "Indicators.Container.Restart.Success ContainerName:\(containerName)")
-		case .kill:		String(localized: "Indicators.Container.Kill.Success ContainerName:\(containerName)")
-		case .pause:	String(localized: "Indicators.Container.Pause.Success ContainerName:\(containerName)")
-		case .unpause:	String(localized: "Indicators.Container.Unpause.Success ContainerName:\(containerName)")
-		}
-	}
-
-	func indicatorFailureTitle(containerName: String) -> String {
-		switch self {
-		case .start:	String(localized: "Indicators.Container.Start.Failure ContainerName:\(containerName)")
-		case .stop:		String(localized: "Indicators.Container.Stop.Failure ContainerName:\(containerName)")
-		case .restart:	String(localized: "Indicators.Container.Restart.Failure ContainerName:\(containerName)")
-		case .kill:		String(localized: "Indicators.Container.Kill.Failure ContainerName:\(containerName)")
-		case .pause:	String(localized: "Indicators.Container.Pause.Failure ContainerName:\(containerName)")
-		case .unpause:	String(localized: "Indicators.Container.Unpause.Failure ContainerName:\(containerName)")
 		}
 	}
 }

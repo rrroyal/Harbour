@@ -54,14 +54,6 @@ private extension DebugView {
 						Text(appState.actionQueueSnapshots.count, format: .number)
 					}
 				}
-
-				#if DEBUG
-				Button("DebugView.ActionQueueSection.MockRequest.Submit") {
-					Task {
-						await appState.actionQueue.submitDebugRequest()
-					}
-				}
-				#endif
 			}
 		}
 	}

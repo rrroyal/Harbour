@@ -94,19 +94,11 @@ private extension ActionQueueDetailView {
 	}
 
 	struct FailureRouteView: View {
-		@Environment(AppState.self) private var appState
 		@Environment(SceneDelegate.self) private var sceneDelegate
 		let snapshot: ActionQueue.Snapshot
 
 		var body: some View {
 			switch snapshot.descriptor.failureRoute {
-			case .editor where snapshot.descriptor.kind == ActionQueue.debugRequestKind:
-				Button("ActionQueue.Action.Retry") {
-					Task {
-						await appState.actionQueue.retryDebugRequest(actionID: snapshot.id)
-					}
-				}
-				.buttonStyle(.borderedProminent)
 			case .editor:
 				Button("ActionQueue.Action.Retry") {
 					sceneDelegate.presentActionEditor(for: snapshot)
