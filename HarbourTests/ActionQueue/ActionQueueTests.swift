@@ -86,7 +86,7 @@ struct ActionQueueTests {
 		#expect(stop.kind.notificationBody(for: .running) == nil)
 
 		let failure = ActionQueue.Failure(description: "Boom", failureReason: nil)
-		let status = String(localized: "Notification.Action.Stop.Failure")
+		let status = String(localized: "Notification.Action.Container.Stop.Failure")
 		#expect(stop.kind.notificationBody(for: .failure(failure)) == String(localized: "Notification.Action.Failure Status:\(status) Reason:\("Boom")"))
 	}
 }

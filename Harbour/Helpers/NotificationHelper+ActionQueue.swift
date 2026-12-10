@@ -40,7 +40,7 @@ extension NotificationHelper {
 // MARK: - ActionQueue.Descriptor.Kind+NotificationBody
 
 extension ActionQueue.Descriptor.Kind {
-	/// Body of the notification presented below the name of the container or stack, e.g. `Stopped` - `nil` while the action runs.
+	/// Body of the notification presented below the name of the container or stack, e.g. `Container stopped` - `nil` while the action runs.
 	func notificationBody(for state: ActionQueue.State) -> String? {
 		switch state {
 		case .queued, .running:
@@ -59,29 +59,35 @@ extension ActionQueue.Descriptor.Kind {
 
 	private var notificationSuccessStatus: String {
 		switch self {
-		case .createStack: String(localized: "Notification.Action.Create.Success")
-		case .updateStack: String(localized: "Notification.Action.Update.Success")
-		case .containerOperation(.execute(.start)), .stackOperation(.start): String(localized: "Notification.Action.Start.Success")
-		case .containerOperation(.execute(.stop)), .stackOperation(.stop): String(localized: "Notification.Action.Stop.Success")
-		case .containerOperation(.execute(.restart)): String(localized: "Notification.Action.Restart.Success")
-		case .containerOperation(.execute(.kill)): String(localized: "Notification.Action.Kill.Success")
-		case .containerOperation(.execute(.pause)): String(localized: "Notification.Action.Pause.Success")
-		case .containerOperation(.execute(.unpause)): String(localized: "Notification.Action.Unpause.Success")
-		case .containerOperation(.remove), .stackOperation(.remove): String(localized: "Notification.Action.Remove.Success")
+		case .createStack: String(localized: "Notification.Action.Stack.Create.Success")
+		case .updateStack: String(localized: "Notification.Action.Stack.Update.Success")
+		case .containerOperation(.execute(.start)): String(localized: "Notification.Action.Container.Start.Success")
+		case .containerOperation(.execute(.stop)): String(localized: "Notification.Action.Container.Stop.Success")
+		case .containerOperation(.execute(.restart)): String(localized: "Notification.Action.Container.Restart.Success")
+		case .containerOperation(.execute(.kill)): String(localized: "Notification.Action.Container.Kill.Success")
+		case .containerOperation(.execute(.pause)): String(localized: "Notification.Action.Container.Pause.Success")
+		case .containerOperation(.execute(.unpause)): String(localized: "Notification.Action.Container.Unpause.Success")
+		case .containerOperation(.remove): String(localized: "Notification.Action.Container.Remove.Success")
+		case .stackOperation(.start): String(localized: "Notification.Action.Stack.Start.Success")
+		case .stackOperation(.stop): String(localized: "Notification.Action.Stack.Stop.Success")
+		case .stackOperation(.remove): String(localized: "Notification.Action.Stack.Remove.Success")
 		}
 	}
 
 	private var notificationFailureStatus: String {
 		switch self {
-		case .createStack: String(localized: "Notification.Action.Create.Failure")
-		case .updateStack: String(localized: "Notification.Action.Update.Failure")
-		case .containerOperation(.execute(.start)), .stackOperation(.start): String(localized: "Notification.Action.Start.Failure")
-		case .containerOperation(.execute(.stop)), .stackOperation(.stop): String(localized: "Notification.Action.Stop.Failure")
-		case .containerOperation(.execute(.restart)): String(localized: "Notification.Action.Restart.Failure")
-		case .containerOperation(.execute(.kill)): String(localized: "Notification.Action.Kill.Failure")
-		case .containerOperation(.execute(.pause)): String(localized: "Notification.Action.Pause.Failure")
-		case .containerOperation(.execute(.unpause)): String(localized: "Notification.Action.Unpause.Failure")
-		case .containerOperation(.remove), .stackOperation(.remove): String(localized: "Notification.Action.Remove.Failure")
+		case .createStack: String(localized: "Notification.Action.Stack.Create.Failure")
+		case .updateStack: String(localized: "Notification.Action.Stack.Update.Failure")
+		case .containerOperation(.execute(.start)): String(localized: "Notification.Action.Container.Start.Failure")
+		case .containerOperation(.execute(.stop)): String(localized: "Notification.Action.Container.Stop.Failure")
+		case .containerOperation(.execute(.restart)): String(localized: "Notification.Action.Container.Restart.Failure")
+		case .containerOperation(.execute(.kill)): String(localized: "Notification.Action.Container.Kill.Failure")
+		case .containerOperation(.execute(.pause)): String(localized: "Notification.Action.Container.Pause.Failure")
+		case .containerOperation(.execute(.unpause)): String(localized: "Notification.Action.Container.Unpause.Failure")
+		case .containerOperation(.remove): String(localized: "Notification.Action.Container.Remove.Failure")
+		case .stackOperation(.start): String(localized: "Notification.Action.Stack.Start.Failure")
+		case .stackOperation(.stop): String(localized: "Notification.Action.Stack.Stop.Failure")
+		case .stackOperation(.remove): String(localized: "Notification.Action.Stack.Remove.Failure")
 		}
 	}
 }

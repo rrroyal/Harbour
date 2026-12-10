@@ -4305,222 +4305,288 @@
         }
       }
     },
-    "Notification.Action.Create.Failure" : {
-      "comment" : "Notification body when a stack couldn’t be created. Presented below the stack name.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Couldn’t Create"
-          }
-        }
-      }
-    },
-    "Notification.Action.Create.Success" : {
-      "comment" : "Notification body after a stack was created. Presented below the stack name.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Created"
-          }
-        }
-      }
-    },
-    "Notification.Action.Failure Status:%@ Reason:%@" : {
-      "comment" : "Notification body when a queued action fails. The first argument is the failure status (e.g. “Couldn’t Stop”), the second is the error description.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@: %2$@"
-          }
-        }
-      }
-    },
-    "Notification.Action.Failure.Editable Status:%@ Reason:%@" : {
-      "comment" : "Notification body when creating or updating a stack fails, and it can be edited and retried. The first argument is the failure status (e.g. “Couldn’t Create”), the second is the error description.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@: %2$@ Open Harbour to edit and try again."
-          }
-        }
-      }
-    },
-    "Notification.Action.Kill.Failure" : {
+    "Notification.Action.Container.Kill.Failure" : {
       "comment" : "Notification body when a container couldn’t be killed. Presented below the container name.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Couldn’t Kill"
+            "value" : "Container couldn’t be killed"
           }
         }
       }
     },
-    "Notification.Action.Kill.Success" : {
+    "Notification.Action.Container.Kill.Success" : {
       "comment" : "Notification body after a container was killed. Presented below the container name.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Killed"
+            "value" : "Container killed"
           }
         }
       }
     },
-    "Notification.Action.Pause.Failure" : {
+    "Notification.Action.Container.Pause.Failure" : {
       "comment" : "Notification body when a container couldn’t be paused. Presented below the container name.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Couldn’t Pause"
+            "value" : "Container couldn’t be paused"
           }
         }
       }
     },
-    "Notification.Action.Pause.Success" : {
+    "Notification.Action.Container.Pause.Success" : {
       "comment" : "Notification body after a container was paused. Presented below the container name.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Paused"
+            "value" : "Container paused"
           }
         }
       }
     },
-    "Notification.Action.Remove.Failure" : {
-      "comment" : "Notification body when a container or stack couldn’t be removed. Presented below its name.",
+    "Notification.Action.Container.Remove.Failure" : {
+      "comment" : "Notification body when a container couldn’t be removed. Presented below the container name.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Couldn’t Remove"
+            "value" : "Container couldn’t be removed"
           }
         }
       }
     },
-    "Notification.Action.Remove.Success" : {
-      "comment" : "Notification body after a container or stack was removed. Presented below its name.",
+    "Notification.Action.Container.Remove.Success" : {
+      "comment" : "Notification body after a container was removed. Presented below the container name.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Removed"
+            "value" : "Container removed"
           }
         }
       }
     },
-    "Notification.Action.Restart.Failure" : {
+    "Notification.Action.Container.Restart.Failure" : {
       "comment" : "Notification body when a container couldn’t be restarted. Presented below the container name.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Couldn’t Restart"
+            "value" : "Container couldn’t be restarted"
           }
         }
       }
     },
-    "Notification.Action.Restart.Success" : {
+    "Notification.Action.Container.Restart.Success" : {
       "comment" : "Notification body after a container was restarted. Presented below the container name.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Restarted"
+            "value" : "Container restarted"
           }
         }
       }
     },
-    "Notification.Action.Start.Failure" : {
-      "comment" : "Notification body when a container or stack couldn’t be started. Presented below its name.",
+    "Notification.Action.Container.Start.Failure" : {
+      "comment" : "Notification body when a container couldn’t be started. Presented below the container name.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Couldn’t Start"
+            "value" : "Container couldn’t be started"
           }
         }
       }
     },
-    "Notification.Action.Start.Success" : {
-      "comment" : "Notification body after a container or stack was started. Presented below its name.",
+    "Notification.Action.Container.Start.Success" : {
+      "comment" : "Notification body after a container was started. Presented below the container name.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Started"
+            "value" : "Container started"
           }
         }
       }
     },
-    "Notification.Action.Stop.Failure" : {
-      "comment" : "Notification body when a container or stack couldn’t be stopped. Presented below its name.",
+    "Notification.Action.Container.Stop.Failure" : {
+      "comment" : "Notification body when a container couldn’t be stopped. Presented below the container name.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Couldn’t Stop"
+            "value" : "Container couldn’t be stopped"
           }
         }
       }
     },
-    "Notification.Action.Stop.Success" : {
-      "comment" : "Notification body after a container or stack was stopped. Presented below its name.",
+    "Notification.Action.Container.Stop.Success" : {
+      "comment" : "Notification body after a container was stopped. Presented below the container name.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stopped"
+            "value" : "Container stopped"
           }
         }
       }
     },
-    "Notification.Action.Unpause.Failure" : {
+    "Notification.Action.Container.Unpause.Failure" : {
       "comment" : "Notification body when a container couldn’t be resumed (unpaused). Presented below the container name.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Couldn’t Resume"
+            "value" : "Container couldn’t be resumed"
           }
         }
       }
     },
-    "Notification.Action.Unpause.Success" : {
+    "Notification.Action.Container.Unpause.Success" : {
       "comment" : "Notification body after a container was resumed (unpaused). Presented below the container name.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Resumed"
+            "value" : "Container resumed"
           }
         }
       }
     },
-    "Notification.Action.Update.Failure" : {
+    "Notification.Action.Failure Status:%@ Reason:%@" : {
+      "comment" : "Notification body when a queued action fails. The first argument is the failure status (e.g. “Container couldn’t be stopped”), the second is the error description.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@. %2$@"
+          }
+        }
+      }
+    },
+    "Notification.Action.Failure.Editable Status:%@ Reason:%@" : {
+      "comment" : "Notification body when creating or updating a stack fails, and it can be edited and retried. The first argument is the failure status (e.g. “Stack couldn’t be created”), the second is the error description.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@. %2$@ Open Harbour to edit and try again."
+          }
+        }
+      }
+    },
+    "Notification.Action.Stack.Create.Failure" : {
+      "comment" : "Notification body when a stack couldn’t be created. Presented below the stack name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stack couldn’t be created"
+          }
+        }
+      }
+    },
+    "Notification.Action.Stack.Create.Success" : {
+      "comment" : "Notification body after a stack was created. Presented below the stack name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stack created"
+          }
+        }
+      }
+    },
+    "Notification.Action.Stack.Remove.Failure" : {
+      "comment" : "Notification body when a stack couldn’t be removed. Presented below the stack name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stack couldn’t be removed"
+          }
+        }
+      }
+    },
+    "Notification.Action.Stack.Remove.Success" : {
+      "comment" : "Notification body after a stack was removed. Presented below the stack name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stack removed"
+          }
+        }
+      }
+    },
+    "Notification.Action.Stack.Start.Failure" : {
+      "comment" : "Notification body when a stack couldn’t be started. Presented below the stack name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stack couldn’t be started"
+          }
+        }
+      }
+    },
+    "Notification.Action.Stack.Start.Success" : {
+      "comment" : "Notification body after a stack was started. Presented below the stack name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stack started"
+          }
+        }
+      }
+    },
+    "Notification.Action.Stack.Stop.Failure" : {
+      "comment" : "Notification body when a stack couldn’t be stopped. Presented below the stack name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stack couldn’t be stopped"
+          }
+        }
+      }
+    },
+    "Notification.Action.Stack.Stop.Success" : {
+      "comment" : "Notification body after a stack was stopped. Presented below the stack name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stack stopped"
+          }
+        }
+      }
+    },
+    "Notification.Action.Stack.Update.Failure" : {
       "comment" : "Notification body when a stack couldn’t be updated. Presented below the stack name.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Couldn’t Update"
+            "value" : "Stack couldn’t be updated"
           }
         }
       }
     },
-    "Notification.Action.Update.Success" : {
+    "Notification.Action.Stack.Update.Success" : {
       "comment" : "Notification body after a stack was updated. Presented below the stack name.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Updated"
+            "value" : "Stack updated"
           }
         }
       }
