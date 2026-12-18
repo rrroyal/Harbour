@@ -44,17 +44,17 @@ enum QueuedAction: Equatable, Sendable {
 		}
 	}
 
-	var successRoute: ActionQueue.Descriptor.Route {
+	var successRoute: ActionQueue.Descriptor.Route? {
 		switch self {
 		case .stack: .stackDetails
-		case .containerOperation, .stackOperation: .none
+		case .containerOperation, .stackOperation: nil
 		}
 	}
 
-	var failureRoute: ActionQueue.Descriptor.Route {
+	var failureRoute: ActionQueue.Descriptor.Route? {
 		switch self {
 		case .stack: .editor
-		case .containerOperation, .stackOperation: .none
+		case .containerOperation, .stackOperation: nil
 		}
 	}
 

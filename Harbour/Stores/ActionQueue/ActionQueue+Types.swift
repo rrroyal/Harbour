@@ -16,7 +16,6 @@ extension ActionQueue {
 		}
 
 		enum Route: Equatable, Sendable {
-			case none
 			case editor
 			case stackDetails
 		}
@@ -27,8 +26,8 @@ extension ActionQueue {
 		var targetServerURL: URL?
 		/// Action to reopen in an editor when it fails.
 		var action: QueuedAction?
-		var successRoute: Route = .none
-		var failureRoute: Route = .none
+		var successRoute: Route?
+		var failureRoute: Route?
 		/// Whether the action may take minutes - executors can keep it running in the background longer.
 		var isLongRunning = false
 	}
