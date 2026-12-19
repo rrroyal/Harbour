@@ -13,15 +13,20 @@ import SwiftUI
 
 extension ContainersView {
 	struct ListView: View {
-		@Environment(SceneDelegate.self) private var sceneDelegate
-		@Environment(ContainersView.ViewModel.self) private var viewModel
-
-		private let cellSpacing: Double = 8
-
+		@EnvironmentObject private var store: PortainerStore
 		let containers: [Container]
 
 		var body: some View {
 			List {
+				if store.selectedEndpoint != nil, !store.containers.isEmpty {
+					Section {
+						OverviewHeader(resultCount: containers.count)
+							.listRowInsets(EdgeInsets())
+							.listRowBackground(Color.clear)
+							.listRowSeparator(.hidden)
+					}
+				}
+
 				ForEach(containers) { container in
 					ContainersView.ContainerNavigationCell(container: container) {
 						ContainerCell(container: container)
@@ -32,6 +37,7 @@ extension ContainersView {
 			}
 			#if os(iOS)
 			.listStyle(.insetGrouped)
+			.listSectionSpacing(8)
 			#elseif os(macOS)
 			.listStyle(.inset)
 			#endif

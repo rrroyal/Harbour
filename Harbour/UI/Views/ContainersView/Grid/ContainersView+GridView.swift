@@ -40,6 +40,10 @@ extension ContainersView {
 
 		var body: some View {
 			ScrollView {
+				OverviewHeader(resultCount: containers.count)
+					.padding(.horizontal)
+					.padding(.bottom, cellSpacing)
+
 				LazyVGrid(columns: [.init(.adaptive(minimum: cellMinimumSize, maximum: cellMaximumSize))], spacing: cellSpacing) {
 					ForEach(containers) { container in
 						ContainersView.ContainerNavigationCell(container: container) {

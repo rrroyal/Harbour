@@ -27,6 +27,7 @@ extension ContainersView {
 
 		private(set) var suggestedSearchTokens: [SearchToken] = []
 
+		var overviewFilter: ContainerOverview.Filter?
 		var searchText = ""
 		var searchTokens: [SearchToken] = []
 		var isSearchActive = false
@@ -50,6 +51,7 @@ extension ContainersView {
 		var containers: [Container] {
 			portainerStore.containers
 				.filter { container in
+					if let overviewFilter, !overviewFilter.matches(container) { return false }
 					for token in searchTokens {
 						let matches = token.matchesContainer(container)
 						if !matches { return false }
@@ -72,23 +74,20 @@ extension ContainersView {
 		func fetch() async throws {
 			fetchTask?.cancel()
 			self.fetchTask = Task { @MainActor in
-				defer { self.fetchTask = nil }
+				defer {
+					if !Task.isCancelled { self.fetchTask = nil }
+				}
 				fetchError = nil
 
+				let server = portainerStore.serverURL
 				do {
-					try await withThrowingTaskGroup(of: Void.self) { group in
-						group.addTask {
-							_ = try await self.portainerStore.refreshEndpoints().value
-						}
-
-						if portainerStore.selectedEndpoint != nil {
-							group.addTask {
-								_ = try await self.portainerStore.refreshContainers().value
-							}
-						}
-
-						try await group.waitForAll()
+					_ = try await portainerStore.refreshEndpoints().value
+					guard !Task.isCancelled, server == portainerStore.serverURL else { return }
+					if portainerStore.selectedEndpoint != nil {
+						let refresh = portainerStore.containersTask ?? portainerStore.refreshContainers()
+						_ = try await refresh.value
 					}
+					guard !Task.isCancelled, server == portainerStore.serverURL else { return }
 
 					let staticTokens: [SearchToken] = [
 						.status(isOn: true),
@@ -102,6 +101,7 @@ extension ContainersView {
 
 					self.suggestedSearchTokens = staticTokens + stacksTokens
 				} catch {
+					guard !Task.isCancelled, server == portainerStore.serverURL else { return }
 					fetchError = error
 					throw error
 				}
@@ -110,6 +110,7 @@ extension ContainersView {
 		}
 
 		func filterByStackName(_ stackName: String?) {
+			overviewFilter = nil
 			if let stackName {
 				searchTokens = [.stack(stackName)]
 			} else {

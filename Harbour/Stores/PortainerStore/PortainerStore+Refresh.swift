@@ -17,10 +17,13 @@ extension PortainerStore {
 	func refreshEndpoints() -> Task<[Endpoint], Error> {
 		endpointsTask?.cancel()
 		let task = Task { @MainActor in
-			defer { self.endpointsTask = nil }
+			defer {
+				if !Task.isCancelled { self.endpointsTask = nil }
+			}
 
 			do {
 				let endpoints = try await fetchEndpoints().sorted()
+				try Task.checkCancellation()
 				self.setEndpoints(endpoints)
 				return endpoints
 			} catch {
@@ -39,14 +42,21 @@ extension PortainerStore {
 	func refreshContainers() -> Task<[Container], Error> {
 		containersTask?.cancel()
 		let task = Task { @MainActor in
-			defer { self.containersTask = nil }
+			defer {
+				if !Task.isCancelled { self.containersTask = nil }
+			}
 
 			do {
 				let containers = try await self.fetchContainers()
+				try Task.checkCancellation()
+				self.containerGeneration &+= 1
 				self.setContainers(containers)
+				self.lastContainerRefresh = .now
+				self.containerRefreshFailed = false
 				return containers
 			} catch {
-				guard !error.isCancellationError else { return self.containers }
+				guard !Task.isCancelled, !error.isCancellationError else { return self.containers }
+				self.containerRefreshFailed = true
 				throw error
 			}
 		}
@@ -61,22 +71,21 @@ extension PortainerStore {
 	/// - Returns: `Task<[Container], Error>` of refresh.
 	@discardableResult
 	func refreshContainers(ids: [Container.ID]) -> Task<[Container], Error> {
-		let task = Task { @MainActor in
-			do {
-				let containers = try await self.fetchContainers(filters: .init(id: ids))
-				Task { @MainActor in
-					for container in containers {
-						if let index = self.containers.firstIndex(where: { $0.id == container.id }) {
-							self.containers[index] = container
-						}
-					}
-				}
-				return containers
-			} catch {
-				throw error
+		let generation = containerGeneration
+		return Task { @MainActor in
+			try Task.checkCancellation()
+			guard generation == self.containerGeneration else { return [] }
+			let updates = try await self.fetchContainers(filters: .init(id: ids))
+			try Task.checkCancellation()
+			guard generation == self.containerGeneration else { return [] }
+
+			let byID = Dictionary(updates.map { ($0.id, $0) }, uniquingKeysWith: { _, latest in latest })
+			if !byID.isEmpty {
+				// Publish one snapshot so the overview is calculated only once per batch.
+				self.containers = self.containers.map { byID[$0.id] ?? $0 }
 			}
+			return updates
 		}
-		return task
 	}
 
 	/// Refreshes stacks, storing the task and handling errors.

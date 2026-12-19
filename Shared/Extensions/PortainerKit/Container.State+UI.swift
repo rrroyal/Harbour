@@ -47,7 +47,15 @@ extension Container.State? {
 
 extension Container.State {
 	var title: String {
-		self.rawValue.localizedCapitalized
+		switch self {
+		case .running: String(localized: "PortainerKit.Container.State.Running")
+		case .exited: String(localized: "PortainerKit.Container.State.Exited")
+		case .paused: String(localized: "PortainerKit.Container.State.Paused")
+		case .created: String(localized: "PortainerKit.Container.State.Created")
+		case .restarting: String(localized: "PortainerKit.Container.State.Restarting")
+		case .removing: String(localized: "PortainerKit.Container.State.Removing")
+		case .dead: String(localized: "PortainerKit.Container.State.Dead")
+		}
 	}
 }
 
