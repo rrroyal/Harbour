@@ -10,4 +10,5 @@ import Foundation
 
 enum HarbourWidgetKind {
 	static let containerStatus = "ContainerStatusWidget"
+	static let containerOverview = "ContainerOverviewWidget"
 }

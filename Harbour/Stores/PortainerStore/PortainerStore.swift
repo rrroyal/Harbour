@@ -50,6 +50,7 @@ public final class PortainerStore: ObservableObject {
 
 	/// Task for `containers` refresh
 	var containersTask: Task<[Container], Error>?
+	var containerGeneration: UInt = 0
 
 	/// Task for `stacks` refresh
 	var stacksTask: Task<[Stack], Error>?
@@ -61,14 +62,30 @@ public final class PortainerStore: ObservableObject {
 	/// Currently selected endpoint's ID
 	@Published
 	var selectedEndpoint: Endpoint? {
-		didSet { onSelectedEndpointChange(selectedEndpoint) }
+		didSet {
+			if oldValue?.id != selectedEndpoint?.id {
+				containersTask?.cancel()
+				containersTask = nil
+				containerGeneration &+= 1
+				containers = []
+				lastContainerRefresh = nil
+				containerRefreshFailed = false
+			}
+			onSelectedEndpointChange(selectedEndpoint)
+		}
 	}
 
 	@Published
 	var endpoints: [Endpoint] = []
 
 	@Published
-	var containers: [Container] = []
+	var containers: [Container] = [] {
+		didSet { containerOverview = ContainerOverview(containers) }
+	}
+
+	private(set) var containerOverview = ContainerOverview([])
+	@Published var lastContainerRefresh: Date?
+	@Published var containerRefreshFailed = false
 
 	@Published
 	var stacks: [Stack] = []
@@ -249,7 +266,8 @@ extension PortainerStore {
 			if endpoints.count == 1 {
 				selectedEndpoint = endpoints.first
 			} else {
-				selectedEndpoint = endpoints.first { $0.id == preferences.selectedEndpointID }
+				let preferredID = selectedEndpoint?.id ?? preferences.selectedEndpointID
+				selectedEndpoint = endpoints.first { $0.id == preferredID }
 			}
 		} else {
 			containers = []

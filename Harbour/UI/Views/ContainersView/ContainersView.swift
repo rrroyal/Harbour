@@ -35,7 +35,7 @@ struct ContainersView: View {
 		ContainersList(containers: containers)
 			.scrollContentBackground(.hidden)
 			.background {
-				if containers.isEmpty {
+				if containers.isEmpty && portainerStore.containers.isEmpty {
 					backgroundPlaceholder
 				}
 			}
@@ -90,6 +90,17 @@ struct ContainersView: View {
 //			.toolbarTitleDisplayMode(.large)
 			.environment(viewModel)
 			.onKeyPress(action: onKeyPress)
+			.onChange(of: portainerStore.containerOverview.availableFilters) { _, filters in
+				if let filter = viewModel.overviewFilter, !filters.contains(filter) {
+					viewModel.overviewFilter = nil
+				}
+			}
+			.onChange(of: portainerStore.selectedEndpoint?.id) {
+				viewModel.overviewFilter = nil
+			}
+			.onChange(of: portainerStore.serverURL) {
+				viewModel.overviewFilter = nil
+			}
 			.onChange(of: sceneDelegate.selectedStackNameForContainersView) { _, stackName in
 				viewModel.filterByStackName(stackName)
 			}
@@ -314,19 +325,15 @@ private extension ContainersView {
 
 private extension ContainersView {
 	struct ContainersList: View {
-		@EnvironmentObject private var portainerStore: PortainerStore
 		@EnvironmentObject private var preferences: Preferences
 		let containers: [Container]
 
 		var body: some View {
-			ZStack {
-				if preferences.cvUseGrid {
-					GridView(containers: containers)
-				} else {
-					ListView(containers: containers)
-				}
+			if preferences.cvUseGrid {
+				GridView(containers: containers)
+			} else {
+				ListView(containers: containers)
 			}
-			.animation(.default, value: preferences.cvUseGrid)
 		}
 	}
 }

@@ -13,5 +13,6 @@ import WidgetKit
 struct HarbourWidgetsBundle: WidgetBundle {
 	var body: some Widget {
 		ContainerStatusWidget()
+		ContainerOverviewWidget()
 	}
 }
