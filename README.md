@@ -2,7 +2,7 @@
 
 # Harbour
 Docker/Portainer management app for iOS, iPadOS and macOS.
-> [!IMPORTANT]  
+> [!IMPORTANT]
 > [Portainer](https://www.portainer.io) is required to use Harbour.
 
 ## Features
@@ -36,3 +36,6 @@ Docker/Portainer management app for iOS, iPadOS and macOS.
 #### Alternative Methods
 - Sideload .ipa from [releases](https://github.com/rrroyal/Harbour/releases/latest)
 - Build it yourself
+
+## Credits
+- [Yams](https://github.com/jpsim/yams)
