@@ -106,23 +106,8 @@ extension CreateStackView.CreatorSection {
 			.navigationBarTitleDisplayMode(.inline)
 			#endif
 			.toolbar {
-				ToolbarItem(placement: .confirmationAction) {
-					Button {
-						saveService()
-					} label: {
-						Label(
-							service != nil ? "Generic.Save" : "Generic.Add",
-							systemImage: service != nil ? SFSymbol.apply : SFSymbol.plus
-						)
-					}
-					.buttonStyle(.borderedProminent)
-					.keyboardShortcut(.defaultAction)
-					.disabled(!canSave)
-					.animation(.default, value: canSave)
-				}
-
-				if let service {
-					ToolbarItem(placement: .destructiveAction) {
+				ToolbarItemGroup(placement: .primaryAction) {
+					if let service {
 						Button(role: .destructive) {
 							Haptics.generateIfEnabled(.warning)
 							isRemoveConfirmationPresented = true
@@ -141,7 +126,21 @@ extension CreateStackView.CreatorSection {
 							dismiss()
 						}
 					}
+
+					Button {
+						saveService()
+					} label: {
+						Label(
+							service != nil ? "Generic.Save" : "Generic.Add",
+							systemImage: service != nil ? SFSymbol.apply : SFSymbol.plus
+						)
+					}
+					.buttonStyle(.borderedProminent)
+					.keyboardShortcut(.defaultAction)
+					.disabled(!canSave)
+					.animation(.default, value: canSave)
 				}
+
 			}
 			.animation(.default, value: editedService.environment)
 			.animation(.default, value: editedService.volumes)

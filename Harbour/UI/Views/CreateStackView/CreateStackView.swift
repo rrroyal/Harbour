@@ -76,6 +76,27 @@ struct CreateStackView: View {
 		}
 		.toolbar {
 			ToolbarItem(placement: .primaryAction) {
+				Menu {
+					Picker(selection: $viewModel.mode) {
+						Label(CreateStackView.Mode.creator.title, systemImage: CreateStackView.Mode.creator.iconName)
+							.tag(CreateStackView.Mode.creator)
+
+						Label(CreateStackView.Mode.manual.title, systemImage: CreateStackView.Mode.manual.iconName)
+							.tag(CreateStackView.Mode.manual)
+					} label: {
+						Label("CreateStackView.CreatorModePicker.Title", systemImage: "wrench.and.screwdriver")
+					}
+					.pickerStyle(.menu)
+				} label: {
+					Label("Generic.More", systemImage: SFSymbol.more)
+				}
+			}
+
+			if #available(anyAppleOS 26.0, *) {
+				ToolbarSpacer(.fixed, placement: .primaryAction)
+			}
+
+			ToolbarItem(placement: .primaryAction) {
 				CreateButton(
 					isSubmitting: isSubmitting,
 					canCreateStack: viewModel.canCreateStack,
@@ -83,19 +104,6 @@ struct CreateStackView: View {
 					submitAction: submitStack
 				)
 			}
-
-			ToolbarItem(placement: .bottomBar) {
-				Picker("CreateStackView.CreatorModePicker.Title", selection: $viewModel.mode) {
-					Label(CreateStackView.Mode.creator.title, systemImage: CreateStackView.Mode.creator.iconName)
-						.tag(CreateStackView.Mode.creator)
-
-					Label(CreateStackView.Mode.manual.title, systemImage: CreateStackView.Mode.manual.iconName)
-						.tag(CreateStackView.Mode.manual)
-				}
-				.pickerStyle(.segmented)
-				.labelStyle(.titleAndIcon)
-			}
-			._sharedBackgroundVisibility(.hidden)
 		}
 		.actionFailureAlert(
 			submissionFailedAlertTitle,

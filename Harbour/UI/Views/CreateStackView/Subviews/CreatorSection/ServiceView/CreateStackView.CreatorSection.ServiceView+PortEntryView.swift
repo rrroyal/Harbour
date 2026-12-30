@@ -96,7 +96,18 @@ extension CreateStackView.CreatorSection.ServiceView {
 				.padding(.horizontal)
 			}
 			.toolbar {
-				ToolbarItem(placement: .primaryAction) {
+				ToolbarItemGroup(placement: .primaryAction) {
+					if entry != nil {
+						Button(role: .destructive) {
+							removeAction()
+							dismiss()
+						} label: {
+							Label("Generic.Remove", systemImage: SFSymbol.remove)
+						}
+						.buttonStyle(.borderedProminent)
+						.tint(.red)
+					}
+
 					Button {
 						saveEntry()
 					} label: {
@@ -110,18 +121,6 @@ extension CreateStackView.CreatorSection.ServiceView {
 					.disabled(!canSave)
 				}
 
-				if entry != nil {
-					ToolbarItem(placement: .destructiveAction) {
-						Button(role: .destructive) {
-							removeAction()
-							dismiss()
-						} label: {
-							Label("Generic.Remove", systemImage: SFSymbol.remove)
-						}
-						.buttonStyle(.borderedProminent)
-						.tint(.red)
-					}
-				}
 			}
 			.onAppear {
 				if hostPort == nil {

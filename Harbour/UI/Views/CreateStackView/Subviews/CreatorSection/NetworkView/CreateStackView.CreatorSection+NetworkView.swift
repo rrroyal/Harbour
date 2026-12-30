@@ -54,22 +54,8 @@ extension CreateStackView.CreatorSection {
 			.navigationBarTitleDisplayMode(.inline)
 			#endif
 			.toolbar {
-				ToolbarItem(placement: .confirmationAction) {
-					Button {
-						saveNetwork()
-					} label: {
-						Label(
-							network != nil ? "Generic.Save" : "Generic.Add",
-							systemImage: network != nil ? SFSymbol.apply : SFSymbol.plus
-						)
-					}
-					.buttonStyle(.borderedProminent)
-					.keyboardShortcut(.defaultAction)
-					.disabled(!canSave)
-				}
-
-				if let network {
-					ToolbarItem(placement: .destructiveAction) {
+				ToolbarItemGroup(placement: .primaryAction) {
+					if let network {
 						Button(role: .destructive) {
 							Haptics.generateIfEnabled(.warning)
 							isRemoveConfirmationPresented = true
@@ -88,6 +74,18 @@ extension CreateStackView.CreatorSection {
 							dismiss()
 						}
 					}
+
+					Button {
+						saveNetwork()
+					} label: {
+						Label(
+							network != nil ? "Generic.Save" : "Generic.Add",
+							systemImage: network != nil ? SFSymbol.apply : SFSymbol.plus
+						)
+					}
+					.buttonStyle(.borderedProminent)
+					.keyboardShortcut(.defaultAction)
+					.disabled(!canSave)
 				}
 			}
 			.onAppear {

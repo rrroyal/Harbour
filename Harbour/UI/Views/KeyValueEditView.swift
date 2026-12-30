@@ -110,14 +110,12 @@ struct KeyValueEditView: View {
 		.scrollDisabled(true)
 		.scrollDismissesKeyboard(.interactively)
 		.toolbar {
-			ToolbarItem(placement: .primaryAction) {
-				saveButton
-			}
-
-			ToolbarItem(placement: .destructiveAction) {
+			ToolbarItemGroup(placement: .primaryAction) {
 				if entry != nil {
 					removeButton
 				}
+
+				saveButton
 			}
 		}
 		.animation(.default, value: key)
@@ -195,7 +193,7 @@ private extension KeyValueEditView {
 // MARK: - Subviews
 
 private extension KeyValueEditView {
-	@ViewBuilder @MainActor
+	@ContentBuilder
 	private var saveButton: some View {
 		Button {
 			Haptics.generateIfEnabled(.buttonPress)
@@ -212,7 +210,7 @@ private extension KeyValueEditView {
 		.animation(.default, value: canSave)
 	}
 
-	@ViewBuilder @MainActor
+	@ContentBuilder
 	private var removeButton: some View {
 		Button(role: .destructive) {
 			Haptics.generateIfEnabled(.buttonPress)
@@ -223,7 +221,9 @@ private extension KeyValueEditView {
 		.buttonStyle(.borderedProminent)
 		.tint(.red)
 	}
+}
 
+private extension KeyValueEditView {
 	struct _TextField: View {
 		let label: LocalizedStringKey
 		@Binding var value: String
@@ -231,9 +231,9 @@ private extension KeyValueEditView {
 		var body: some View {
 			TextField(label, text: $value)
 				.autocorrectionDisabled()
-			#if os(iOS)
-			.textInputAutocapitalization(.never)
-			#endif
+				#if os(iOS)
+				.textInputAutocapitalization(.never)
+				#endif
 				.labelsHidden()
 				.animation(.default, value: value)
 		}
